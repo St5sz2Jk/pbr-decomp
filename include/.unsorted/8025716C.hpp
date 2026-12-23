@@ -37,7 +37,7 @@ public:
     BOOL fn_8025A710();
     void fn_8025A7A8();
     void fn_8025A7BC();
-    static void fn_8025A850(u32 fsysId, u32 param1, u32 param2);
+    static void fn_8025A850(u32 fsysId, Unk8025716C *player, u32 param2);
     void fn_8025A880(Unk8025ACEC *frame);
     static void *fn_8025A984(void *param);
     Unk8025ACEC *fn_8025AC88();

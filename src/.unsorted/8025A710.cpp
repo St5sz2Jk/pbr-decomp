@@ -42,8 +42,7 @@ void Unk8025716C::fn_8025A7BC() {
 }
 
 // TODO Name: called at the end of a read, moves to the next part of the file
-void Unk8025716C::fn_8025A850(u32 fsysId, u32 param1, u32 param2) {
-    Unk8025716C *player = (Unk8025716C *)param1;
+void Unk8025716C::fn_8025A850(u32 fsysId, Unk8025716C *player, u32 param2) {
     player->_88 += player->_7C;
     if (player->_88 >= player->mMovieDataSize) {
         player->_88 = player->mMovieDataOffset;
@@ -145,7 +144,7 @@ void *Unk8025716C::fn_8025A984(void *param) {
                                                          player->_78,
                                                          length,
                                                          player->_88,
-                                                         fn_8025A850,
+                                                         (GSfsysCallback)fn_8025A850,
                                                          (u32)player,
                                                          (u32)frame);
                         if (success) {
