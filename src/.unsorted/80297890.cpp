@@ -6,7 +6,7 @@ extern "C" {
 
 extern u32 lbl_8063FF1C;
 
-void fn_80297BAC(u32 v) {
-    lbl_8063FF1C = v;
+void MIXSetSoundMode(u32 mode) {
+    lbl_8063FF1C = mode;
 }
 }
