@@ -154,7 +154,7 @@ public:
     /* 0x070 */ bool _70;
     /* 0x071 */ bool _71; // whether to read from the first frame again
     /* 0x072 */ u8 _unk72[0x2];
-    /* 0x074 */ bool _74;         // passed on to the function that draws the picture
+    /* 0x074 */ bool _74;         // whether the movie is widescreen
     /* 0x075 */ s8 _75;           // -1 after a read error
     /* 0x076 */ s16 _76;          // result of the picture decoder
     /* 0x078 */ u8 *_78;          // read buffer, or first frame of the loop for a movie in memory
