@@ -1481,6 +1481,7 @@ src/.unsorted/8025AD84.cpp:
 src/.unsorted/8025B164.cpp:
 	.text       start:0x8025B164 end:0x8025B6AC
 	.ctors      start:0x803E21FC end:0x803E2200
+	.sbss       start:0x8063F948 end:0x8063F950
 
 src/.unsorted/8025B6AC.cpp:
 	.text       start:0x8025B6AC end:0x8025B6E8
