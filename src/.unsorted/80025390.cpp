@@ -762,10 +762,10 @@ void *fn_80027ED4(void *arg0) {
                 Unk8063EAF0 *pool = fn_8004D80C();
                 u32 fsysId = request._8;
                 u32 fileId = request._C[0];
-                Unk8004DF4C *entry = fn_8004DE28(pool, request._4.asInt);
+                Unk8004DE88 *entry = pool->fn_8004DE28(request._4.asInt);
                 if (entry != NULL) {
                     loadFile(fsysId, fileId);
-                    fn_8004E234(entry, fsysId, fileId, TRUE);
+                    entry->fn_8004E234(fsysId, fileId, TRUE);
                     GScache::incrementRefCount(fsysId, fileId);
                     entry->_34 &= ~0x20;
                 }

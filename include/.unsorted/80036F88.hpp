@@ -9,8 +9,8 @@
 
 struct GSsceneData;
 struct Unk80032E60;
-struct Unk8004DF4C;
 struct Unk80058EA0_020;
+class Unk8004DE88;
 class GScamera;
 class GSeffect;
 class GSnull;
@@ -49,7 +49,7 @@ struct Unk800370F4 {
     /* 0x0C */ f32 _0C;
     // Index of the next entry of _14 to use
     /* 0x10 */ s32 _10;
-    /* 0x14 */ Unk8004DF4C *_14[6];
+    /* 0x14 */ Unk8004DE88 *_14[6];
 };
 
 // TODO A texture projected on the object, with its duration and its fades.
