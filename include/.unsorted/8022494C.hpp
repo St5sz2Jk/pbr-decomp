@@ -2,33 +2,35 @@
 
 #include <revolution/types.h>
 
-// The header of a block of a script file. The data of the block follows it.
-// size: 0x10
-struct Unk80224964 {
-    // Name
-    /* 0x0 */ char _0[4];
-    // Size, with the header
-    /* 0x4 */ s32 _4;
-    // Index among the blocks of the same name
-    /* 0x8 */ s32 _8;
-    /* 0xC */ u8 _unkC[0x4];
-    /* 0x10 */ u8 _10[];
+// A chunk of a file read by CChank.
+// size: unknown
+struct Unk8022494CChunk {
+    /* 0x00 */ char mTag[4];
+    /* 0x04 */ u32 mSize; // includes this header
+    /* 0x08 */ s32 mIndex;
 };
 
-// The blocks of a script file. The name comes from the RTTI.
+// The header of a file read by CChank. The chunks follow it.
+// size: 0x10
+struct Unk8022494CHeader {
+    /* 0x00 */ char mTag[4];
+    /* 0x04 */ u32 mSize; // of the whole file
+    /* 0x08 */ u8 _unk08[0x8];
+};
+
+// Finds the chunks of a file in memory. The name is from its RTTI.
 // size: 0x10
 class CChank {
+private:
+    /* 0x00 */ const Unk8022494CHeader *mFile;
+    /* 0x04 */ const Unk8022494CChunk *mEnd;
+    /* 0x08 */ s32 mCount; // number of chunks
+
 public:
-    // The file, or NULL
-    /* 0x0 */ u8 *_0;
-    // The end of the file
-    /* 0x4 */ u8 *_4;
-    // Number of blocks
-    /* 0x8 */ s32 _8;
+    /* 0x0C */ // vtable
+    CChank();
+    virtual ~CChank();
 
-    // vtable pointer: 0xC
-    /* 0x08 */ virtual ~CChank();
+    const Unk8022494CChunk *fn_80224964(const char *tag, s32 index);
+    bool fn_80224A00(const Unk8022494CHeader *file, const char *tag);
 };
-
-// TODO Name; the block with a name of four letters and an index, or NULL
-Unk80224964 *fn_80224964(CChank *blocks, const char *name, s32 index);
