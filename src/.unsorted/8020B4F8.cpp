@@ -19,7 +19,7 @@
 
 #include "common.hpp"
 
-extern u32 lbl_8063F498;                   // the pass that is drawn
+extern s32 lbl_8063F498;                   // the pass that is drawn
 extern _UnkParticleStruct_1 *lbl_8063F4B0; // the particle effect that is updated
 extern bool lbl_8063F4B4;                  // a model was drawn
 extern Unk8020CA38Spawn *lbl_8063F4B8;     // the values for the new particles
@@ -37,28 +37,6 @@ static inline f32 randomFloat() {
 
 static inline f32 getAngle(f32 y, f32 x) {
     return atan2(y, x);
-}
-
-// TODO Name
-static inline f32 getCurveValue(Unk80211564Curve *curve, f32 time) {
-    if (curve == NULL || !(curve->mCount & 3)) {
-        return 1.0f;
-    }
-    f32 difference = curve->mTime - time;
-    if ((difference > 0.0f ? difference : -difference) <= EPSILON) {
-        return curve->mValue;
-    }
-    return fn_80211564(curve, time);
-}
-
-// TODO Names
-static inline u8 scaleColor(u8 color, const f32 &scale) {
-    f32 value = u8tof32(color);
-    return f32tou8(0.5f + value * scale);
-}
-
-static inline u8 toColor(f32 value, f32 scale) {
-    return f32tou8(0.5f + 255.0f * (value * scale));
 }
 
 // Sets up a new particle.

@@ -7,9 +7,11 @@
 #include <revolution.h>
 
 class GScamera;
+class GSparticle;
 
 struct _UnkParticleStruct_1 {
-    /* 0x000 */ u8 _pad_0[0x114];
+    /* 0x000 */ GSparticle *mParticle;
+    /* 0x004 */ u8 _pad_4[0x110];
     // GSparticle's translation
     /* 0x114 */ GSvec _114;
     // GSparticle's rotation
@@ -55,6 +57,11 @@ public:
 
     _UnkParticleStruct_1 *get_138() const {
         return _138;
+    }
+
+    // TODO Name
+    bool getFlag7() const {
+        return (_104 & (1 << 7)) == (1 << 7);
     }
 
     // TODO Name

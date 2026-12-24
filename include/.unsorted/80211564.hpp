@@ -1,6 +1,7 @@
 #pragma once
 
 #include "gs/GScolor.hpp"
+#include "gs/GSmath.hpp"
 
 #include <revolution/types.h>
 
@@ -28,3 +29,25 @@ struct Unk80211760Curve {
 // TODO Names; time goes from 0 to 1
 f32 fn_80211564(Unk80211564Curve *curve, f32 time);
 void fn_80211760(GScolor<u8> *color, Unk80211760Curve *curve, f32 time);
+
+// TODO Name; the value of a curve, or 1 without one
+static inline f32 getCurveValue(Unk80211564Curve *curve, f32 time) {
+    if (curve == NULL || !(curve->mFlags & 3)) {
+        return 1.0f;
+    }
+    f32 difference = curve->mTime - time;
+    if ((difference > 0.0f ? difference : -difference) <= EPSILON) {
+        return curve->mValue;
+    }
+    return fn_80211564(curve, time);
+}
+
+// TODO Names
+static inline u8 scaleColor(u8 color, const f32 &scale) {
+    f32 value = u8tof32(color);
+    return f32tou8(0.5f + value * scale);
+}
+
+static inline u8 toColor(f32 value, f32 scale) {
+    return f32tou8(0.5f + 255.0f * (value * scale));
+}

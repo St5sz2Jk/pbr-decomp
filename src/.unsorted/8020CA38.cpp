@@ -110,7 +110,7 @@ s32 fn_8020CB28(Unk802078B8Entry *entry, Unk802078B8Owner *owner, f32 deltaTime)
         to = mtx * entry->mPosition;
         mtx.multVec(from, from);
         f32 ratio;
-        if (fn_801FB290(&from, &to, &normal, &hit, &ratio, *(GSparticle **)lbl_8063F4B0, 1)) {
+        if (fn_801FB290(&from, &to, &normal, &hit, &ratio, lbl_8063F4B0->mParticle, 1)) {
             GSmtx inverseMtx;
             inverseMtx.setQuat(entry->_20->mRotation.inverse());
             f32 x = getNonzero2(entry->_20->mScale.x);
