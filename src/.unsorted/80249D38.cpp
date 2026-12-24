@@ -14,7 +14,6 @@ void *
 fn_8023C814(void *format, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9);
 void fn_802380BC(GSrender *render, GSvertexFormat *format);
 GSvertexFormat *fn_8023CF30(u8 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6, u32 arg7, u32 arg8);
-void fn_8023E36C(GStexture *texture, GXTexWrapMode wrapS, GXTexWrapMode wrapT);
 }
 
 // Kinds of control codes, the high four bits of the unit that follows 0xFFFF.
@@ -145,7 +144,7 @@ void Unk80249D38::fn_80249D38(const u16 *glyphs,
         memset(&_64F94[i], 0, sizeof(_64F94[i]));
     }
     for (i = 0; i < 2; i++) {
-        _00[i] = fn_8023D974(512, 512, GS_TF_C4, 3, 0, 0);
+        _00[i] = fn_8023D974(512, 512, GS_TF_C4, 3, 0, false);
         fn_8023E36C(_00[i], GX_REPEAT, GX_REPEAT);
         fn_8023E3C8(_00[i], GX_NEAR_MIP_NEAR, GX_NEAR_MIP_NEAR, 2);
     }

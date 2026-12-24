@@ -101,8 +101,8 @@ GSdistortionPass::GSdistortionPass(s32 id, const char *name, u32 arg2)
     mClearColor.b = 0;
     mClearColor.a = 0;
 
-    mScreenTexture = fn_8023623C(GS_TF_RGBA8, 0, 0, false, true, 0);
-    mOffsetTexture = fn_8023623C(GS_TF_IA8, 0, 0, true, true, 0);
+    mScreenTexture = fn_8023623C(GS_TF_RGBA8, 0, 0, false, true, false);
+    mOffsetTexture = fn_8023623C(GS_TF_IA8, 0, 0, true, true, false);
 }
 
 GSdistortionPass::~GSdistortionPass() {

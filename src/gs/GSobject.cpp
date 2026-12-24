@@ -340,9 +340,9 @@ void GSobject::fn_801F4C98(bool arg0) {
         texSize = 0x210;
     }
 
-    _44 = fn_8023D974(texSize, texSize, 0xa8, 0, 0, 1);
+    _44 = fn_8023D974(texSize, texSize, GS_CTF_R4, 0, 0, true);
     if (arg0) {
-        _48 = fn_8023D974(texSize, texSize, 0xa4, 0, 0, 1);
+        _48 = fn_8023D974(texSize, texSize, GS_CTF_Z8, 0, 0, true);
     }
 }
 

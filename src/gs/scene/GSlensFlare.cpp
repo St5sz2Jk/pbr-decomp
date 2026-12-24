@@ -22,7 +22,6 @@ extern "C" {
 f32 *fn_802352BC(GSrender *render);
 s32 fn_80232D24(GSrender *render, GSvec *screenPos, const GSvec *pos, s32 arg3);
 void fn_802380BC(GSrender *render, GSvertexFormat *format);
-void fn_8023E36C(GStexture *texture, GXTexWrapMode wrapS, GXTexWrapMode wrapT);
 }
 
 /* 0x804918C0 */ static _UnkLensFlareStruct_1 *lbl_804918C0[MAX_LENS_FLARES];

@@ -144,7 +144,7 @@ void GSmaterial::fn_801E6F78(GStexture *baseTex, GStexture *spotTex, u32 spotOff
         s16 spotHeight = spotTex->getHeight();
 
         if (spotWidth <= (width >> 1) && spotHeight <= (height >> 1)) {
-            _14 = fn_8023D974((u16)width, (u16)height, GS_TF_RGB565, 0, 0, 0);
+            _14 = fn_8023D974((u16)width, (u16)height, GS_TF_RGB565, 0, 0, false);
             if (!_14) {
                 return;
             }

@@ -101,7 +101,7 @@ Unk80496754::~Unk80496754() {
     }
 }
 
-GStexture *fn_8023623C(u32 format, u16 width, u16 height, bool half, bool shared, u32 arg5) {
+GStexture *fn_8023623C(GStextureFormat format, u16 width, u16 height, bool half, bool shared, bool arg5) {
     _UnkSharedTexture *found;
     GSlistNode *node = lbl_80496754.mTextures.mHead;
     if (!width && !height) {
@@ -124,7 +124,7 @@ GStexture *fn_8023623C(u32 format, u16 width, u16 height, bool half, bool shared
             if (found->mShared) {
                 GStexture *texture = found->mTexture;
                 if (width == texture->getWidth() && height == texture->getHeight() &&
-                    texture->isCompatibleFormat((GStextureFormat)format)) {
+                    texture->isCompatibleFormat(format)) {
                     found->mRefCount++;
                     return texture;
                 }

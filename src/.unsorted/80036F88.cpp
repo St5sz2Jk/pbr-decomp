@@ -34,11 +34,6 @@
 
 #include "common.hpp"
 
-// TODO Defined by gs units that have no declaration for them yet.
-extern "C" {
-void fn_8023E36C(GStexture *texture, GXTexWrapMode wrapS, GXTexWrapMode wrapT);
-}
-
 extern GSvec lbl_8049362C;
 // TODO The color white of GSrender.cpp. GSmaterial::fn_801E6F78 reads its first three bytes as flags: red, green and
 // blue keep the darker texel.

@@ -124,7 +124,7 @@ void *fn_800BA9CC(u16 index);
 void fn_800BA9F0(u16 index, u32 message);
 u32 fn_800BAA0C(u16 index);
 GStexture *fn_800BAA30(u32 index);
-void fn_800BAAD8(u32 index, u32 width, u32 height);
+void fn_800BAAD8(u32 index, u16 width, u16 height);
 void fn_800BAB90();
 u8 fn_800BB9A0(s32 arg0);
 s32 fn_800BB9C8(s32 row, s32 color);

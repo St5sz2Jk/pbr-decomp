@@ -283,7 +283,7 @@ void GSmenuModule::fn_80203950(GSobject *object) {
 
 GStexture *
 GSmenuModule::fn_80203A68(const u16 *text, u32 fontId, const GScolor<u8> *color, const GScolor<u8> *background) {
-    u32 format;
+    GStextureFormat format;
     if (color->r == color->g && color->g == color->b && background->r == background->g &&
         background->g == background->b) {
         format = GS_CTF_R8;
@@ -301,7 +301,7 @@ GSmenuModule::fn_80203A68(const u16 *text, u32 fontId, const GScolor<u8> *color,
                 height = 20;
             }
 
-            GStexture *texture = fn_8023D974((u16)(width + 2), (u16)(height + 2), format, 0, 0, 1);
+            GStexture *texture = fn_8023D974((u16)(width + 2), (u16)(height + 2), format, 0, 0, true);
             if (!texture) {
                 return NULL;
             }

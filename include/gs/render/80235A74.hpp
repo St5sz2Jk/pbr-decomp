@@ -1,13 +1,13 @@
 #pragma once
 
 #include "gs/GSlinkedList.hpp"
+#include "gs/render/GStexture.hpp"
 
 #include <revolution.h>
 
 class GScamera;
 class GSrenderModule;
 class GSrenderPass;
-class GStexture;
 
 // A texture that several users can share.
 // Size: 0x8
@@ -36,7 +36,7 @@ extern Unk80496754 lbl_80496754;
 
 // TODO Names
 // The size of the screen if width and height are 0
-GStexture *fn_8023623C(u32 format, u16 width, u16 height, bool half, bool shared, u32 arg5);
+GStexture *fn_8023623C(GStextureFormat format, u16 width, u16 height, bool half, bool shared, bool arg5);
 void fn_8023645C(GStexture *texture);
 // Adds a module to a pass of a target; returns the key of the entry, or 0
 u32 fn_80236530(s32 targetId, s32 passId, u8 moduleId);

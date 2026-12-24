@@ -1186,9 +1186,9 @@ void fn_800E69A4(u32 id, BOOL arg1, BOOL arg2, BOOL arg3) {
     DCFlushRange(texture, size);
     fn_800E6984(GSrender::sInstance, enable);
     if (arg2) {
-        GStexture *work = fn_8023D974(0x130, 0xE4, 0x90, 0, 0, 0);
+        GStexture *work = fn_8023D974(0x130, 0xE4, GS_TF_RG5A3, 0, 0, false);
         freeTexture(slot);
-        lbl_8047D604._18[slot] = fn_8023D974(0x98, 0xE4, 0x90, 0, 0, 0);
+        lbl_8047D604._18[slot] = fn_8023D974(0x98, 0xE4, GS_TF_RG5A3, 0, 0, false);
         GStexture *target = lbl_8047D604._18[slot];
         model = fn_8003E1BC(fn_8003E15C());
         if (!model) {

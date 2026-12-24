@@ -60,7 +60,7 @@ GShierarchyModule::GShierarchyModule()
     memset(&_48, 0, sizeof(_48));
     memset(&_28, 0, sizeof(_28));
 
-    _12c = fn_8023D974(16, 16, 0xa4, 0, 0, 1);
+    _12c = fn_8023D974(16, 16, GS_CTF_Z8, 0, 0, true);
     if (_12c) {
         fn_8023E3C8(_12c, GX_NEAR_MIP_NEAR, GX_NEAR_MIP_NEAR, (1 << 1));
 
@@ -96,7 +96,7 @@ GShierarchyModule::GShierarchyModule()
         _12c->flush();
     }
 
-    _128 = fn_8023623C(0x44, 0, 0, true, false, 1);
+    _128 = fn_8023623C(GS_TF_RGB565, 0, 0, true, false, true);
     fn_801EE044();
 }
 

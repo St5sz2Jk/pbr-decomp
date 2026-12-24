@@ -13,9 +13,6 @@
 
 #include "common.hpp"
 
-// TODO Defined by a gs unit whose header does not declare it yet.
-extern "C" void fn_8023E36C(GStexture *texture, GXTexWrapMode wrapS, GXTexWrapMode wrapT);
-
 Unk80048728::Unk80048728() {
     _94 = NULL;
     _04 = NULL;
