@@ -25,26 +25,26 @@ This repository contains no game assets or assembly. You need your own copy of t
 [![Overview](https://decomp.dev/pbr-ret/pbr-decomp.svg?mode=overview)][progress site]
 
 <!-- progress:start -->
-**21.05%** of the code matches the original (6,410 of 13,890 functions). **2.32%** is in finished units linked into the build.
+**83.19%** of the code matches the original (12,970 of 13,998 functions). **45.38%** is in finished units linked into the build.
 
 | Area | Size | Matched | |
 |---|---:|---:|---|
-| Startup | 2 KiB | 7.0 % | `█░░░░░░░░░░░░░░░░░░░` |
-| Game entry point | 37 KiB | 34.7 % | `███████░░░░░░░░░░░░░` |
-| Battle presentation | 288 KiB | 22.2 % | `████░░░░░░░░░░░░░░░░` |
-| Scenes and menus | 1,024 KiB | 4.9 % | `█░░░░░░░░░░░░░░░░░░░` |
-| Save data and Wi-Fi data | 68 KiB | 5.0 % | `█░░░░░░░░░░░░░░░░░░░` |
-| Battle loop and camera | 375 KiB | 17.0 % | `███░░░░░░░░░░░░░░░░░` |
-| Runtime, C library and MetroTRK | 79 KiB | 86.9 % | `█████████████████░░░` |
-| gs engine | 470 KiB | 18.7 % | `████░░░░░░░░░░░░░░░░` |
-| Game sound | 46 KiB | 3.4 % | `█░░░░░░░░░░░░░░░░░░░` |
-| Game networking | 51 KiB | 29.4 % | `██████░░░░░░░░░░░░░░` |
-| Revolution SDK | 627 KiB | 26.7 % | `█████░░░░░░░░░░░░░░░` |
-| Other Nintendo libraries (VF, DWC, NW4R, HOME menu) | 602 KiB | 15.6 % | `███░░░░░░░░░░░░░░░░░` |
-| Battle engine (ported from the DS games) | 204 KiB | 68.6 % | `██████████████░░░░░░` |
-| Pokémon data | 78 KiB | 79.8 % | `████████████████░░░░` |
+| Startup | 10 KiB | 18.7 % | `████░░░░░░░░░░░░░░░░` |
+| Game entry point | 37 KiB | 97.1 % | `███████████████████░` |
+| Battle presentation | 288 KiB | 95.1 % | `███████████████████░` |
+| Scenes and menus | 1,024 KiB | 86.5 % | `█████████████████░░░` |
+| Save data and Wi-Fi data | 68 KiB | 88.3 % | `██████████████████░░` |
+| Battle loop and camera | 375 KiB | 92.8 % | `███████████████████░` |
+| Runtime, C library and MetroTRK | 79 KiB | 100.0 % | `████████████████████` |
+| gs engine | 470 KiB | 59.9 % | `████████████░░░░░░░░` |
+| Game sound | 46 KiB | 67.4 % | `█████████████░░░░░░░` |
+| Game networking | 51 KiB | 93.5 % | `███████████████████░` |
+| Revolution SDK | 627 KiB | 93.5 % | `███████████████████░` |
+| Other Nintendo libraries (VF, DWC, NW4R, HOME menu) | 602 KiB | 63.2 % | `█████████████░░░░░░░` |
+| Battle engine (ported from the DS games) | 204 KiB | 100.0 % | `████████████████████` |
+| Pokémon data | 78 KiB | 100.0 % | `████████████████████` |
 
-_Updated 2026-10-12 from the objdiff report of a local build._
+_Updated 2026-12-24 from the objdiff report of a local build._
 <!-- progress:end -->
 
 Many matched functions still use placeholder names and types. A unit is marked `Matching` only once it meets the definition of done in [CONTRIBUTING.md](CONTRIBUTING.md).
