@@ -9,8 +9,10 @@
 
 class GSrenderLight;
 
-static inline f32 getLuminance(const GScolor<u8> &color) {
-    return 0.3f * u8tof32(color.r) + 0.59f * u8tof32(color.g) + 0.11f * u8tof32(color.b);
+static inline f32 getHalfLuminance(const GScolor<u8> &color) {
+    f32 luminance = 0.3f * u8tof32(color.r) + 0.59f * u8tof32(color.g) + 0.11f * u8tof32(color.b);
+    luminance *= 0.5f;
+    return luminance;
 }
 
 enum GSlightNodeType {
@@ -40,7 +42,7 @@ public: // TODO(samm) Make private
 private:
     // TODO Name. Sets _114 to a grey that gets darker as mColor gets brighter.
     void update_114() {
-        u8 grey = f32tou8(255.5f - getLuminance(mColor) / 2.f);
+        u8 grey = f32tou8(255.5f - getHalfLuminance(mColor));
         _114.r = grey;
         _114.g = grey;
         _114.b = grey;
