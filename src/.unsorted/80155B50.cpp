@@ -23,10 +23,6 @@
 
 #include "common.hpp"
 
-// TODO The colors CLEAR and WHITE of GSrender.cpp.
-extern GScolor<u8> lbl_8063F69C;
-extern GScolor<u8> lbl_8063F6A4;
-
 // Number of frames in which the gauge moves, by Unk80155B50_014::_65.
 /* 0x8041E818 */ static f32 lbl_8041E818[] = {10.0f, 55.0f, 10.0f, 35.0f, 15.0f, 0.0f};
 // File of the particles for each type.
@@ -395,7 +391,7 @@ void Unk80155B50::fn_801565E4(Unk80155B50_014 *gauge, u32 arg1, const GScolor<u8
     gauge->_1c[21] = 0;
     gauge->_1c[22] = 0;
     gauge->_1c[23] = 0;
-    GStexture *texture = GSmenuModule::fn_80203A68(gauge->_1c, 7, &color, &lbl_8063F69C);
+    GStexture *texture = GSmenuModule::fn_80203A68(gauge->_1c, 7, &color, &gColorClear);
     if (!texture) {
         return;
     }
@@ -442,8 +438,8 @@ void Unk80155B50::fn_801565E4(Unk80155B50_014 *gauge, u32 arg1, const GScolor<u8
         gauge->_08[0]->fn_801F8B40(gauge->_6c, &offset);
     }
     if (outline) {
-        if (color != lbl_8063F6A4) {
-            texture = GSmenuModule::fn_80203A68(gauge->_1c, 7, &lbl_8063F6A4, &lbl_8063F69C);
+        if (color != gColorWhite) {
+            texture = GSmenuModule::fn_80203A68(gauge->_1c, 7, &gColorWhite, &gColorClear);
             gauge->_18 = texture;
         }
         if (texture) {
@@ -479,7 +475,7 @@ void Unk80155B50::fn_801565E4(Unk80155B50_014 *gauge, u32 arg1, const GScolor<u8
 BOOL Unk80155B50::fn_80156B60() {
     GSvec position(10.f, 10.f, 10.f);
     if (!_010) {
-        _010 = new GSlight(GS_LIGHT_NODE_POINT, TRUE, TRUE, reinterpret_cast<const GXColor &>(lbl_8063F6A4));
+        _010 = new GSlight(GS_LIGHT_NODE_POINT, TRUE, TRUE, reinterpret_cast<const GXColor &>(gColorWhite));
         if (!_010) {
             return FALSE;
         }

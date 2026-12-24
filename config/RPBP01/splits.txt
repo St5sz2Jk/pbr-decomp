@@ -1602,16 +1602,19 @@ src/gs/render/GSrender.cpp:
 	.text       start:0x80230E48 end:0x8023234C
 	.ctors      start:0x803E2154 end:0x803E2158
 	.data       start:0x80424598 end:0x804245E0
+	.sdata      start:0x8063D908 end:0x8063D920
 	.sbss       start:0x8063F690 end:0x8063F6A8
 	.sdata2     start:0x80642300 end:0x80642330
 
 src/gs/render/8023234C.cpp:
 	.text       start:0x8023234C end:0x8023283C
 	.ctors      start:0x803E2158 end:0x803E215C
+	.sbss       start:0x8063F6A8 end:0x8063F6B0
 
 src/gs/render/8023283C.cpp:
 	.text       start:0x8023283C end:0x80232D24
 	.ctors      start:0x803E215C end:0x803E2160
+	.sbss       start:0x8063F6B0 end:0x8063F6C0
 
 src/gs/render/80232D24.cpp:
 	.text       start:0x80232D24 end:0x802353F8
@@ -1622,6 +1625,7 @@ src/gs/render/80232D24.cpp:
 src/gs/render/802353F8.cpp:
 	.text       start:0x802353F8 end:0x80235474
 	.ctors      start:0x803E2164 end:0x803E2168
+	.sbss       start:0x8063F6C8 end:0x8063F6D0
 
 src/gs/render/GSrenderLight.cpp:
 	.text       start:0x80235474 end:0x80235A74
@@ -1660,6 +1664,7 @@ src/gs/render/GSrenderPass.cpp:
 src/gs/render/80237794.cpp:
 	.text       start:0x80237794 end:0x802377BC
 	.ctors      start:0x803E217C end:0x803E2180
+	.sbss       start:0x8063F710 end:0x8063F718
 
 src/gs/render/802377BC.cpp:
 	.text       start:0x802377BC end:0x8023AF8C

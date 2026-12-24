@@ -35,9 +35,6 @@
 #include "common.hpp"
 
 extern GSvec lbl_8049362C;
-// TODO The color white of GSrender.cpp. GSmaterial::fn_801E6F78 reads its first three bytes as flags: red, green and
-// blue keep the darker texel.
-extern const bool lbl_8063F6A4[4];
 
 // One bit for each of the first 9 animations of Unk80036F88::_004: position, rotation and scale. The code also reads it
 // for the 6 others, past its end.
@@ -577,12 +574,12 @@ void fn_800379A8(Unk80036F88 *object) {
                         if (material == NULL) {
                             break;
                         }
-                        material->fn_801E6F78(baseTexture, spotTexture, object->_518, lbl_8063F6A4);
+                        material->fn_801E6F78(baseTexture, spotTexture, object->_518, (const bool *)&gColorWhite);
                         material = getMeshMaterial(object->_C04, 8);
                         if (material == NULL) {
                             break;
                         }
-                        material->fn_801E6F78(baseTexture, spotTexture, object->_518, lbl_8063F6A4);
+                        material->fn_801E6F78(baseTexture, spotTexture, object->_518, (const bool *)&gColorWhite);
                         break;
                     }
                     case 0x13C: object->_D89 = true; break;

@@ -122,7 +122,7 @@ struct GSgraphicsFifo {
     /* 0x96 */ GXBool mReadIdle;
     /* 0x97 */ GXBool mCmdIdle;
     /* 0x98 */ GXBool mBrkpt;
-    /* 0x9c */ u8 _pad_9c[4];
+    /* 0x9c */ u32 _9c; // number of entries of _a8
     /* 0xa0 */ GSrenderStruct2 *_a0;
     /* 0xa4 */ GSrenderStruct2 *_a4;
     /* 0xa8 */ GSrenderStruct2 *_a8;
@@ -161,6 +161,7 @@ struct GSvertexFormat {
     void fn_8023CA6C();
     void fn_8023CAD8(u8 attr, u8 compCount, u8 compType, u8 frac);
     void fn_8023CC30(u8 attr, u8 arg1, s32 arg2, u8 stride, u32 size);
+    u16 fn_8023CCFC();
 };
 
 // Size: 0x18
@@ -529,6 +530,10 @@ public:
 
     void set_16f4(u32 value) {
         _16f4 = value;
+    }
+
+    void set_16fb(u8 value) {
+        _16fb = value;
     }
 
     void set_16f8(bool value) {
@@ -979,7 +984,7 @@ public:
     u32 fn_80232404(_UnkRenderFunc_1 arg0, void *arg1);
     GSrenderStruct2 *fn_802324F0();
     GSrenderStruct2 *fn_8023246C();
-    void fn_8023255C(u32, u32);
+    void fn_8023255C(u32 fifoSize, u32 count);
     void fn_80232770();
     void fn_802327E8();
 
@@ -1042,6 +1047,11 @@ public:
      */
     static GSrender *sInstance;
 };
+
+// TODO Names
+extern GScolor<u8> gColorClear;
+extern GScolor<u8> gColorBlack;
+extern GScolor<u8> gColorWhite;
 
 // TODO(samm) Move these somewhere appropriate
 void fn_80231374(void *arg0);

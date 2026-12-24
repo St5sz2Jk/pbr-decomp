@@ -20,7 +20,10 @@ public:
     void fn_802328AC();
     void call();
     void flush();
-    void fn_80232988(GSvertexFormat *vertexFormat, void *data, u32 size, u16 arg3);
+    void fn_80232988(GSvertexFormat *vertexFormat, void *data, u32 size, u16 count);
+    // TODO Names
+    void fn_80232BF0(GSvertexFormat *vertexFormat, u16 count, u32 vertexCount);
+    void fn_80232CB8();
 
     GSvertexFormat *getVertexFormat() const {
         if ((mFlags & (1 << 0))) {

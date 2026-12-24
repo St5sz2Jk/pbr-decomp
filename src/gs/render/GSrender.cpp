@@ -1,5 +1,6 @@
 #include "gs/GSrender.hpp"
 
+#include ".unsorted/80249D38.hpp"
 #include ".unsorted/8025B6AC.hpp"
 #include "gs/GSmem.hpp"
 #include "gs/GSvideo.hpp"
@@ -16,13 +17,11 @@
 extern void *fn_80007940();
 extern void *fn_800079C0();
 extern void *fn_80007A40();
-extern bool fn_8024A410(u32);
-extern void fn_80250134(u32, u32, u32, u32, u32, u32);
 
 /* lbl_8063F698 */ GSrender *GSrender::sInstance;
-/* lbl_8063F69C */ static GScolor<u8> CLEAR(0, 0, 0, 0);
-/* lbl_8063F6A0 */ static GScolor<u8> BLACK(0, 0, 0, 255);
-/* lbl_8063F6A4 */ static GScolor<u8> WHITE(255, 255, 255, 255);
+/* lbl_8063F69C */ GScolor<u8> gColorClear(0, 0, 0, 0);
+/* lbl_8063F6A0 */ GScolor<u8> gColorBlack(0, 0, 0, 255);
+/* lbl_8063F6A4 */ GScolor<u8> gColorWhite(255, 255, 255, 255);
 
 GSrender::GSrender(GSrenderStruct1 *param1) : GSvideo(param1->mNumBuffers, param1->mEfbHeight, param1->mVidFmt) {
     mState = NULL;
@@ -627,5 +626,5 @@ void GSrender::fn_802321DC() {
     _16ec = NULL;
     _16f9 = false;
 
-    OSPanic(__FILE__, 1072, "Fatal Error occurred");
+    OSPanic(__FILE__, 1072, "Fatal Error occured");
 }
