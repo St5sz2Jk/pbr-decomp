@@ -1,4 +1,5 @@
 // Imported from koopthekoopa/wii-ipl (CC0), libs/Runtime/src/__mem.c
+#include <__mem.h>
 #include <decomp.h>
 #include <stddef.h>
 

@@ -62,5 +62,5 @@ void fn_8000A54C(Unk800097D8 *obj);
 void fn_8000A72C(Unk800097D8 *obj, HomeButtonListener *arg1);
 Unk800097D8 *fn_8000A734();
 void fn_8000A73C();
-void fn_8000A77C();
+void fn_8000A77C(f32 deltaTime);
 void fn_8000A790();

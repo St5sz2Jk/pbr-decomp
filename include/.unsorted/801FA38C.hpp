@@ -7,12 +7,16 @@ class GSvolume;
 
 class _UnkClass801FA38C {
 private:
+    u8 _0[0x2C];
+
     static _UnkClass801FA38C *sInstance;
 
 private:
     void fn_801FAFE0(f32 deltaTime);
 
 public:
+    _UnkClass801FA38C(u16 capacity);
+
     // TODO Name; adds the node to the instance's list
     static void fn_801FA4A0(GSvolume *node);
     // TODO Name; removes the node from the instance's list

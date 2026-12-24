@@ -151,6 +151,11 @@ public:
         return mHomeMenuActive || _83;
     }
 
+    // TODO Name
+    void set_83(bool value) {
+        _83 = value;
+    }
+
     u8 getRefreshRate() {
         return mRefreshRate;
     }

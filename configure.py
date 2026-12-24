@@ -984,7 +984,7 @@ config.libs = [
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
-            Object(NonMatching, "main.cpp"),
+            Object(Matching, "main.cpp"),
             Object(Matching, "ds/battle/battle_io_command.cpp", extra_cflags=["-O4,s", "-inline noauto"]),
             Object(Matching, "ds/battle/battle_display.cpp", extra_cflags=["-O4,s", "-inline noauto"]),
             Object(Matching, "ds/battle/battle_main.cpp", extra_cflags=["-O4,s", "-inline noauto"]),

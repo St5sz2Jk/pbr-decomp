@@ -13,8 +13,10 @@
 #include ".unsorted/80162B70.hpp"
 #include ".unsorted/80164FA0.hpp"
 #include ".unsorted/801697AC.hpp"
+#include ".unsorted/801FA38C.hpp"
 #include ".unsorted/80249BA0.hpp"
 #include ".unsorted/80249D38.hpp"
+#include ".unsorted/8025716C.hpp"
 #include "gs/GScache.hpp"
 #include "gs/GSfsys.hpp"
 #include "gs/GSinput.hpp"
@@ -47,29 +49,10 @@ void fn_800072C4();
 void fn_8000748C();
 void fn_8000AC94();
 void fn_8021C274(u32);
-void fn_802353F8(void *);
-void fn_80237794(void *, u32);
+void fn_802353F8(GSrenderStruct1 *);
 
-struct UnkStruct1 {
-    u8 _0;
-    u16 _2;
-    u32 _4;
-    u32 _8;
-    u32 _C;
-    u32 _10;
-    u16 _14;
-    u8 _16;
-    u8 _17;
-};
-
-class UnkClass1 {
-public:
-    u8 unk[0x2c];
-
-    UnkClass1(u32);
-};
-
-extern GSfsysFileTypeHandler *lbl_8044E828;
+extern GSfsysFileTypeHandler lbl_8044E828[];
+extern f32 lbl_8063D988;
 
 // TODO(samm) Name all the heaps
 MEMHeapHandle gUnkHeap1;
@@ -85,8 +68,6 @@ u8 lbl_8063E900;
 /* 0x8063E904 */ GSdvdError lbl_8063E904;
 /* 0x8063E908 */ void *lbl_8063E908;
 /* 0x8063E90C */ u32 *lbl_8063E90C;
-
-u32 lbl_8063F600;
 
 // TODO Name: line heights that fn_80006ED4 gives to the texts instead of lbl_803FD8DC.
 /* 0x803E22C0 */ static const s16 lbl_803E22C0[10] = {33, 25, 17, 33, 25, 17, 25, 17, 25, 17};
@@ -142,8 +123,8 @@ void *fn_80006A88(void *param1) {
     fn_8000C764();
     fn_8015D3D0();
     fn_8000A73C();
-    // inline_func(lbl_8063F698, fn_8000A77C, fn_8000A790);
-    // lbl_8063F698->_172C = fn_80058178;
+    GSrender::sInstance->setCallbacks(fn_8000A77C, fn_8000A790);
+    GSrender::sInstance->set_172c(fn_80058178);
     fn_8000AC94();
     fn_8000748C();
     GSthreadManager::sInstance->createThread(100, fn_80006FD4, NULL, 0x4000, 8, OS_THREAD_ATTR_DETACH);
@@ -154,7 +135,7 @@ void *fn_80006A88(void *param1) {
 int main(void) {
     u8 *var1, *var2;
     u32 var3, var4;
-    struct UnkStruct1 var5;
+    GSrenderStruct1 var5;
     u32 var6, taskID;
 
     lbl_8063E8FC = 0;
@@ -223,13 +204,13 @@ int main(void) {
     var5._16 = 1;
     var5._17 = 1;
     var5._8 = 0x100000;
-    var5._C = 0x10;
+    var5.mModelViewStackSize = 0x10;
     var5._10 = 0x20;
-    var5._4 = 0;
-    var5._0 = 2;
-    var5._2 = 0x1e0;
+    var5.mVidFmt = VID_FMT_NTSC;
+    var5.mNumBuffers = 2;
+    var5.mEfbHeight = 0x1e0;
     var5._14 = 0x80;
-    new UnkClass1(0x20);
+    new _UnkClass801FA38C(0x20);
     fn_802353F8(&var5);
 
     GSrender::sInstance->fn_80237794(0);
@@ -317,6 +298,18 @@ void *fn_80006FD4(void *) {
     }
 }
 
+// TODO Name: sets GSvideo::_83 and lbl_8063E8FD.
+void fn_8000705C() {
+    GSrender::sInstance->set_83(true);
+    lbl_8063E8FD = 1;
+}
+
+// TODO Name: clears GSvideo::_83 and lbl_8063E8FD.
+void fn_80007070() {
+    GSrender::sInstance->set_83(false);
+    lbl_8063E8FD = 0;
+}
+
 // TODO Name: the flag that fn_8000705C sets, and that fn_80007070 and the reset and power callbacks clear.
 BOOL fn_80007084() {
     return lbl_8063E8FD;
@@ -325,6 +318,42 @@ BOOL fn_80007084() {
 // TODO Name: fn_8000A814, fn_800563EC (unless its arg1 is TRUE) and fn_800C5968 test this before they play a sound.
 BOOL fn_8000708C() {
     return fn_8000B2C8();
+}
+
+// TODO Name: the callback for disc errors: stops the sound and shows the message of the error on a black screen.
+void fn_80007090(GSdvdError error) {
+    u32 messageId = 0;
+
+    switch (error) {
+        case DVD_ERROR_OK:
+        case DVD_ERROR_COVER_OPEN: break;
+        case DVD_ERROR_NO_DISK:    messageId = 18162; break;
+        case DVD_ERROR_WRONG_DISK: messageId = 18163; break;
+        case DVD_ERROR_RETRY:      messageId = 18164; break;
+        case DVD_ERROR_FATAL:      messageId = 18165; break;
+    }
+
+    lbl_8063E904 = error;
+    if (lbl_8063E8FC) {
+        fn_80162FD4();
+        fn_8000B500(0);
+        fn_80259930();
+    }
+    GSrender::sInstance->fn_8023177C(error, messageId, GScolor<u8>(0, 0, 0, 224));
+    fn_8000705C();
+    GSrender::sInstance->set_83(true);
+}
+
+// TODO Name: the callback for the end of a disc error: takes the message away and resumes the sound.
+void fn_80007164() {
+    GSrender::sInstance->fn_8023177C(DVD_ERROR_OK, 0, GScolor<u8>(0, 0, 0, 0));
+    if (lbl_8063E8FC) {
+        fn_80259934();
+        fn_8000B538((int)(0.5f + 10.f * lbl_8063D988));
+    }
+    GSrender::sInstance->set_83(false);
+    fn_80007070();
+    lbl_8063E904 = DVD_ERROR_OK;
 }
 
 // TODO Name: restarts the game after the reset button, once no load or save runs.

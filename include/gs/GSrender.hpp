@@ -521,6 +521,16 @@ public:
         _16f8 = value;
     }
 
+    void set_172c(GSrenderFunc2 func) {
+        _172c = func;
+    }
+
+    // The functions that update and draw call
+    void setCallbacks(GSrenderFunc3 updateFunc, GSrenderFunc2 drawFunc) {
+        _1730 = updateFunc;
+        _1734 = drawFunc;
+    }
+
     u8 get_16f9() const {
         return _16f9;
     }

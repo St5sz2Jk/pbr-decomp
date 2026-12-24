@@ -482,7 +482,7 @@ void fn_8000A73C() {
 }
 
 // TODO Name: updates the object. fn_80006A88 stores this function in the GSrender object.
-void fn_8000A77C() {
+void fn_8000A77C(f32) {
     if (lbl_8063E930 != NULL) {
         fn_8000A0F0(lbl_8063E930);
     }
