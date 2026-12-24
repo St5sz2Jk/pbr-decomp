@@ -1,6 +1,6 @@
 #include ".unsorted/80228970.hpp"
 
-#include ".unsorted/8022910C.hpp"
+#include ".unsorted/80025390.hpp"
 
 #include "common.hpp"
 
@@ -17,13 +17,13 @@ s32 fn_80228970(u32 a) {
 
 // TODO role: builds four (1, value) pairs from the last four arguments and passes them to fn_8022A6A4
 u32 fn_8022898C(u32 a, u32 b, u32 c, u32 d, u32 e) {
-    u32 p;
+    GSscript::Tiga *p;
     if (fn_80228970(a) == 1) {
         p = lbl_8063F640->_20;
     } else {
         p = fn_80226910(lbl_8063F640);
     }
-    if (p == 0) {
+    if (p == NULL) {
         return 0;
     }
     Unk8022898C x[4];
@@ -42,7 +42,7 @@ u32 fn_8022898C(u32 a, u32 b, u32 c, u32 d, u32 e) {
 
 // TODO role: checks the result of fn_80226910, its _940 field and fn_8022D02C, then forwards to fn_8022898C
 u32 fn_80228A54(const char *a, u32 b, u32 c, u32 d, u32 e) {
-    GSscript::Tiga *p = (GSscript::Tiga *)fn_80226910(lbl_8063F640);
+    GSscript::Tiga *p = fn_80226910(lbl_8063F640);
     if (p == NULL) {
         return 0;
     }
