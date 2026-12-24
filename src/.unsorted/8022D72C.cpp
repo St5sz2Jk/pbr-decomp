@@ -199,11 +199,10 @@ Unk8022DD34 *Unk8022DB40::fn_8022DCE8() {
     return mEntries + _4 - 1;
 }
 
-extern "C" {
-void fn_8022DD2C(void) {}
+// These two do nothing, since the size of these arrays is fixed: the first sets the size, the second appends a value.
+void Unk8022DB40::fn_8022DD2C(s32 index) {}
 
-void fn_8022DD30(void) {}
-}
+void Unk8022DB40::fn_8022DD30(const Unk8022DD34 *value) {}
 
 s32 fn_8022DD34(Unk8022DD34 *value) {
     if (value->_0 == 3) {

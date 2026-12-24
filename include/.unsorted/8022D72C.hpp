@@ -191,6 +191,12 @@ struct Unk8022DD34 {
         _4.asString = value;
     }
 
+    void setVec(GSvec *value) {
+        _0 = 4;
+        _2 = 0;
+        _4.asVec = value;
+    }
+
     void setArray(void *value) {
         _0 = 7;
         _4.asArray = value;
@@ -241,6 +247,8 @@ struct Unk8022DB40 {
     Unk8022DD34 *fn_8022DBE0(s32 index);
     void fn_8022DC20(s32 index, const Unk8022DD34 *value);
     Unk8022DD34 *fn_8022DCE8();
+    void fn_8022DD2C(s32 index);
+    void fn_8022DD30(const Unk8022DD34 *value);
 };
 
 namespace GSscript {

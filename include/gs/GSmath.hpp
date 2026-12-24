@@ -83,6 +83,17 @@ static inline s16 f32tos16(f32 arg) {
 #define PI 3.14159265f
 #define DEG_TO_RAD (PI / 180.f)
 
+// acos that accepts a value a bit outside of -1 to 1
+static inline f32 safeAcos(f32 x) {
+    if (x >= 1.0f) {
+        return 0.0f;
+    }
+    if (x <= -1.0f) {
+        return PI;
+    }
+    return acosf(x);
+}
+
 struct GSvec2 : Vec2 {
     GSvec2() {}
 

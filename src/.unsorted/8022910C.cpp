@@ -22,7 +22,7 @@
 #undef abs
 extern "C" int abs(int n);
 
-#define RAD_TO_DEG (180.0f / PI)
+#define RAD_TO_DEG 57.29578f
 
 #define SCRIPT_STACK_SIZE 256
 #define SCRIPT_CALL_STACK_SIZE 128
@@ -257,16 +257,6 @@ static inline void checkTimer(s32 timer) {
     if (timer >= 4) {
         fn_8022910C("timer error");
     }
-}
-
-static inline f32 safeAcos(f32 x) {
-    if (x >= 1.0f) {
-        return 0.0f;
-    }
-    if (x <= -1.0f) {
-        return PI;
-    }
-    return acosf(x);
 }
 
 static inline u32 scriptRand() {

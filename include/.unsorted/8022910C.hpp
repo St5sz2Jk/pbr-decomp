@@ -238,6 +238,12 @@ public:
         return 0;
     }
 
+    void setFlag(s32 index, s32 value) {
+        if (isFlag(index)) {
+            mFlags[index] = value;
+        }
+    }
+
     Unk8022DB40 *getArray(s32 index) const {
         if (index < 0 || index >= _96C) {
             return NULL;
@@ -278,6 +284,24 @@ public:
         strncpy(_914->mString, string, 255);
         _914->_10[0]._4.asString = _914->mString;
         _914->_10[0]._0 = 3;
+    }
+
+    // Makes a vector the result of the current command
+    void setResultVec(const GSvec &vec) {
+        _914->_138 = vec;
+        _914->_10[0]._4.asVec = &_914->_138;
+        _914->_10[0]._0 = 4;
+    }
+
+    // Makes a value of an array the result of the current command
+    void setResultValue(Unk8022DD34 *value, Unk8022DD34 *result) {
+        if (value->_0 == 3) {
+            setResultString(value->_4.asString);
+        } else if (value->_0 == 4) {
+            setResultVec(*value->_4.asVec);
+        } else {
+            *result = *value;
+        }
     }
 };
 

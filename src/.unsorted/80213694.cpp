@@ -837,16 +837,6 @@ BOOL Unk80213694::fn_802168CC(f32 s, f32 t, s32 index, const GSmtx *mtx, BOOL ke
     return TRUE;
 }
 
-static inline f32 safeAcos(f32 x) {
-    if (x >= 1.0f) {
-        return 0.0f;
-    }
-    if (x <= -1.0f) {
-        return 3.1415927f;
-    }
-    return acos(x);
-}
-
 // TODO Name: turns the matrix from one direction to another; FALSE when it can not
 BOOL fn_80216D6C(GSmtx *mtx, const GSvec *from, GSvec *to) {
     if (fabsf(to->x) > EPSILON || fabsf(to->y) > EPSILON || fabsf(to->z) > EPSILON) {
