@@ -59,6 +59,7 @@ struct GSanimTrackData {
     /* 0x18 */ f32 mCachedTime;
     /* 0x1c */ union {
         s8 mCachedByte;
+        u8 mCachedUByte;
         s16 mCachedShort;
         u16 mCachedUShort;
         // TODO Revisit. Vector and quaternion values are read through casts
