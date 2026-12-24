@@ -1479,6 +1479,10 @@ void GSmaterial::fn_801EB668(bool inverted) {
     }
 }
 
+static inline void setSwapTable(u8 index, const u8 *channels) {
+    GSrender::sInstance->setTevSwapModTable(index, channels[0], channels[1], channels[2], channels[3]);
+}
+
 // TODO role: full setup for drawing with layer TEV stages and a single register color channel
 void GSmaterial::fn_801EB87C(GScamera *camera, GSmtx *arg1) {
     u8 i, count;
@@ -1492,11 +1496,7 @@ void GSmaterial::fn_801EB87C(GScamera *camera, GSmtx *arg1) {
     u8(*tevSwapTable)[4] = mMatData->_c;
     count = mMatData->_59;
     for (i = 0; i < count; i++, tevSwapTable++) {
-        GSrender::sInstance->setTevSwapModTable(i + 1,
-                                                (*tevSwapTable)[0],
-                                                (*tevSwapTable)[1],
-                                                (*tevSwapTable)[2],
-                                                (*tevSwapTable)[3]);
+        setSwapTable(i + 1, *tevSwapTable);
     }
 
     count = mMatData->mTextureCount;
@@ -1575,11 +1575,7 @@ bool GSmaterial::fn_801EC050(GScamera *camera, GSmtx *arg1, bool arg2) {
     u8(*tevSwapTable)[4] = mMatData->_c;
     count = mMatData->_59;
     for (i = 0; i < count; i++, tevSwapTable++) {
-        GSrender::sInstance->setTevSwapModTable(i + 1,
-                                                (*tevSwapTable)[0],
-                                                (*tevSwapTable)[1],
-                                                (*tevSwapTable)[2],
-                                                (*tevSwapTable)[3]);
+        setSwapTable(i + 1, *tevSwapTable);
     }
 
     count = mMatData->mTextureCount;
