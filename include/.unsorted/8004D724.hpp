@@ -23,6 +23,7 @@ struct Unk8063EAF0 {
     Unk800478E4 *fn_8004DD98();
     // TODO Name; gives a sequence back to the pool
     void fn_8004DDCC(Unk800478E4 *sequence);
+    void fn_8004D904();
 };
 
 void fn_8004D724();
