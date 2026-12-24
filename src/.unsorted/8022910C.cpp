@@ -290,7 +290,7 @@ Tiga::Tiga() {
     _97C = 512;
     _980 = 0;
     mNextId = 1;
-    mStrings = new Unk8022D7A4();
+    mStrings = new tigaCellMemory();
     for (s32 i = 0; i < 8; i++) {
         mThreads[i] = new Unk802293BC();
         mThreads[i]->mScript = this;
@@ -422,7 +422,7 @@ bool Tiga::fn_8022A028(CChank *file) {
     block = getBlock(file, "GIRI");
     if (block != NULL) {
         _964 = block->mCount;
-        _968 = (u64 *)block->mData;
+        _968 = (Unk8023020CPair *)block->mData;
     }
 
     block = getBlock(file, "FTBL");
@@ -848,7 +848,7 @@ s32 Tiga::fn_8022B4BC(Unk802293BC *thread) {
                 } else if (type == 4) {
                     thread->mState.mSP->_4.asVec = _960 + index;
                 } else if (type == 44) {
-                    thread->mState.mSP->_4.asArray = _968 + index;
+                    thread->mState.mSP->_4.asPair = _968 + index;
                 }
                 thread->mState.mSP->retain();
                 state->mPC++;

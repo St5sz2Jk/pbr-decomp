@@ -153,7 +153,7 @@ public:
     /* 0x8DC */ s32 mThreadCount;
     /* 0x8E0 */ f32 mTimers[4];
     /* 0x8F0 */ Unk802293BC *mThreads[8];
-    /* 0x910 */ Unk8022D7A4 *mStrings;
+    /* 0x910 */ tigaCellMemory *mStrings;
     /* 0x914 */ Unk8002A3F4 *_914;
     /* 0x918 */ u8 mFlags[16];
     /* 0x928 */ s32 mNextId;
@@ -175,7 +175,7 @@ public:
     /* 0x95C */ s32 _95C;
     /* 0x960 */ GSvec *_960; // the constant vectors
     /* 0x964 */ s32 _964;
-    /* 0x968 */ u64 *_968;
+    /* 0x968 */ Unk8023020CPair *_968;
     // Number of entries of _970
     /* 0x96C */ s32 _96C;
     /* 0x970 */ Unk8022DB40 **_970;
@@ -236,6 +236,23 @@ public:
             return mFlags[index];
         }
         return 0;
+    }
+
+    Unk8022DB40 *getArray(s32 index) const {
+        if (index < 0 || index >= _96C) {
+            return NULL;
+        }
+        return _970[index];
+    }
+
+    const Unk8023020CPair *findPair(u32 a, u32 b) const {
+        for (s32 i = 0; i < _964; i++) {
+            const Unk8023020CPair *pair = &_968[i];
+            if (a == pair->_0 && b == pair->_4) {
+                return &_968[i];
+            }
+        }
+        return NULL;
     }
 
     static BOOL isFlag(s32 index) {

@@ -1710,6 +1710,11 @@ src/.unsorted/8022910C.cpp:
 src/.unsorted/8022D72C.cpp:
 	.text       start:0x8022D72C end:0x80230BD4
 	.ctors      start:0x803E214C end:0x803E2150
+	.data       start:0x80424028 end:0x80424598
+	.bss        start:0x80493648 end:0x80494468
+	.sdata      start:0x8063D8D8 end:0x8063D908
+	.sbss       start:0x8063F678 end:0x8063F688
+	.sdata2     start:0x806422E0 end:0x80642300
 
 src/.unsorted/80230BD4.cpp:
 	.text       start:0x80230BD4 end:0x80230E48
