@@ -242,90 +242,89 @@ void fn_801E0A60(GSchannelData *channelData, const Version *version, u32 baseAdd
             break;
     }
 
-    GSanimTrackData *trackData;
     switch (channelData->mDataType) {
         // NOTE(samm) There is no difference between any of the cases
-        case 0:
-            trackData = channelData->mKeyframes;
+        case 0: {
+            GSanimTrackData *trackData = channelData->mKeyframes;
             fixPointer(&trackData->mValues, baseAddr);
             fixPointer(&trackData->mControls, baseAddr);
             fixPointer(&trackData->mKeyframes, baseAddr);
             keyframeCount = trackData->mKeyframCount;
             pDuration = &trackData->mDuration;
             keyframes = trackData->mKeyframes;
-            break;
-        case 1:
-            trackData = channelData->mKeyframes;
+        } break;
+        case 1: {
+            GSanimTrackData *trackData = channelData->mKeyframes;
             fixPointer(&trackData->mValues, baseAddr);
             fixPointer(&trackData->mControls, baseAddr);
             fixPointer(&trackData->mKeyframes, baseAddr);
             keyframeCount = trackData->mKeyframCount;
             pDuration = &trackData->mDuration;
             keyframes = trackData->mKeyframes;
-            break;
-        case 2:
-            trackData = channelData->mKeyframes;
+        } break;
+        case 2: {
+            GSanimTrackData *trackData = channelData->mKeyframes;
             fixPointer(&trackData->mValues, baseAddr);
             fixPointer(&trackData->mControls, baseAddr);
             fixPointer(&trackData->mKeyframes, baseAddr);
             keyframeCount = trackData->mKeyframCount;
             pDuration = &trackData->mDuration;
             keyframes = trackData->mKeyframes;
-            break;
-        case 3:
-            trackData = channelData->mKeyframes;
+        } break;
+        case 3: {
+            GSanimTrackData *trackData = channelData->mKeyframes;
             fixPointer(&trackData->mValues, baseAddr);
             fixPointer(&trackData->mControls, baseAddr);
             fixPointer(&trackData->mKeyframes, baseAddr);
             keyframeCount = trackData->mKeyframCount;
             pDuration = &trackData->mDuration;
             keyframes = trackData->mKeyframes;
-            break;
-        case 4:
-            trackData = channelData->mKeyframes;
+        } break;
+        case 4: {
+            GSanimTrackData *trackData = channelData->mKeyframes;
             fixPointer(&trackData->mValues, baseAddr);
             fixPointer(&trackData->mControls, baseAddr);
             fixPointer(&trackData->mKeyframes, baseAddr);
             keyframeCount = trackData->mKeyframCount;
             pDuration = &trackData->mDuration;
             keyframes = trackData->mKeyframes;
-            break;
-        case 5:
-            trackData = channelData->mKeyframes;
+        } break;
+        case 5: {
+            GSanimTrackData *trackData = channelData->mKeyframes;
             fixPointer(&trackData->mValues, baseAddr);
             fixPointer(&trackData->mControls, baseAddr);
             fixPointer(&trackData->mKeyframes, baseAddr);
             keyframeCount = trackData->mKeyframCount;
             pDuration = &trackData->mDuration;
             keyframes = trackData->mKeyframes;
-            break;
-        case 6:
-            trackData = channelData->mKeyframes;
+        } break;
+        case 6: {
+            GSanimTrackData *trackData = channelData->mKeyframes;
             fixPointer(&trackData->mValues, baseAddr);
             fixPointer(&trackData->mControls, baseAddr);
             fixPointer(&trackData->mKeyframes, baseAddr);
             keyframeCount = trackData->mKeyframCount;
             pDuration = &trackData->mDuration;
             keyframes = trackData->mKeyframes;
-            break;
-        case 7:
-            trackData = channelData->mKeyframes;
+        } break;
+        case 7: {
+            GSanimTrackData *trackData = channelData->mKeyframes;
             fixPointer(&trackData->mValues, baseAddr);
             fixPointer(&trackData->mControls, baseAddr);
             fixPointer(&trackData->mKeyframes, baseAddr);
             keyframeCount = trackData->mKeyframCount;
             pDuration = &trackData->mDuration;
             keyframes = trackData->mKeyframes;
-            break;
-        case 8:
-            trackData = channelData->mKeyframes;
+        } break;
+        case 8: {
+            GSanimTrackData *trackData = channelData->mKeyframes;
             fixPointer(&trackData->mValues, baseAddr);
             fixPointer(&trackData->mControls, baseAddr);
             fixPointer(&trackData->mKeyframes, baseAddr);
             keyframeCount = trackData->mKeyframCount;
             pDuration = &trackData->mDuration;
             keyframes = trackData->mKeyframes;
-            break;
+        } break;
     }
 
     if (pDuration && keyframes && keyframeCount) {

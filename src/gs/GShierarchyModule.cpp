@@ -442,6 +442,7 @@ void GShierarchyModule::fn_80201450(GScamera *camera) {
 }
 
 void GShierarchyModule::fn_80201618(GScamera *camera) {
+    u32 ptMtxId;
     if (_108 == 0) {
         return;
     }
@@ -475,7 +476,7 @@ void GShierarchyModule::fn_80201618(GScamera *camera) {
             }
 
             ptMtx = object->getRotationMtx() * object->getPositionMtx();
-            u32 ptMtxId = stage + GS_PTTEX_MTX_0;
+            ptMtxId = stage + GS_PTTEX_MTX_0;
             GSrender::sInstance->loadMatrix(ptMtxId, &ptMtx, true);
             GSrender::sInstance->setTexture(stage, object->get_44());
             GSrender::sInstance->setTexOffsetEnabled(stage, false, false);

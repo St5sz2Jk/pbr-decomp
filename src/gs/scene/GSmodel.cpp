@@ -1021,6 +1021,9 @@ bool GSmodel::fn_801F0B50(GScamera *camera) {
 }
 
 bool GSmodel::fn_801F0B7C(GScamera *camera, bool arg1) {
+    _UnkClass8023C09C *_unk7;
+    GSmaterial *_unk8;
+
     if (!fn_801F3CE0()) {
         return false;
     }
@@ -1051,9 +1054,9 @@ bool GSmodel::fn_801F0B7C(GScamera *camera, bool arg1) {
     for (GSmesh *mesh = mFirstMesh; mesh; mesh = mesh->mNext) {
         if ((mesh->mFlags & (1 << 0)) == (1 << 0)) {
             if (_unk6) {
-                _UnkClass8023C09C *_unk7 = mesh->_18;
+                _unk7 = mesh->_18;
                 if (_unk7) {
-                    GSmaterial *_unk8 = mesh->mMaterial;
+                    _unk8 = mesh->mMaterial;
                     _16c.fn_801EFBE4(_unk7, true);
 
                     mesh->mMaterial = &lbl_80491A68;
@@ -1260,6 +1263,7 @@ bool GSmodel::fn_801F134C(GScamera *camera) {
 }
 
 void GSmodel::fn_801F1554(GSanimationObject *animObj, GSchannelData *channel, f32 cursor, bool blend) {
+    _UnkModelData_2 *_unk1;
     if (blend) {
         return;
     }
@@ -1276,7 +1280,7 @@ void GSmodel::fn_801F1554(GSanimationObject *animObj, GSchannelData *channel, f3
             }
         } break;
         case 18: {
-            _UnkModelData_2 *_unk1 = model->_16c._4._c;
+            _unk1 = model->_16c._4._c;
 
             if (_unk1 && _unk1 != modelData->_14) {
                 GSvec2 *texCoords = _unk1[channel->_3].mTexCoords;
