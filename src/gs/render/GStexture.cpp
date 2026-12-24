@@ -297,25 +297,6 @@ GStexture *fn_8023D6CC(void *arg0) {
     return texture;
 }
 
-static inline void setMipmaps(GStexture *texture, u16 width, u16 height, s32 paletteFormat) {
-    u32 size = (u32)(texture->mBitsPerPixel * (width * height)) >> 3;
-    for (s32 i = 1; i < GS_TEX_MAX_MIPMAPS; i++) {
-        if (i < texture->mMipmapCount) {
-            texture->mMipmaps[i] = (void *)((u32)texture->mMipmaps[i - 1] + size);
-            size >>= 2;
-        } else {
-            texture->mMipmaps[i] = NULL;
-        }
-    }
-
-    switch (paletteFormat) {
-        case 1:
-        case 2:
-        case 3:  texture->mTlutData = (void *)((u32)texture->mMipmaps[texture->mMipmapCount - 1] + size); break;
-        default: texture->mTlutData = NULL; break;
-    }
-}
-
 GStexture *fn_8023D974(u16 width, u16 height, GStextureFormat format, s32 paletteFormat, u8 levels, bool arg5) {
     if (!width && !height) {
         GSvideo::getInstance()->getRenderDimensions(&width, &height);
@@ -438,17 +419,28 @@ GStexture *fn_8023D974(u16 width, u16 height, GStextureFormat format, s32 palett
     texture->mMipmapCount = levels;
     texture->mTextureFormat = format;
     texture->mPaletteFormat = (GStextureFormat)paletteFormat;
-    s32 filterFlags = 0;
     texture->mWrapS = GX_CLAMP;
     texture->mWrapT = GX_CLAMP;
     texture->mMinFilter = GX_NEAR_MIP_NEAR;
     texture->mMagFilter = GX_NEAR_MIP_NEAR;
-    if (levels > 1) {
-        filterFlags = 2;
-    }
-    texture->mFilterFlags = filterFlags;
+    texture->mFilterFlags = (levels > 1) ? GX_NEAR_MIP_NEAR : GX_NEAR;
     texture->_50 = 0;
-    setMipmaps(texture, width, height, paletteFormat);
+    u32 offset = (u32)(texture->mBitsPerPixel * (width * height)) >> 3;
+    for (s32 i = 1; i < GS_TEX_MAX_MIPMAPS; i++) {
+        if (i < texture->mMipmapCount) {
+            texture->mMipmaps[i] = (void *)((u32)texture->mMipmaps[i - 1] + offset);
+            offset >>= 2;
+        } else {
+            texture->mMipmaps[i] = NULL;
+        }
+    }
+
+    switch (paletteFormat) {
+        case 1:
+        case 2:
+        case 3:  texture->mTlutData = (void *)((u32)texture->mMipmaps[texture->mMipmapCount - 1] + offset); break;
+        default: texture->mTlutData = NULL; break;
+    }
 
     fn_8023D29C(texture);
     fn_8023D420(texture);
@@ -464,6 +456,7 @@ GStexture *fn_8023D974(u16 width, u16 height, GStextureFormat format, s32 palett
 BOOL fn_8023DF24(
     GStexture *texture, u16 width, u16 height, void *data, GStextureFormat format, s32 paletteFormat, u8 levels) {
     s32 paletteSize = 0;
+    s32 i;
     memset(texture, 0, sizeof(*texture));
     texture->mWidth = width;
     texture->mHeight = height;
@@ -501,10 +494,7 @@ BOOL fn_8023DF24(
     texture->mWrapT = GX_CLAMP;
     texture->mMinFilter = GX_NEAR_MIP_NEAR;
     texture->mMagFilter = GX_NEAR_MIP_NEAR;
-    texture->mFilterFlags = 0;
-    if (levels > 1) {
-        texture->mFilterFlags = 2;
-    }
+    texture->mFilterFlags = (levels > 1) ? GX_NEAR_MIP_NEAR : GX_NEAR;
     texture->_24 = NULL;
     texture->mMipmaps[0] = data;
     texture->mMipmaps[1] = NULL;
@@ -513,7 +503,7 @@ BOOL fn_8023DF24(
 
     texture->mDataSize = 0;
     u32 size = (u32)(texture->mBitsPerPixel * (width * height)) >> 3;
-    for (s32 i = 0; i < levels; i++) {
+    for (i = 0; i < levels; i++) {
         texture->mDataSize += OSRoundUp32B(size);
         size >>= 2;
     }
@@ -527,7 +517,22 @@ BOOL fn_8023DF24(
         }
     }
 
-    setMipmaps(texture, width, height, paletteFormat);
+    u32 offset = (u32)(texture->mBitsPerPixel * (width * height)) >> 3;
+    for (s32 i = 1; i < GS_TEX_MAX_MIPMAPS; i++) {
+        if (i < texture->mMipmapCount) {
+            texture->mMipmaps[i] = (void *)((u32)texture->mMipmaps[i - 1] + offset);
+            offset >>= 2;
+        } else {
+            texture->mMipmaps[i] = NULL;
+        }
+    }
+
+    switch (paletteFormat) {
+        case 1:
+        case 2:
+        case 3:  texture->mTlutData = (void *)((u32)texture->mMipmaps[texture->mMipmapCount - 1] + offset); break;
+        default: texture->mTlutData = NULL; break;
+    }
 
     fn_8023D29C(texture);
     fn_8023D420(texture);
