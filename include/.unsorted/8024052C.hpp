@@ -34,6 +34,11 @@ public:
     /* 0x0CC */ u8 _unkcc[0x104];
 
     Unk80242A00(s32 id, bool arg1, bool arg2, u32 arg3);
+    // TODO Name; the only camera to draw with
+    void setCamera(GScamera *camera) {
+        _20 = 0;
+        _c = reinterpret_cast<u32>(camera);
+    }
 
     // TODO Name; sets _20, except to 2 while the word at 0xA4 is 0: _20 is then reset and FALSE returned
     BOOL fn_80242A00(s32 arg0);
