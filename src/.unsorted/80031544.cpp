@@ -48,7 +48,7 @@ static inline void setLocalScale(GSnull *node, const GSvec &scale) {
 
 // TODO Name: the commands of the AppScript dispatcher fn_800256E4 for the particles of unit 8004DE88
 BOOL fn_80031544(AppScript *script, s32 command, Unk8022DD34 *args, Unk8022DD34 *result) {
-    Unk8004DF4C *entry = NULL;
+    Unk8004DE88 *entry = NULL;
     Unk8063EAF0 *pool = fn_8004D80C();
     Unk80025478 request;
     GSvec vector;
@@ -57,7 +57,7 @@ BOOL fn_80031544(AppScript *script, s32 command, Unk8022DD34 *args, Unk8022DD34 
     }
 
     if (command != 1) {
-        entry = fn_8004DE28(pool, args[0]._4.asInt);
+        entry = pool->fn_8004DE28(args[0]._4.asInt);
         if (entry == NULL) {
             return TRUE;
         }
@@ -67,18 +67,18 @@ BOOL fn_80031544(AppScript *script, s32 command, Unk8022DD34 *args, Unk8022DD34 
         case 0x1:
             result->_0 = 0x2D;
             result->_2 = 1;
-            result->_4.asInt = fn_8004DC50(pool)->_50;
+            result->_4.asInt = pool->fn_8004DC50()->_50;
             break;
         case 0x2:
             if (entry != NULL) {
-                fn_8004DCAC(pool, entry);
+                pool->fn_8004DCAC(entry);
                 args[0]._2 = 0;
                 args[0]._4.asInt = 0;
             }
             break;
         case 0x11: {
             char *buffer = (char *)GSmem::alloc(0x100);
-            if (fn_8004E044(entry, toString(&args[1], buffer))) {
+            if (entry->fn_8004E044(toString(&args[1], buffer))) {
                 result->setInt(1);
             } else {
                 result->setInt(0);
@@ -106,7 +106,7 @@ BOOL fn_80031544(AppScript *script, s32 command, Unk8022DD34 *args, Unk8022DD34 
             result->setInt(0);
             if (args[1]._0 == 1) {
                 Unk80024914 *object = lbl_8063E9B0;
-                if (object != NULL && fn_8004E234(entry, fn_80025368(object), args[1].toInt(), FALSE)) {
+                if (object != NULL && entry->fn_8004E234(fn_80025368(object), args[1].toInt(), FALSE)) {
                     result->setInt(1);
                 }
             }
@@ -114,12 +114,12 @@ BOOL fn_80031544(AppScript *script, s32 command, Unk8022DD34 *args, Unk8022DD34 
         case 0x1B:
             result->setInt(0);
             if (args[1]._0 == 1 && lbl_8063E9B0 != NULL) {
-                if (fn_8004E234(entry, args[1].toInt(), args[2].toInt(), FALSE)) {
+                if (entry->fn_8004E234(args[1].toInt(), args[2].toInt(), FALSE)) {
                     result->setInt(1);
                 }
             }
             break;
-        case 0x26: fn_8004DF78(entry); break;
+        case 0x26: entry->fn_8004DF78(); break;
         case 0x12: {
             GSvec *position = toVec(&args[1]);
             if (entry->_40 != NULL) {
@@ -128,12 +128,12 @@ BOOL fn_80031544(AppScript *script, s32 command, Unk8022DD34 *args, Unk8022DD34 
             break;
         }
         case 0x20: {
-            GSvec position = fn_8004E504(entry);
+            GSvec position = entry->fn_8004E504();
             vector = position;
             script->setResult(vector);
             break;
         }
-        case 0x21: fn_8004E540(entry, *toVec(&args[1]), args[2].toFloat(), args[3].toInt()); break;
+        case 0x21: entry->fn_8004E540(*toVec(&args[1]), args[2].toFloat(), args[3].toInt()); break;
         case 0x13:
             vector = *toVec(&args[1]);
             vector.x = DEG_TO_RAD * vector.x;
@@ -165,13 +165,13 @@ BOOL fn_80031544(AppScript *script, s32 command, Unk8022DD34 *args, Unk8022DD34 
             }
             break;
         }
-        case 0x19: fn_8004E354(entry, args[1].toInt(), 1.f); break;
-        case 0x22: fn_8004E354(entry, args[1].toInt(), args[2].toFloat()); break;
+        case 0x19: entry->fn_8004E354(args[1].toInt(), 1.f); break;
+        case 0x22: entry->fn_8004E354(args[1].toInt(), args[2].toFloat()); break;
         case 0x15:
             if (args[1]._0 == 0x21) {
                 Unk80036F88 *model = args[1]._4.asModel;
                 if (model != NULL) {
-                    fn_8004E168(entry, fn_800398EC(model, args[2].toInt()), args[3].toInt());
+                    entry->fn_8004E168(fn_800398EC(model, args[2].toInt()), args[3].toInt());
                 }
             }
             break;
@@ -179,7 +179,7 @@ BOOL fn_80031544(AppScript *script, s32 command, Unk8022DD34 *args, Unk8022DD34 
             if (args[1]._0 == 0x21) {
                 Unk80036F88 *model = args[1]._4.asModel;
                 if (model != NULL) {
-                    fn_8004E168(entry, fn_8003997C(model, args[2].toInt()), args[3].toInt());
+                    entry->fn_8004E168(fn_8003997C(model, args[2].toInt()), args[3].toInt());
                 }
             }
             break;
@@ -189,12 +189,12 @@ BOOL fn_80031544(AppScript *script, s32 command, Unk8022DD34 *args, Unk8022DD34 
                 if (model != NULL) {
                     GSnull *node = fn_8003DF3C(model, args[2].toInt(), args[3].toInt());
                     if (node != NULL) {
-                        fn_8004E168(entry, node, args[4].toInt());
+                        entry->fn_8004E168(node, args[4].toInt());
                     }
                 }
             }
             // fallthrough
-        case 0x16: fn_8004E7C8(entry, 0.f); break;
+        case 0x16: entry->fn_8004E7C8(0.f); break;
         case 0x17: {
             GSparticle *particle = entry->_40;
             if (particle != NULL) {
@@ -204,10 +204,10 @@ BOOL fn_80031544(AppScript *script, s32 command, Unk8022DD34 *args, Unk8022DD34 
             break;
         }
         case 0x18: result->setInt(entry->_40 != NULL ? entry->_40->_unkCondition1() : FALSE); break;
-        case 0x1C: fn_8004E780(entry, args[1].toInt()); break;
-        case 0x1D: fn_8004E794(entry); break;
+        case 0x1C: entry->fn_8004E780(args[1].toInt()); break;
+        case 0x1D: entry->fn_8004E794(); break;
         case 0x1E: entry->_34 |= 0x4; break;
-        case 0x24: fn_8004E678(entry, args[1].toInt() != 0, args[2].toInt() != 0); break;
+        case 0x24: entry->fn_8004E678(args[1].toInt() != 0, args[2].toInt() != 0); break;
     }
     return TRUE;
 }
