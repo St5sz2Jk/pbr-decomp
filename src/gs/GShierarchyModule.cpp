@@ -443,6 +443,7 @@ void GShierarchyModule::fn_80201450(GScamera *camera) {
 
 void GShierarchyModule::fn_80201618(GScamera *camera) {
     u32 ptMtxId;
+    GSobject *object;
     if (_108 == 0) {
         return;
     }
@@ -455,16 +456,20 @@ void GShierarchyModule::fn_80201618(GScamera *camera) {
     GSrender::sInstance->setDstAlpha(false, 0xff);
     GSrender::sInstance->setAlphaCompare(false, GX_ALWAYS, 0);
     GSrender::sInstance->setTevSwapModTable(0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
+    GScolor<u8> kColor;
+    kColor.a = 0xff;
     GSrender::sInstance->setNumChannels(0);
     GSrender::sInstance->setBlend(GX_BM_BLEND, GX_BL_ZERO, GX_BL_INVSRCCLR);
 
-    GScolor<u8> kColor(0xff - light->_114.r, 0xff - light->_114.g, 0xff - light->_114.b, 0xff);
+    kColor.r = 0xff - light->_114.r;
+    kColor.g = 0xff - light->_114.g;
+    kColor.b = 0xff - light->_114.b;
     GSrender::sInstance->setTevKColor(0, &kColor);
 
     if (_20.mHead) {
         u8 stage = 0;
         for (s32 i = 0; i < _108; i++) {
-            GSobject *object = _28[i];
+            object = _28[i];
             if (!object) {
                 continue;
             }
@@ -536,7 +541,6 @@ void GShierarchyModule::fn_80201618(GScamera *camera) {
         GSrender::sInstance->setTevAlphaIn(1, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
         GSrender::sInstance->setNumTevStages(2);
 
-        GSobject *object;
         for (GSlistNode *node = _24.mHead; node; node = node->sll.mNext) {
             object = static_cast<GSobject *>(node->mData);
             if (!object->get_48()) {
