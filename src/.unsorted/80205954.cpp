@@ -1,6 +1,7 @@
 #include ".unsorted/80205954.hpp"
 
 #include ".unsorted/801FA38C.hpp"
+#include ".unsorted/80204058.hpp"
 #include ".unsorted/802078B8.hpp"
 #include ".unsorted/80207C4C.hpp"
 #include ".unsorted/8020B4F8.hpp"
@@ -33,16 +34,11 @@
 #define EFFECT_FILE_VERSION 0x30009
 
 extern GSvec lbl_8049362C;                 // zero
-extern _UnkParticleStruct_1 *lbl_8063F488; // the list of the effects
-extern u32 lbl_8063F494;
 extern _UnkParticleStruct_1 *lbl_8063F4B0; // the particle effect that is updated
 extern bool lbl_8063F4B4;                  // something was drawn
 extern Unk8020CA38Spawn *lbl_8063F4B8;     // the values for the new particles
 extern u16 lbl_8063F4BC;                   // how many there are
 extern _UnkParticleStruct_1 *lbl_8063F4C0; // the effect that needs the most
-
-void fn_802043B0(GScamera *camera);
-void fn_802044C4();
 
 static inline f32 randomFloat() {
     u32 *seed = GSmath::getRandSeed();
@@ -638,7 +634,7 @@ void fn_8020731C(_UnkParticleStruct_1 *effect, f32 deltaTime) {
     u32 old;
     if (effect->_148 & 0x20) {
         old = _UnkClass801FA38C::getInstance()->get_C();
-        _UnkClass801FA38C::getInstance()->set_C(lbl_8063F494);
+        _UnkClass801FA38C::getInstance()->set_C((u32)lbl_8063F494);
     } else {
         old = _UnkClass801FA38C::getInstance()->get_C();
         _UnkClass801FA38C::getInstance()->set_C(0);

@@ -15,7 +15,6 @@
 
 #include "common.hpp"
 
-extern s32 lbl_8063F498;               // the pass that is drawn
 extern bool lbl_8063F4B4;              // something was drawn
 extern Unk8020CA38Spawn *lbl_8063F4B8; // the values for the new particles
 

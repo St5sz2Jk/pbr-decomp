@@ -1,5 +1,6 @@
 #include ".unsorted/80207C4C.hpp"
 
+#include ".unsorted/80204058.hpp"
 #include ".unsorted/802078B8.hpp"
 #include ".unsorted/8020B4F8.hpp"
 #include ".unsorted/8020CA38.hpp"
@@ -52,12 +53,8 @@ struct Unk80208650Direction : public Unk80207C4CShape {
     /* 0x08 */ f32 mSpeedRange;
 };
 
-extern GSquat lbl_80492220;
-extern GSvec lbl_80492230;                 // the position of the camera
-extern GSvec lbl_8049223C;                 // the direction of the camera
 extern GSvec lbl_8049362C;                 // zero
 extern GSvec lbl_80493638;                 // (1, 1, 1)
-extern s32 lbl_8063F498;                   // the pass that is drawn
 extern _UnkParticleStruct_1 *lbl_8063F4B0; // the particle effect that is updated
 extern Unk8020CA38Spawn *lbl_8063F4B8;     // the values for the new particles
 extern u16 lbl_8063F4BC;                   // how many there are

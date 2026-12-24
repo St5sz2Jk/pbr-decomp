@@ -1256,7 +1256,8 @@ config.libs = [
             Object(NonMatching, ".unsorted/801FA38C.cpp"),
             Object(NonMatching, ".unsorted/801FB42C.cpp"),
             Object(NonMatching, ".unsorted/801FF308.cpp"),
-            Object(NonMatching, ".unsorted/80204058.cpp"),
+            # Part of the gs library; see cflags_gs.
+            Object(Matching, ".unsorted/80204058.cpp", extra_cflags=["-sym on"]),
             Object(NonMatching, ".unsorted/80205954.cpp"),
             Object(Matching, ".unsorted/802078B8.cpp"),
             Object(Matching, ".unsorted/80207C4C.cpp"),

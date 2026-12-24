@@ -1480,6 +1480,10 @@ src/gs/GSmenuModule.cpp:
 src/.unsorted/80204058.cpp:
 	.text       start:0x80204058 end:0x80205954
 	.ctors      start:0x803E20B0 end:0x803E20B4
+	.data       start:0x80423848 end:0x80423868
+	.bss        start:0x804921F0 end:0x80492278
+	.sbss       start:0x8063F480 end:0x8063F4A8
+	.sdata2     start:0x80641F30 end:0x80641F68
 
 src/.unsorted/80205954.cpp:
 	.text       start:0x80205954 end:0x802078B8

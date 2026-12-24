@@ -917,7 +917,7 @@ public:
         }
     }
 
-    void setLights(u32 lightCount, GSrenderLight **lights) {
+    void setLights(GSrenderLight **lights, u8 lightCount) {
         mState->mLightCount = lightCount;
 
         for (u8 i = 0; i < 8; i++) {
@@ -963,6 +963,15 @@ public:
     void setTevKSel(u8 stage, GXTevKColorSel colorSel, GXTevKAlphaSel alphaSel) {
         setTevKColorSel(stage, colorSel);
         setTevKAlphaSel(stage, alphaSel);
+    }
+
+    void setTevKSel(u8 stage, GXTevKColorID color) {
+        switch (color) {
+            case GX_KCOLOR0: setTevKSel(stage, GX_TEV_KCSEL_K0, GX_TEV_KASEL_K0_A); break;
+            case GX_KCOLOR1: setTevKSel(stage, GX_TEV_KCSEL_K1, GX_TEV_KASEL_K1_A); break;
+            case GX_KCOLOR2: setTevKSel(stage, GX_TEV_KCSEL_K2, GX_TEV_KASEL_K2_A); break;
+            case GX_KCOLOR3: setTevKSel(stage, GX_TEV_KCSEL_K3, GX_TEV_KASEL_K3_A); break;
+        }
     }
 
     void setIndTexStageDirect(u8 stage) {

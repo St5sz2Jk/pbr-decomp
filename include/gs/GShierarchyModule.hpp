@@ -217,6 +217,12 @@ public:
 
     static void setCurrentScene(GSscene *scene);
 
+    // TODO Name
+    static GSrenderLight **get_804920B0(u8 *count) {
+        *count = lbl_8063F46D;
+        return lbl_804920B0;
+    }
+
     static bool isCurrentScene(GSscene *scene) {
         return sInstance->mCurrentScene == scene;
     }

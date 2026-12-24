@@ -1,5 +1,6 @@
 #include ".unsorted/8020B4F8.hpp"
 
+#include ".unsorted/80204058.hpp"
 #include ".unsorted/802078B8.hpp"
 #include ".unsorted/8020CA38.hpp"
 #include ".unsorted/80211564.hpp"
@@ -19,15 +20,10 @@
 
 #include "common.hpp"
 
-extern s32 lbl_8063F498;                   // the pass that is drawn
 extern _UnkParticleStruct_1 *lbl_8063F4B0; // the particle effect that is updated
 extern bool lbl_8063F4B4;                  // a model was drawn
 extern Unk8020CA38Spawn *lbl_8063F4B8;     // the values for the new particles
-extern GSvec lbl_80492230;                 // the position of the camera
-extern GSvec lbl_8049223C;                 // the direction of the camera
 extern GSvec lbl_80493638;                 // (1, 1, 1)
-
-void fn_80205278(u32);
 
 static inline f32 randomFloat() {
     u32 *seed = GSmath::getRandSeed();

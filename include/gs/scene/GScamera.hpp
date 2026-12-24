@@ -78,6 +78,14 @@ public: // TODO Make private
         _104 |= CAMERA_FLAG_UP_DIRTY | CAMERA_FLAG_VIEW_DIRTY;
     }
 
+    // TODO Name
+    const GSvec &getUp() {
+        if ((_104 & CAMERA_FLAG_UP_DIRTY)) {
+            fn_801DE524();
+        }
+        return _1b8;
+    }
+
     GSmtx *get_1d4() {
         return &_1d4;
     }

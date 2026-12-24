@@ -16,16 +16,9 @@
 
 #include "common.hpp"
 
-extern f32 lbl_8063F48C; // the distance of the near plane
-extern bool lbl_8063F490;
-extern s32 lbl_8063F498;                   // the pass that is drawn
 extern _UnkParticleStruct_1 *lbl_8063F4B0; // the particle effect that is updated
 extern bool lbl_8063F4B4;                  // something was drawn
 extern Unk8020CA38Spawn *lbl_8063F4B8;     // the values for the new particles
-extern GSvec lbl_80492230;                 // the position of the camera
-extern GSvec lbl_8049223C;                 // the direction of the camera
-extern GSvec lbl_80492248;                 // its up vector
-extern GSvec lbl_80492254;                 // its right vector
 
 // TODO Names
 GSvertexFormat lbl_804922DC;

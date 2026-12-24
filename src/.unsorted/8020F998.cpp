@@ -17,18 +17,10 @@
 
 #include "common.hpp"
 
-extern f32 lbl_8063F48C; // the distance of the near plane
-extern bool lbl_8063F490;
-extern s32 lbl_8063F498;                   // the pass that is drawn
 extern _UnkParticleStruct_1 *lbl_8063F4B0; // the particle effect that is updated
 extern bool lbl_8063F4B4;                  // something was drawn
 extern Unk8020CA38Spawn *lbl_8063F4B8;     // the values for the new particles
-extern GSmtx lbl_804921F0;                 // the view matrix
-extern GSvec lbl_80492230;                 // the position of the camera
-extern GSvec lbl_8049223C;                 // the direction of the camera
 extern GSvec lbl_80493638;                 // (1, 1, 1)
-
-void fn_80205278(u32);
 
 static inline f32 randomFloat() {
     u32 *seed = GSmath::getRandSeed();
@@ -344,7 +336,7 @@ void peShapeContainer::_unkVirtual_3(GScamera *camera) {
             lbl_804921F0.multVecSR(direction, direction);
             specLight->setDirection(direction);
         }
-        GSrender::sInstance->setLights(lightCount, lights);
+        GSrender::sInstance->setLights(lights, lightCount);
     } else {
         GSrender::sInstance->setNumChannels(0);
         GSrender::sInstance->setNumTevStages(1);

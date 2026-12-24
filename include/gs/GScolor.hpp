@@ -21,6 +21,14 @@ struct GScolor {
         this->a = a;
     }
 
+    // From 0xRRGGBBAA
+    explicit GScolor(u32 rgba) {
+        r = rgba >> 24;
+        g = rgba >> 16;
+        b = rgba >> 8;
+        a = rgba;
+    }
+
     GScolor &operator-=(const GScolor &other) {
         r -= other.r;
         g -= other.g;
