@@ -1076,11 +1076,7 @@ bool GSmodel::fn_801F0B7C(GScamera *camera, bool arg1) {
                 }
             }
 
-            bool _unk9 = false;
-            if ((mesh->mFlags & (1 << 1)) == (1 << 1) || mesh->mMaterial->getAlpha() != 255) {
-                _unk9 = true;
-            }
-
+            bool _unk9 = ((mesh->mFlags & (1 << 1)) == (1 << 1) || mesh->mMaterial->getAlpha() != 255);
             if (arg1 != _unk9) {
                 if (mesh->fn_801ED62C(camera, &mTransform, inverted, _unk5)) {
                     _unk4 = true;
