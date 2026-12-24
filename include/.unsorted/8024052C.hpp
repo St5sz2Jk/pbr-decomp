@@ -37,7 +37,7 @@ public:
     // TODO Name; the only camera to draw with
     void setCamera(GScamera *camera) {
         _20 = 0;
-        _c = reinterpret_cast<u32>(camera);
+        _c = camera;
     }
 
     // TODO Name; sets _20, except to 2 while the word at 0xA4 is 0: _20 is then reset and FALSE returned
