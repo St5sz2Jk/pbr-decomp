@@ -79,7 +79,7 @@ public:
     void fn_80219FBC();
     BOOL fn_8021A254(Unk80219E48File *file);
     void fn_8021AA88(f32 time, s32 user);
-    void fn_8021B534(s32 user);
+    void fn_8021B534(s32 user, u32 pass);
     s32 fn_8021BBE4();
     void fn_8021BE4C(s32 user);
     u32 fn_8021BE68(f32 time, f32 *frame);

@@ -15,6 +15,7 @@
 #include ".unsorted/80164FA0.hpp"
 #include ".unsorted/801697AC.hpp"
 #include ".unsorted/801FA38C.hpp"
+#include ".unsorted/8021C220.hpp"
 #include ".unsorted/80249BA0.hpp"
 #include ".unsorted/80249D38.hpp"
 #include ".unsorted/8025716C.hpp"
@@ -47,7 +48,6 @@ void fn_800071F8();
 void fn_80007260();
 void fn_800072C4();
 
-void fn_8021C274(u32);
 void fn_802353F8(GSrenderStruct1 *);
 
 extern GSfsysFileTypeHandler lbl_8044E828[];

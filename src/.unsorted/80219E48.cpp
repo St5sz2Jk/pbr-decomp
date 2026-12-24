@@ -601,7 +601,7 @@ void Unk80219E48::fn_8021AA88(f32 time, s32 user) {
 static inline bool isTurned(const Unk80213694Data *data) {
     return data->_CD >= 1 && data->_CD <= 3;
 }
-void Unk80219E48::fn_8021B534(s32 user) {
+void Unk80219E48::fn_8021B534(s32 user, u32) {
     s32 i;
     if (!mLoaded) {
         return;

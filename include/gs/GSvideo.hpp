@@ -218,6 +218,12 @@ public:
         return sInstance ? __OSf32tou16(sInstance->mRenderMode.efbHeight) : 480;
     }
 
+    // TODO Name; the time since the last frame in seconds
+    f32 getDeltaTime() const {
+        f32 time = _90 / (f32)mRefreshRate;
+        return time > 0.0f ? time : 0.0f;
+    }
+
     static GSvideo *getInstance() {
         return sInstance;
     }

@@ -1535,6 +1535,9 @@ src/.unsorted/80219E48.cpp:
 src/.unsorted/8021C220.cpp:
 	.text       start:0x8021C220 end:0x8021CAA0
 	.ctors      start:0x803E20E4 end:0x803E20E8
+	.sdata      start:0x8063D810 end:0x8063D818
+	.sbss       start:0x8063F528 end:0x8063F540
+	.sdata2     start:0x80642160 end:0x80642180
 
 src/.unsorted/8021CAA0.cpp:
 	.text       start:0x8021CAA0 end:0x8021D0E0
