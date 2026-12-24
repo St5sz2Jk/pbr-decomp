@@ -109,11 +109,6 @@ public:
         return mLocalTranslation;
     }
 
-    void setLocalTranslation(const GSvec &translation) {
-        mLocalTranslation = translation;
-        markNeedsUpdate(true);
-    }
-
     GSnull(GSnodeType type);
     GSnull(GSobject *parentObject, GSnodeData *data);
 

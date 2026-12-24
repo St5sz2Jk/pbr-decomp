@@ -5,16 +5,12 @@
 #include ".unsorted/80226364.hpp"
 #include ".unsorted/8022910C.hpp"
 #include "gs/GScache.hpp"
+#include "gs/render/8023EA44.hpp"
 #include "main.hpp"
 
 #include <string.h>
 
 #include "common.hpp"
-
-// TODO Replace with proper imports
-extern "C" void fn_8023EB58(void *arg0, void (*arg1)(), void (*arg2)(), s32 arg3, s32 arg4);
-
-extern void *lbl_8063F778;
 
 Unk80024914 *lbl_8063E9B0;
 
@@ -29,7 +25,7 @@ AppScript *fn_80024DBC() {
 }
 
 // TODO Callback registered by fn_80024E54; updates the scripts.
-void fn_80024E04() {
+void fn_80024E04(f32) {
     Unk80024914 *obj = lbl_8063E9B0;
     if (obj) {
         fn_80024FC0(obj, fn_8000739C());
@@ -37,7 +33,7 @@ void fn_80024E04() {
 }
 
 // TODO Callback registered by fn_80024E54, next to fn_80024E04.
-void fn_80024E40() {
+void fn_80024E40(GScamera *) {
     if (lbl_8063E9B0) {
         fn_80025024(lbl_8063E9B0);
     }
@@ -45,7 +41,7 @@ void fn_80024E40() {
 
 // TODO Called once by main; registers the callbacks and creates the object.
 void fn_80024E54() {
-    fn_8023EB58(lbl_8063F778, fn_80024E04, fn_80024E40, 3, 0xc);
+    GSprocessModule::getInstance()->fn_8023EB58(fn_80024E04, fn_80024E40, 3, 0xc);
     lbl_8063E9B0 = new Unk80024914();
 }
 

@@ -7,6 +7,8 @@
 
 #include <revolution/types.h>
 
+class GScamera;
+
 // Owner of the effect sequences, particles and decals.
 // size: 0x3694
 class Unk8063EAF0 {
@@ -39,5 +41,5 @@ public:
 
 void fn_8004D724();
 Unk8063EAF0 *fn_8004D80C();
-void fn_8004D814();
-void fn_8004D848();
+void fn_8004D814(f32);
+void fn_8004D848(GScamera *);

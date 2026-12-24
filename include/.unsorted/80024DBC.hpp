@@ -2,6 +2,8 @@
 
 #include <revolution/types.h>
 
+class GScamera;
+
 class AppScript;
 
 namespace GSscript {
@@ -37,8 +39,8 @@ struct Unk80024914 {
 /* 0x8063E9B0 */ extern Unk80024914 *lbl_8063E9B0;
 
 AppScript *fn_80024DBC();
-void fn_80024E04();
-void fn_80024E40();
+void fn_80024E04(f32);
+void fn_80024E40(GScamera *);
 void fn_80024E54();
 void fn_80024FC0(Unk80024914 *obj, f32 deltaTime);
 void fn_80025024(Unk80024914 *obj);

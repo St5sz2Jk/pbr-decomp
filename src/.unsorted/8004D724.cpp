@@ -1,15 +1,11 @@
 #include ".unsorted/8004D724.hpp"
 
+#include "gs/render/8023EA44.hpp"
 #include "main.hpp"
 
 #include <string.h>
 
 #include "common.hpp"
-
-// TODO Defined by a gs unit that has no header for it yet.
-extern "C" void fn_8023EB58(void *arg0, void (*arg1)(), void (*arg2)(), s32 arg3, s32 arg4);
-
-extern void *lbl_8063F778;
 
 /* 0x8063EAF0 */ Unk8063EAF0 *lbl_8063EAF0;
 
@@ -19,7 +15,7 @@ void fn_8004D724() {
         delete lbl_8063EAF0;
     }
     lbl_8063EAF0 = new Unk8063EAF0();
-    fn_8023EB58(lbl_8063F778, fn_8004D814, fn_8004D848, 3, 0xc);
+    GSprocessModule::getInstance()->fn_8023EB58(fn_8004D814, fn_8004D848, 3, 0xc);
     fn_8004E920();
 }
 
@@ -29,14 +25,14 @@ Unk8063EAF0 *fn_8004D80C() {
 }
 
 // TODO First callback registered by fn_8004D724, updates the effects.
-void fn_8004D814() {
+void fn_8004D814(f32) {
     if (lbl_8063EAF0) {
         lbl_8063EAF0->fn_8004D9D8(fn_8000739C());
     }
 }
 
 // TODO Second callback registered by fn_8004D724.
-void fn_8004D848() {
+void fn_8004D848(GScamera *) {
     if (lbl_8063EAF0) {
         lbl_8063EAF0->fn_8004DA84();
     }

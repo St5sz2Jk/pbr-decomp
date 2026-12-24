@@ -2,15 +2,11 @@
 
 #include ".unsorted/80036F88.hpp"
 #include "gs/GSobject.hpp"
+#include "gs/render/8023EA44.hpp"
 #include "gs/scene/GSlight.hpp"
 #include "main.hpp"
 
 #include "common.hpp"
-
-// TODO Replace with proper imports
-extern "C" void fn_8023EB58(void *arg0, void (*arg1)(), void (*arg2)(), s32 arg3, s32 arg4);
-
-extern void *lbl_8063F778;
 
 inline void Unk8004F4D4::setLight(Unk80036F88 *object) {
     if (object && object->_C04) {
@@ -18,8 +14,8 @@ inline void Unk8004F4D4::setLight(Unk80036F88 *object) {
     }
 }
 
-static void fn_8004F3E4();
-static void fn_8004F418();
+static void fn_8004F3E4(f32);
+static void fn_8004F418(GScamera *);
 
 /* 0x8063EB10 */ static Unk8004F424 *lbl_8063EB10;
 
@@ -29,18 +25,18 @@ void fn_8004F37C() {
         delete lbl_8063EB10;
     }
     lbl_8063EB10 = new Unk8004F424();
-    fn_8023EB58(lbl_8063F778, fn_8004F3E4, fn_8004F418, 3, 0xc);
+    GSprocessModule::getInstance()->fn_8023EB58(fn_8004F3E4, fn_8004F418, 3, 0xc);
 }
 
 // TODO Callback registered by fn_8004F37C; updates the light.
-static void fn_8004F3E4() {
+static void fn_8004F3E4(f32) {
     if (lbl_8063EB10) {
         lbl_8063EB10->fn_8004F4CC(fn_8000739C());
     }
 }
 
 // TODO Callback registered by fn_8004F37C, next to fn_8004F3E4.
-static void fn_8004F418() {}
+static void fn_8004F418(GScamera *) {}
 
 // TODO Name
 Unk8004F424 *fn_8004F41C() {
