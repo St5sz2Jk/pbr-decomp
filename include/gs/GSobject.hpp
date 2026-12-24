@@ -255,6 +255,10 @@ public:
         return getNode(0);
     }
 
+    u16 getModelCount() const {
+        return mModelCount;
+    }
+
     u16 getLightCount() const {
         return mLightCount;
     }

@@ -1093,7 +1093,6 @@ void GSobject::update(f32 deltaTime, bool updateNodes) {
 bool GSobject::fn_801F6AFC(GScamera *camera, GSlight *light) {
     GSlistNode *node;
     u16 i;
-    u16 childModelCount;
 
     GSvec points[16];
     GSvec projected[16];
@@ -1197,17 +1196,17 @@ bool GSobject::fn_801F6AFC(GScamera *camera, GSlight *light) {
                 case 0:  visible = false; break;
                 default: visible = true; break;
             }
-        }
 
-        if (!visible && target->_20) {
-            targetCamera = target->getCamera(1);
-            if (targetCamera) {
-                target->fn_80242BF4(1, &viewport[0], &viewport[1], &viewport[2], &viewport[3]);
-                switch (GSrender::sInstance->fn_80232FB8(viewport, targetCamera, projected, points, 16)) {
-                    case 1:
-                    case 2:  visible = GSrender::sInstance->fn_80233220(viewport, projected, 16) != 0; break;
-                    case 0:  visible = false; break;
-                    default: visible = true; break;
+            if (!visible && target->_20) {
+                targetCamera = target->getCamera(1);
+                if (targetCamera) {
+                    target->fn_80242BF4(1, &viewport[0], &viewport[1], &viewport[2], &viewport[3]);
+                    switch (GSrender::sInstance->fn_80232FB8(viewport, targetCamera, projected, points, 16)) {
+                        case 1:
+                        case 2:  visible = GSrender::sInstance->fn_80233220(viewport, projected, 16) != 0; break;
+                        case 0:  visible = false; break;
+                        default: visible = true; break;
+                    }
                 }
             }
         }
@@ -1226,10 +1225,10 @@ bool GSobject::fn_801F6AFC(GScamera *camera, GSlight *light) {
         return false;
     }
 
-    f32 near = 0.5f * depth;
+    f32 halfDepth = 0.5f * depth;
     switch (light->mType) {
         case GS_LIGHT_NODE_DIRECTIONAL:
-            lightPos = center - lightDir * near;
+            lightPos = center - lightDir * halfDepth;
 
             camera->_168 = -halfWidth;
             camera->_16c = halfWidth;
@@ -1241,18 +1240,21 @@ bool GSobject::fn_801F6AFC(GScamera *camera, GSlight *light) {
             MTXLightOrtho(mRotationMtx, halfWidth, -halfWidth, -halfWidth, halfWidth, 0.5f, 0.5f, 0.5f, 0.5f);
 
             if (checkFlag(1 << 2)) {
-                f32 scale = -1.f / depth;
-                mScaleMtx(2, 2) = 0.f;
-                mScaleMtx(0, 3) = -0.f;
+                f32 offset;
+                f32 scale;
+                scale = -1.f / depth;
+                offset = -0.f;
                 mScaleMtx(0, 2) = scale;
+                mScaleMtx(0, 3) = offset;
+                mScaleMtx(1, 2) = scale / 16.f;
+                mScaleMtx(1, 3) = offset / 16.f;
+                mScaleMtx(2, 2) = 0.f;
                 mScaleMtx(2, 3) = 1.f;
-                mScaleMtx(1, 2) = mScaleMtx(0, 2) * 0.0625f;
-                mScaleMtx(1, 3) = mScaleMtx(0, 3) * 0.0625f;
             }
             break;
         default:
             lightPos = light->fn_801E6944();
-            near = (center - lightPos).dot(lightDir) - near;
+            f32 near = (center - lightPos).dot(lightDir) - halfDepth;
             if (near < 0.f) {
                 return false;
             }
@@ -1268,12 +1270,14 @@ bool GSobject::fn_801F6AFC(GScamera *camera, GSlight *light) {
 
             if (checkFlag(1 << 2)) {
                 f32 far = near + depth;
+                f32 scale = far / depth;
+                f32 offset = (near * far) / depth;
+                mScaleMtx(0, 2) = scale;
+                mScaleMtx(0, 3) = offset;
+                mScaleMtx(1, 2) = scale / 16.f;
+                mScaleMtx(1, 3) = offset / 16.f;
                 mScaleMtx(2, 2) = 1.f;
-                mScaleMtx(0, 2) = far / depth;
                 mScaleMtx(2, 3) = 0.f;
-                mScaleMtx(0, 3) = (near * far) / depth;
-                mScaleMtx(1, 2) = mScaleMtx(0, 2) * 0.0625f;
-                mScaleMtx(1, 3) = mScaleMtx(0, 3) * 0.0625f;
             }
             break;
     }
@@ -1308,7 +1312,7 @@ bool GSobject::fn_801F6AFC(GScamera *camera, GSlight *light) {
         if (!child->checkFlag(1 << 0)) {
             continue;
         }
-        childModelCount = child->mModelCount;
+        u16 childModelCount = child->getModelCount();
         for (i = 0; i < childModelCount; i++) {
             GSmodel *model = child->getModel(i);
             if (!model) {
@@ -1354,7 +1358,7 @@ bool GSobject::fn_801F6AFC(GScamera *camera, GSlight *light) {
         if (!child->checkFlag(1 << 0)) {
             continue;
         }
-        childModelCount = child->mModelCount;
+        u16 childModelCount = child->getModelCount();
         for (i = 0; i < childModelCount; i++) {
             GSmodel *model = child->getModel(i);
             if (!model) {
