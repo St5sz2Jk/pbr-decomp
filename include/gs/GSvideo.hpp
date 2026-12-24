@@ -207,7 +207,7 @@ public:
     void fn_8023F4B8();
     void prepareCopyDisp();
     void copyDisp(GSxfbHandle *);
-    void fn_8023F5E8(GStexture *texture, u32 format, u32 arg2, u32 arg3);
+    void fn_8023F5E8(GStexture *texture, u32 format, u32 halfSize, u32 clear);
     void fn_8023F778();
     bool fn_8023F858(VideoFormat, u32, u32, u32);
     void fn_8023FB04(bool);

@@ -3,6 +3,7 @@
 #include ".unsorted/8025B6AC.hpp"
 #include "gs/GSmem.hpp"
 #include "gs/GSrender.hpp"
+#include "gs/render/GStexture.hpp"
 
 #include <cstring>
 
@@ -254,6 +255,44 @@ void GSvideo::copyDisp(GSxfbHandle *xfb) {
     }
     xfb->mState = XFB_STATE_4;
     GXCopyDisp(xfb->mBuffer, GX_TRUE);
+}
+
+// Copies the viewport to a texture, at half the size if halfSize is set
+void GSvideo::fn_8023F5E8(GStexture *texture, u32 format, u32 halfSize, u32 clear) {
+    if (texture) {
+        GSrender::sInstance->sync();
+        texture->setTextureFormat((GStextureFormat)format);
+
+        u16 width = texture->getWidth();
+        u16 height = texture->getHeight();
+        u16 srcWidth = width;
+        u16 srcHeight = height;
+        if (halfSize) {
+            srcWidth = width * 2;
+            srcHeight = height * 2;
+        }
+
+        u16 x = f32tou16(0.5f + _a8.fval);
+        u16 y = f32tou16(0.5f + _ac.fval);
+        u16 viewWidth = f32tou16(0.5f + mViewportWidth.fval);
+        u16 viewHeight = f32tou16(0.5f + mViewportHeight.fval);
+        if (viewWidth < srcWidth) {
+            x = 0;
+            viewWidth = srcWidth;
+        }
+        if (viewHeight < srcHeight) {
+            y = 0;
+            viewHeight = srcHeight;
+        }
+
+        GXSetTexCopySrc(x, y, viewWidth, viewHeight);
+        GXSetTexCopyDst(width, height, (GXTexFmt)texture->getGXTextureFormat(false), halfSize);
+        GXSetCopyFilter(GX_FALSE, NULL, GX_FALSE, NULL);
+        GXSetCopyClamp((GXFBClamp)(GX_CLAMP_TOP | GX_CLAMP_BOTTOM));
+        GXSetCopyClear(mClearColor, mClearZ);
+        GXCopyTex(texture->getMipmap(0), clear);
+        texture->_50 = GSrender::sInstance->fn_8023B948(texture);
+    }
 }
 
 void GSvideo::fn_8023F778() {

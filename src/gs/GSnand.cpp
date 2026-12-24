@@ -1,6 +1,5 @@
 #include "gs/GSnand.hpp"
 
-#include "common.hpp"
 #include "gs/GSfile.hpp"
 #include "gs/GSmem.hpp"
 #include "gs/GSthread.hpp"
@@ -8,6 +7,7 @@
 #include <cstring>
 #include <revolution/nand.h>
 
+#include "common.hpp"
 
 char *GSnand::getFileName(GSnandFileHandle *nandHandle) {
     return nandHandle->mName;
@@ -112,9 +112,11 @@ void GSnand::seekAsyncCallback(s32 result, NANDCommandBlock *block) {
         return;
     }
 
-    s32 readResult = NANDReadAsync(
-        &nandHandle->mFileInfo, fileHandle->mBuffer, fileHandle->mBufSize, readAsyncCallback, &nandHandle->mCommandBlock
-    );
+    s32 readResult = NANDReadAsync(&nandHandle->mFileInfo,
+                                   fileHandle->mBuffer,
+                                   fileHandle->mBufSize,
+                                   readAsyncCallback,
+                                   &nandHandle->mCommandBlock);
 
     if (readResult != NAND_RESULT_OK) {
         fileHandle->mCallback(-1, fileHandle);
@@ -129,9 +131,11 @@ bool GSnandManager::readFileAsync(GSfileHandle *fileHandle, void *buffer, u32 le
     GSnandFileHandle *nandHandle = fileHandle->mNandFileHandle;
     NANDSetUserData(&nandHandle->mCommandBlock, fileHandle);
 
-    s32 result = NANDSeekAsync(
-        &nandHandle->mFileInfo, offset, NAND_SEEK_SET, GSnand::seekAsyncCallback, &nandHandle->mCommandBlock
-    );
+    s32 result = NANDSeekAsync(&nandHandle->mFileInfo,
+                               offset,
+                               NAND_SEEK_SET,
+                               GSnand::seekAsyncCallback,
+                               &nandHandle->mCommandBlock);
 
     return result == NAND_RESULT_OK;
 }
@@ -141,10 +145,10 @@ bool GSnandManager::copyFile(char *fileName, bool unusedParam) {
         return true;
     }
 
-    // TODO get this loop to unroll
     GSnandFileHandle *nandHandle;
     for (int i = 0; i < 8; i++) {
-        if (!mFileHandles[i].mInUse) {
+        nandHandle = &mFileHandles[i];
+        if (!nandHandle->mInUse) {
             nandHandle = &mFileHandles[i];
             break;
         }
@@ -189,8 +193,9 @@ bool GSnandManager::copyFile(char *fileName, bool unusedParam) {
 
         if (result == NAND_RESULT_OK) {
             u32 offset = 0;
+            u32 remaining = length;
             do {
-                s32 readLen = (length < 0x200000) ? length : 0x200000;
+                s32 readLen = (remaining < 0x200000) ? remaining : 0x200000;
                 s32 nRead = GSfile::readFilePrio(fileHandle, buffer, readLen, offset, 2);
 
                 if (nRead < 0) {
@@ -210,9 +215,9 @@ bool GSnandManager::copyFile(char *fileName, bool unusedParam) {
                     break;
                 }
 
-                length -= readLen;
+                remaining -= readLen;
                 offset += readLen;
-            } while (length > 0);
+            } while (remaining > 0);
 
             result = NANDClose(&info);
             if (result == NAND_RESULT_OK) {

@@ -429,8 +429,6 @@ void GSinputManager::fn_80244390(f32 param1) {
     GSdeviceInfo *deviceInfo;
 
     bool var3;
-    bool homeButton;
-    s32 lastErr;
     for (s32 chan = 0; chan < WPAD_MAX_CONTROLLERS; chan++) {
         device = &mDevices[chan];
         deviceInfo = &mDeviceInfo[chan];
@@ -464,10 +462,9 @@ void GSinputManager::fn_80244390(f32 param1) {
                     var3 = true;
                     break;
 
-                default:
-                    // TODO fix regswap here
-                    lastErr = device->mLastError;
-                    homeButton = device->mButtons & WPAD_BUTTON_HOME;
+                default: {
+                    s32 lastErr = device->mLastError;
+                    bool homeButton = (device->mButtons & WPAD_BUTTON_HOME) != 0;
                     device->resetData();
                     if (lastErr == WPAD_ERR_BUSY) {
                         WPADStatus status = {};
@@ -483,6 +480,7 @@ void GSinputManager::fn_80244390(f32 param1) {
                     }
                     var3 = true;
                     break;
+                }
             }
 
             if (!var3) {

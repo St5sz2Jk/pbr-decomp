@@ -936,7 +936,7 @@ config.libs = [
             Object(Matching, "gs/cache/GScacheScratchpad.cpp"),
             Object(Matching, "gs/cache/GScachePool.cpp"),
             Object(Matching, "gs/GSfile.cpp"),
-            Object(NonMatching, "gs/GSnand.cpp"),  # 801DCE6C
+            Object(Matching, "gs/GSnand.cpp"),  # 801DCE6C
             Object(Matching, "gs/scene/GSanimationPlayer.cpp"),  # 801DD5C8
             Object(Matching, "gs/scene/GSanimationObject.cpp"),  # 801DD8C0
             Object(Matching, "gs/scene/GScamera.cpp"),
