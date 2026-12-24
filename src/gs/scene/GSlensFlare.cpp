@@ -203,22 +203,6 @@ static inline void drawFlash(u8 grey, _UnkLensFlareStruct_1 *flare, f32 occlusio
     GSrender::sInstance->fn_80233580();
 }
 
-static inline GSmtx makeTrans(f32 x, f32 y, f32 z) {
-    GSmtx mtx;
-    MTXTrans(mtx, x, y, z);
-    return mtx;
-}
-
-static inline GSmtx makeRotZ(f32 angle) {
-    GSvec euler(0.f, 0.f, angle);
-    GSquat rotation;
-    GSmath::eulerToQuat(&rotation, &euler);
-
-    GSmtx mtx;
-    MTXQuat(mtx, &rotation);
-    return mtx;
-}
-
 void GSlensFlare::fn_80236AE4(GScamera *camera) {
     f32 *viewport;
     u8 r;
@@ -228,28 +212,27 @@ void GSlensFlare::fn_80236AE4(GScamera *camera) {
     _UnkLensFlareData_2 *elem;
     s32 count;
     GStexture *texture;
+    // TODO Name
+    u32 flag1;
     s32 vis;
     _UnkLensFlareStruct_1 *flare;
     _UnkLensFlareData_1 *data;
     u16 i;
-    u32 isPass9;
-    f32 clampedDist;
-    f32 _20;
-    f32 maxS;
-    f32 maxT;
+    bool isPass9;
+    BOOL fogEnabled;
     f32 x0;
     f32 y0;
     f32 x1;
     f32 y1;
-    f32 scale;
     f32 fade;
-
+    f32 maxS;
+    f32 maxT;
     f32 occlusion;
+    f32 scale;
+
     f32 dist;
     f32 anchorScale;
     GSmodelViewStack *modelViewStack;
-    GSvec dx;
-    GSvec dy;
     GSvec screenPos;
     GSvec center;
     GSvec delta;
@@ -257,18 +240,20 @@ void GSlensFlare::fn_80236AE4(GScamera *camera) {
     GSvec up;
     GSvec right;
     GSvec eye;
+    GSvec dx;
+    GSvec dy;
     u8 visible[2 * OCCLUSION_SAMPLES + 1];
     GSvec samples[2 * OCCLUSION_SAMPLES + 1];
 
-    bool viewportSet = false;
     bool cameraRead = false;
+    bool viewportSet = false;
 
     GSrenderPass *pass = GSrenderPass::getActiveRenderPass();
     isPass9 = (pass ? pass->get_0() : 0) == 9;
 
     viewport = GSrender::sInstance->fn_802352BC();
 
-    BOOL fogEnabled = GSrender::sInstance->isFogEnabled();
+    fogEnabled = GSrender::sInstance->isFogEnabled();
     if (fogEnabled) {
         GSrender::sInstance->setFogEnabled(false);
     }
@@ -304,7 +289,7 @@ void GSlensFlare::fn_80236AE4(GScamera *camera) {
         delta.z = 0.f;
         dist = VECMag(&delta);
 
-        clampedDist = dist;
+        f32 clampedDist = dist;
         if (dist > (f32)data->_c) {
             continue;
         }
@@ -374,12 +359,12 @@ void GSlensFlare::fn_80236AE4(GScamera *camera) {
                                              viewport[1] + viewport[3],
                                              0.f,
                                              100000.f);
-            viewportSet = true;
             GSrender::sInstance->setEfbUpdate(true, true, false);
             GSrender::sInstance->setZCompare(false, GX_LEQUAL);
             GSrender::sInstance->setCullMode(GX_CULL_BACK);
             GSrender::sInstance->setPrimitiveType(GX_TRIANGLESTRIP);
             GSrender::sInstance->setBlend(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE);
+            viewportSet = true;
         }
 
         if (vis == 2) {
@@ -408,15 +393,16 @@ void GSlensFlare::fn_80236AE4(GScamera *camera) {
                     fade = 1.f;
                 }
             }
-            u32 flag1 = data->mFlags & LENS_FLARE_FLAG_1;
-            _20 = data->_20;
+            flag1 = data->mFlags & LENS_FLARE_FLAG_1;
+            f32 _20 = data->_20;
 
             GSrender::sInstance->fn_802380BC(fn_8023CF1C(7));
 
             elem = flare->mElements;
             count = data->mElementCount;
             while (count--) {
-                if (isPass9 != ((elem->mFlags >> 1) & 1)) {
+                u32 drawnInPass9 = (elem->mFlags >> 1) & 1;
+                if (isPass9 != drawnInPass9) {
                     elem++;
                     continue;
                 }
@@ -428,7 +414,7 @@ void GSlensFlare::fn_80236AE4(GScamera *camera) {
                 scale = elem->mScale;
                 if ((elem->mFlags & LENS_FLARE_ELEM_FLAG_ANCHOR)) {
                     modelViewStack = GSrender::sInstance->getModelViewStack();
-                    modelViewStack->_unkFunc_3(makeTrans(screenPos.x, screenPos.y, 0.f));
+                    modelViewStack->translate(screenPos.x, screenPos.y, 0.f);
                 } else {
                     offset = delta * (1.f / ensure_nonzero(elem->_4));
                     if (flag1) {
@@ -438,13 +424,15 @@ void GSlensFlare::fn_80236AE4(GScamera *camera) {
                         } else {
                             k = 1.f - 1.f / elem->_4;
                         }
-                        scale *= 1.f + k * (800.f / clampedDist) * (_20 / anchorScale - 1.f);
+                        k *= 800.f / clampedDist;
+                        k *= _20 / anchorScale - 1.f;
+                        scale *= 1.f + k;
                     } else {
                         scale *= 1.f + (_20 - 1.f) * VECMag(&offset) / 800.f;
                     }
 
                     modelViewStack = GSrender::sInstance->getModelViewStack();
-                    modelViewStack->_unkFunc_3(makeTrans(offset.x + center.x, offset.y + center.y, 0.f));
+                    modelViewStack->translate(offset.x + center.x, offset.y + center.y, 0.f);
                 }
 
                 x0 = -(scale * (texture->getWidth() / 2));
@@ -454,13 +442,17 @@ void GSlensFlare::fn_80236AE4(GScamera *camera) {
 
                 if ((data->mFlags & LENS_FLARE_FLAG_ROTATE)) {
                     if ((data->mFlags & LENS_FLARE_FLAG_ROTATE_REVERSE)) {
-                        f32 angle = atan2(delta.y, delta.x);
+                        f32 x = delta.x;
+                        f32 y = delta.y;
+                        f32 angle = atan2(y, x);
                         modelViewStack = GSrender::sInstance->getModelViewStack();
-                        modelViewStack->_unkFunc_3(makeRotZ(-angle));
+                        modelViewStack->rotateZ(-angle);
                     } else {
-                        f32 angle = atan2(delta.y, delta.x);
+                        f32 x = delta.x;
+                        f32 y = delta.y;
+                        f32 angle = atan2(y, x);
                         modelViewStack = GSrender::sInstance->getModelViewStack();
-                        modelViewStack->_unkFunc_3(makeRotZ(angle));
+                        modelViewStack->rotateZ(angle);
                     }
                 }
 

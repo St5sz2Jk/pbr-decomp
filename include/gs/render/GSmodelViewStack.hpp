@@ -71,9 +71,30 @@ public:
         mHead->mFlags |= (1 << 2) | GS_MODELVIEW_NRM_MTX_DIRTY | (1 << 0);
     }
 
-    // TODO Name; multiplies the top matrix by mtx
-    void _unkFunc_3(const GSmtx &mtx) {
-        mHead->mPosMtx *= mtx;
+    // Multiplies the top matrix by a translation
+    void translate(f32 x, f32 y, f32 z) {
+        GSmtx result;
+        GSmtx mtx;
+        MTXTrans(mtx, x, y, z);
+        GSmtx &pos = mHead->mPosMtx;
+        MTXConcat(pos, mtx, result);
+        pos = result;
+
+        mHead->mFlags &= ~(1 << 3);
+        mHead->mFlags |= (1 << 2) | GS_MODELVIEW_NRM_MTX_DIRTY | (1 << 0);
+    }
+
+    // Multiplies the top matrix by a rotation around the z axis
+    void rotateZ(f32 angle) {
+        GSquat rotation;
+        GSvec euler(0.f, 0.f, angle);
+        GSmtx result;
+        GSmtx mtx;
+        GSmath::eulerToQuat(&rotation, &euler);
+        MTXQuat(mtx, &rotation);
+        GSmtx &pos = mHead->mPosMtx;
+        MTXConcat(pos, mtx, result);
+        pos = result;
 
         mHead->mFlags &= ~(1 << 3);
         mHead->mFlags |= (1 << 2) | GS_MODELVIEW_NRM_MTX_DIRTY | (1 << 0);
