@@ -4,6 +4,8 @@
 
 GSrenderTarget *GSrenderTarget::sHead;
 GSrenderTarget *GSrenderTarget::sTail;
+GSrenderTarget *GSrenderTarget::sActiveTarget;
+GScamera *GSrenderTarget::sActiveCamera;
 
 GSrenderTarget::GSrenderTarget(s32 id, u8 arg1, u8 arg2, u32 arg3)
     : mId(id),

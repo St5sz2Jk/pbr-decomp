@@ -22,7 +22,6 @@ u8 GShierarchyModule::sLightCount;
 u8 GShierarchyModule::lbl_8063F46D;
 u8 GShierarchyModule::lbl_8063F46E;
 
-extern GSrenderTarget *lbl_8063F730;
 extern GSmeshRenderSettings *sLastMeshRenderSettings;
 extern GSmaterialData *lbl_8063F3AC;
 extern u8 lbl_8063F3B0;
@@ -631,10 +630,10 @@ void GShierarchyModule::fn_80202278(GScamera *camera) {
 
 void GShierarchyModule::fn_80236AE4(GScamera *camera) {
     u32 pass;
-    if (!lbl_8063F730) {
+    if (!GSrenderTarget::getActiveTarget()) {
         pass = 0;
     } else {
-        pass = lbl_8063F730->fn_getCurrentKey();
+        pass = GSrenderTarget::getActiveTarget()->fn_getCurrentKey();
     }
 
     sLastMeshRenderSettings = NULL;

@@ -280,3 +280,7 @@ void GSrender::setTexCoordGen(u8 texCoord, u8 type, u8 src, u32 texMtx, bool nor
 
     setTexCoordGen(texCoord, type, src, normalize, NULL, gxTexMtx, gxPostMtx);
 }
+
+void GSrender::setIndTexMtx(GXIndTexMtxID id, const f32 mtx[2][3], s8 scaleExp) {
+    GXSetIndTexMtx(id, mtx, scaleExp);
+}

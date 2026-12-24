@@ -483,6 +483,20 @@ public:
         return mState;
     }
 
+    // TODO Name; saves the current viewport
+    void pushViewport() {
+        u16 index = mState->_14a8++;
+        GSviewport *viewport = &mState->_14ac[index + 1];
+        *viewport = mState->_14ac[index];
+    }
+
+    // TODO Name; restores the saved viewport
+    void popViewport() {
+        u16 index = --mState->_14a8;
+        GSviewport *viewport = &mState->_14ac[index];
+        fn_80235204(1, viewport->mOrigX, viewport->mOrigY, viewport->mWidth, viewport->mHeight);
+    }
+
     // TODO Name; saves the current scissor
     void pushScissor() {
         u16 index = mState->_14aa++;
@@ -543,6 +557,11 @@ public:
         texOffset->mPointEnable = pointEnable;
         mState->mTexOffsetFlags |= (1 << gen);
         mState->_0 |= (1 << 0);
+    }
+
+    // TODO Name; without the update of setVertexFormat
+    void setCurrentVertexFormat(GSvertexFormat *format) {
+        mVertexFormat = format;
     }
 
     void setPrimitiveType(u32 type) {
@@ -799,7 +818,7 @@ public:
         }
     }
 
-    void setFlag(u16 flag) {
+    void setFlag(u32 flag) {
         mFlags |= flag;
     }
 
@@ -826,6 +845,34 @@ public:
         }
         mState->mIndTexStageFlags |= (1 << stage);
         mState->_0 |= (1 << 3);
+    }
+
+    void setIndTexStageWarp(
+        u8 stage, GXIndTexStageID indStage, GXBool signedOffsets, GXBool replaceMode, GXIndTexMtxID mtx) {
+        GSindTexStage *indTexStage = &mState->mCurr.mIndTexStages[stage];
+        indTexStage->mType = GS_TEV_IND_WARP;
+        indTexStage->mIndStage = indStage;
+        indTexStage->warp.mSignedOffsets = signedOffsets;
+        indTexStage->warp.mReplaceMode = replaceMode;
+        indTexStage->warp.mMatrixSel = mtx;
+        mState->mIndTexStageFlags |= (1 << stage);
+        mState->_0 |= (1 << 3);
+    }
+
+    void setIndTexOrder(u8 stage, GXTexCoordID texCoord, GXTexMapID texMap) {
+        GSindTexOrder *indTexOrder = &mState->mCurr.mIndTexOrders[stage];
+        indTexOrder->mTexCoord = texCoord;
+        indTexOrder->mTexMap = texMap;
+        mState->mIndTexOrderFlags |= (1 << stage);
+        mState->_0 |= (1 << 7);
+    }
+
+    void setIndTexScale(u8 stage, GXIndTexScale scaleS, GXIndTexScale scaleT) {
+        GSindTexScale *indTexScale = &mState->mCurr.mIndTexScales[stage];
+        indTexScale->mScaleS = scaleS;
+        indTexScale->mScaleT = scaleT;
+        mState->mIndTexScaleFlags |= (1 << stage);
+        mState->_0 |= (1 << 7);
     }
 
     void setTevStage(u8 stage, u8 texCoord, u8 texMap, u8 channel) {
@@ -956,6 +1003,7 @@ public:
     s32 fn_80232FB8(const f32 *viewport, GScamera *camera, GSvec *dst, const GSvec *points, u32 count);
     s32 fn_80233220(const f32 *viewport, const GSvec *points, u32 count);
     void fn_802332DC(GScamera *camera);
+    void setIndTexMtx(GXIndTexMtxID id, const f32 mtx[2][3], s8 scaleExp);
     void fn_8023481C(bool clearColor, bool clearAlpha, bool clearZ);
     void fn_80235178(bool, u16 origX, u16 origY, u16 width, u16 height);
     void fn_80235204(u32, f32, f32, f32, f32);

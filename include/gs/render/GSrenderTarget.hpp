@@ -5,6 +5,8 @@
 
 #include <revolution.h>
 
+class GScamera;
+
 // A pass entry of a render target: which module runs in which pass
 struct _UnkRenderTargetStruct_1 {
     /* 0x00 */ GSrenderPass *_0;
@@ -30,6 +32,9 @@ protected:
 
     static GSrenderTarget *sHead;
     static GSrenderTarget *sTail;
+    // Set while a target draws
+    static GSrenderTarget *sActiveTarget;
+    static GScamera *sActiveCamera;
 
 public:
     GSrenderTarget(s32 id, u8 arg1, u8 arg2, u32 arg3);
@@ -64,6 +69,14 @@ public:
 
     static GSrenderTarget *getTargetList() {
         return sHead;
+    }
+
+    static GSrenderTarget *getActiveTarget() {
+        return sActiveTarget;
+    }
+
+    static GScamera *getActiveCamera() {
+        return sActiveCamera;
     }
 
     static void _unkFunc_1(u32 arg0) {
