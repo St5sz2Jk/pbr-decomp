@@ -104,7 +104,7 @@ GSscript::Tiga *fn_800250E8(Unk80024914 *obj, int arg1) {
         return obj->_00;
     }
     if (arg1 == 1) {
-        return fn_80226910(lbl_8063F640);
+        return lbl_8063F640->fn_80226910();
     }
     return NULL;
 }
@@ -114,7 +114,7 @@ void fn_80025120(Unk80024914 *obj, int arg1) {
     if (arg1 == 0) {
         obj->_04->fn_80229F44();
     } else {
-        obj->_00->fn_8022A9AC(fn_80226868(lbl_8063F640));
+        obj->_00->fn_8022A9AC(lbl_8063F640->fn_80226868());
         obj->_00->fn_80229F44();
     }
 }

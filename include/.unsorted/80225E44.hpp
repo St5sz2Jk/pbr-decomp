@@ -35,8 +35,11 @@ struct Unk80225E44 {
 namespace gsapi {
 
 // Name known from RTTI. Calls the callbacks of the floor that starts or ends.
-// size: 0x4
+// size: 0x8
 class FloorModuleLocalFuntion : public FloorModuleInterface {
+private:
+    /* 0x04 */ u8 _unk04[0x4];
+
 public:
     /* 0x08 */ virtual ~FloorModuleLocalFuntion();
     /* 0x0C */ virtual void fn_8000A810(u32 floorId, u32);

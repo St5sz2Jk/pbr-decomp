@@ -21,7 +21,7 @@ u32 fn_8022898C(u32 a, u32 b, u32 c, u32 d, u32 e) {
     if (fn_80228970(a) == 1) {
         p = lbl_8063F640->_20;
     } else {
-        p = fn_80226910(lbl_8063F640);
+        p = lbl_8063F640->fn_80226910();
     }
     if (p == NULL) {
         return 0;
@@ -42,7 +42,7 @@ u32 fn_8022898C(u32 a, u32 b, u32 c, u32 d, u32 e) {
 
 // TODO role: checks the result of fn_80226910, its _940 field and fn_8022D02C, then forwards to fn_8022898C
 u32 fn_80228A54(const char *a, u32 b, u32 c, u32 d, u32 e) {
-    GSscript::Tiga *p = fn_80226910(lbl_8063F640);
+    GSscript::Tiga *p = lbl_8063F640->fn_80226910();
     if (p == NULL) {
         return 0;
     }

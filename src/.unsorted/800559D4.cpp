@@ -238,13 +238,13 @@ void *fn_8005606C(void *) {
     OSInitFastCast();
     while (TRUE) {
         if (lbl_8063D4A0->_0008.b30) {
-            fn_80226700(lbl_8063F640, lbl_8063D4A0->_0010);
-            fn_80226A68(lbl_8063F640);
+            lbl_8063F640->fn_80226700(lbl_8063D4A0->_0010);
+            lbl_8063F640->fn_80226A68();
             *lbl_8063D4A0->_0014 = lbl_8063D4A0->_0018;
             lbl_8063D4A0->_0008.b30 = 0;
         }
         if (lbl_8063D4A0->_0008.b29) {
-            fn_8022673C(lbl_8063F640);
+            lbl_8063F640->fn_8022673C();
             lbl_8063D4A0->_0008.b29 = 0;
         }
         GSthreadManager::sInstance->sleepCurrentThread();

@@ -528,7 +528,7 @@ bool Tiga::fn_8022A768(const Unk8022B4BCCode *code, s32 *index, s32 *id) {
             (*thread)->fn_802295C4();
             *id = mNextId;
             (*thread)->mId = mNextId;
-            (*thread)->mFloorId = fn_80226868(lbl_8063F640);
+            (*thread)->mFloorId = lbl_8063F640->fn_80226868();
             (*thread)->start(code);
             mThreadCount++;
             *index = i;
@@ -1260,7 +1260,7 @@ BOOL Tiga::fn_8022D0D0(const u8 *data, u32 size) {
         if (mThreads[i]->mFlags != 0) {
             s32 id = mNextId++;
             mThreads[i]->mId = id;
-            mThreads[i]->mFloorId = fn_80226868(lbl_8063F640);
+            mThreads[i]->mFloorId = lbl_8063F640->fn_80226868();
             if (mNextId == 0) {
                 mNextId = 1;
             }

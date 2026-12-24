@@ -1,5 +1,6 @@
 #pragma once
 
+#include "gs/GSmem.hpp"
 #include "gs/GSthread.hpp"
 
 #include <revolution/types.h>
@@ -29,7 +30,7 @@ struct Unk80228B0C {
     /* 0x018 */ u32 _18;
     /* 0x01C */ GSthreadHandle *_1C;
     /* 0x020 */ Unk80228B0C_20 _20[64]; // files to free
-    /* 0x220 */ u32 _220;
+    /* 0x220 */ s32 _220;
 
     Unk80228B0C();
 
@@ -72,5 +73,11 @@ struct Unk80228D38 {
 
     Unk80228B0C *getCurrent() const {
         return &_00[_04];
+    }
+
+    // Frees the data that the modules saved for the current floor
+    void freeData() {
+        GSmem::free((void *)getCurrent()->_08);
+        getCurrent()->fn_80228C50(0, 0);
     }
 };
