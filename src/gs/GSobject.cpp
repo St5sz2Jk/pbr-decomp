@@ -371,28 +371,24 @@ static inline GSparticle *asParticle(GSnull *node) {
 }
 
 void GSobject::startAnimation(u16 animId, u32 animType, f32 startTime, f32 speed, bool arg2, bool arg3, bool arg4) {
-    GSanimationData *animData;
-    if (!mData) {
-        animData = NULL;
-    } else if (animId >= mData->mAnimCount) {
-        animData = NULL;
-    } else {
-        animData = &mData->mAnimList[animId];
-    }
+    u16 particleIdx;
+    u16 particleCount;
+    _UnkAnimData_1 *_unk7;
+    GSanimationData *animData = findAnimation(mData, animId);
 
     if (!animData) {
         return;
     }
 
     if (animData->_29) {
-        u16 _unk1;
         GSnull *node;
-        _unk1 = animData->_18;
+        u16 i;
+        u16 _unk1 = animData->_18;
         u16 *_unk2 = animData->_10;
 
         if (!_unk1 || !_unk2) {
-            for (u16 i = 0; i < mNodeCount; i++) {
-                GSnull *node = mNodes[i];
+            for (i = 0; i < mNodeCount; i++) {
+                node = mNodes[i];
                 if (!node) {
                     continue;
                 }
@@ -414,7 +410,7 @@ void GSobject::startAnimation(u16 animId, u32 animType, f32 startTime, f32 speed
         } else {
             bool _unk3 = animData->_2b;
 
-            for (u16 i = 0; i < _unk1; i++) {
+            for (i = 0; i < _unk1; i++) {
                 node = mNodes[_unk2[i]];
                 if (!node) {
                     continue;
@@ -515,10 +511,10 @@ void GSobject::startAnimation(u16 animId, u32 animType, f32 startTime, f32 speed
             }
         }
 
-        _UnkAnimData_1 *_unk7 = animData->_20;
+        _unk7 = animData->_20;
         if (_unk7) {
-            u16 _unk5 = animData->_26;
-            for (u16 i = 0; i < _unk5; i++, _unk7++) {
+            particleCount = animData->_26;
+            for (particleIdx = 0; particleIdx < particleCount; particleIdx++, _unk7++) {
                 GSnull *node = mNodes[_unk7->_4];
                 if (!node) {
                     continue;
