@@ -1690,6 +1690,9 @@ src/gs/render/8023B64C.cpp:
 src/gs/render/8023B9F4.cpp:
 	.text       start:0x8023B9F4 end:0x8023D008
 	.ctors      start:0x803E218C end:0x803E2190
+	.data       start:0x80424740 end:0x80424808
+	.bss        start:0x804967C0 end:0x80496BA0
+	.sbss       start:0x8063F750 end:0x8063F760
 
 src/gs/render/GStexture.cpp:
 	.text       start:0x8023D008 end:0x8023EA44

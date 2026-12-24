@@ -1141,7 +1141,7 @@ void GSrender::sync() {
     if (mVertexFormat) {
         setVertexFormat(mVertexFormat);
 
-        if (!fn_8023CAA8(mVertexFormat, 0)) {
+        if (!fn_8023CAA8(mVertexFormat, GX_VA_PNMTXIDX)) {
             loadModelViewMatrix();
         }
     } else {

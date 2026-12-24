@@ -131,7 +131,7 @@ struct GSgraphicsFifo {
 // Size: 0xc
 struct GSvtxAttrArray {
     /* 0x0 */ bool mDirty;
-    /* 0x1 */ u8 _1;
+    /* 0x1 */ u8 : 8;
     /* 0x2 */ u8 mStride;
     /* 0x3 */ u8 mAttr;
     /* 0x4 */ void *mBasePtr;
@@ -153,14 +153,39 @@ struct GSvertexFormat {
         fn_8023C8B4();
     }
 
+    // A format with direct positions, and optionally a normal, colors and texture coordinates
+    GSvertexFormat(GXCompCnt posCount,
+                   GXCompType posType,
+                   bool hasNormal,
+                   GXCompCnt normalCount,
+                   s32 colorCount,
+                   GXCompType colorType,
+                   s32 texCoordCount,
+                   GXCompCnt texCoordCompCount,
+                   GXCompType texCoordType);
+
     ~GSvertexFormat() {
         fn_8023CA6C();
     }
 
+    // TODO Names
+    void fn_8023C3C0();
+    void fn_8023C47C();
+    void fn_8023C534(GXCompCnt posCount,
+                     GXCompType posType,
+                     bool hasNormal,
+                     GXCompCnt normalCount,
+                     s32 colorCount,
+                     GXCompType colorType,
+                     s32 texCoordCount,
+                     GXCompCnt texCoordCompCount,
+                     GXCompType texCoordType);
     void fn_8023C8B4();
+    void fn_8023C908();
     void fn_8023CA6C();
     void fn_8023CAD8(u8 attr, u8 compCount, u8 compType, u8 frac);
-    void fn_8023CC30(u8 attr, u8 arg1, s32 arg2, u8 stride, u32 size);
+    void fn_8023CB74(u8 attr);
+    void fn_8023CC30(u8 attr, u8 type, void *data, u8 stride, u32 size);
     u16 fn_8023CCFC();
 };
 
@@ -1031,6 +1056,7 @@ public:
     void loadTextures();
     void syncRenderSettings();
     void fn_80239E58();
+    void fn_80239D84(GSvertexFormat *format);
     void fn_8023A95C();
     void sync();
 

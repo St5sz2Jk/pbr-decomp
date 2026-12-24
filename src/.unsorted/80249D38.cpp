@@ -2,18 +2,16 @@
 
 #include "gs/GSmem.hpp"
 #include "gs/GSrender.hpp"
+#include "gs/render/8023B9F4.hpp"
 
 #include <string.h>
 
 #include "common.hpp"
 
 extern "C" {
-// TODO Replace with proper imports: the constructor of GSvertexFormat, a method of GSrender, a function that returns
-// the vertex format of the given kind and a setter of GStexture
-void *
-fn_8023C814(void *format, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9);
+// TODO Replace with proper imports: a method of GSrender
+// and a setter of GStexture
 void fn_802380BC(GSrender *render, GSvertexFormat *format);
-GSvertexFormat *fn_8023CF30(u8 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6, u32 arg7, u32 arg8);
 }
 
 // Kinds of control codes, the high four bits of the unit that follows 0xFFFF.
@@ -155,11 +153,7 @@ void Unk80249D38::fn_80249D38(const u16 *glyphs,
         _80C[i][0] = i % 16 * 32;
         _80C[i][1] = i / 16 * 32;
     }
-    void *format = operator new(sizeof(GSvertexFormat));
-    if (format != NULL) {
-        format = fn_8023C814(format, 0, 3, 0, 0, 1, 5, 1, 1, 4);
-    }
-    _D18 = static_cast<GSvertexFormat *>(format);
+    _D18 = new GSvertexFormat(GX_POS_XY, GX_S16, false, GX_NRM_XYZ, 1, GX_RGBA8, 1, GX_TEX_ST, GX_F32);
     _D18->fn_8023CAD8(GX_VA_TEX0, GX_TEX_ST, GX_U16, 8);
     memset(fn_8023E434(_00[0], 0), 0, 0x20000);
     _00[0]->flush();
@@ -169,11 +163,7 @@ void Unk80249D38::fn_80249D38(const u16 *glyphs,
     _00[0]->flushTlut();
     memcpy(_00[1]->getTlut(), lbl_80424CA0, sizeof(lbl_80424CA0));
     _00[1]->flushTlut();
-    void *format2 = operator new(sizeof(GSvertexFormat));
-    if (format2 != NULL) {
-        format2 = fn_8023C814(format2, 0, 4, 0, 0, 1, 5, 1, 1, 4);
-    }
-    _D1C = static_cast<GSvertexFormat *>(format2);
+    _D1C = new GSvertexFormat(GX_POS_XY, GX_F32, false, GX_NRM_XYZ, 1, GX_RGBA8, 1, GX_TEX_ST, GX_F32);
     _64DC0 = arg2;
     _64DC4 = arg3;
     _64DC8 = arg4;
@@ -242,16 +232,8 @@ void Unk80249D38::fn_8024A464(void *file) {
         }
         offsets++;
     }
-    void *format = operator new(sizeof(GSvertexFormat));
-    if (format != NULL) {
-        format = fn_8023C814(format, 0, 4, 0, 0, 1, 5, 0, 1, 4);
-    }
-    _D20 = static_cast<GSvertexFormat *>(format);
-    void *format2 = operator new(sizeof(GSvertexFormat));
-    if (format2 != NULL) {
-        format2 = fn_8023C814(format2, 0, 4, 0, 0, 1, 5, 1, 1, 4);
-    }
-    _D24 = static_cast<GSvertexFormat *>(format2);
+    _D20 = new GSvertexFormat(GX_POS_XY, GX_F32, false, GX_NRM_XYZ, 1, GX_RGBA8, 0, GX_TEX_ST, GX_F32);
+    _D24 = new GSvertexFormat(GX_POS_XY, GX_F32, false, GX_NRM_XYZ, 1, GX_RGBA8, 1, GX_TEX_ST, GX_F32);
     _D58 = NULL;
     fn_8024F958(10);
     GScolor<u8> outlineColor(1, 1, 1, 255);
@@ -856,7 +838,8 @@ void Unk80249D38::fn_8024BED0(u32 slot) {
     GScolor<u8> color(0x20, 0x20, 0x20, 0xA0);
     GSrender::sInstance->setCullMode(GX_CULL_BACK);
     GSrender::sInstance->setBlend(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
-    fn_802380BC(GSrender::sInstance, fn_8023CF30(0, 4, 0, 0, 1, 5, 0, 1, 4));
+    fn_802380BC(GSrender::sInstance,
+                fn_8023CF30(GX_POS_XY, GX_F32, false, GX_NRM_XYZ, 1, GX_RGBA8, 0, GX_TEX_ST, GX_F32));
     GSrender::sInstance->setEfbUpdate(true, true, false);
     GSrender::sInstance->setZCompare(false, GX_LEQUAL);
     GSrender::sInstance->setPrimitiveType(GX_QUADS);
@@ -883,7 +866,8 @@ void Unk80249D38::fn_8024C19C(u32 slot) {
     }
     GScolor<u8> color(0x20, 0x20, 0x50, 0xA0);
     GSrender::sInstance->setCullMode(GX_CULL_BACK);
-    fn_802380BC(GSrender::sInstance, fn_8023CF30(0, 4, 0, 0, 1, 5, 0, 1, 4));
+    fn_802380BC(GSrender::sInstance,
+                fn_8023CF30(GX_POS_XY, GX_F32, false, GX_NRM_XYZ, 1, GX_RGBA8, 0, GX_TEX_ST, GX_F32));
     GSrender::sInstance->setEfbUpdate(true, true, false);
     GSrender::sInstance->setZCompare(false, GX_LEQUAL);
     GSrender::sInstance->setPrimitiveType(GX_QUADS);

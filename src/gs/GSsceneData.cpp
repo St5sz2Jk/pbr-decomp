@@ -766,7 +766,7 @@ void fn_801E2168(GSmeshData *meshData, const Version *version, u32 baseAddr, GSm
 
                 if (size) {
                     displayList->mVertexFormat.fn_8023CAD8(attr->mAttr, attr->mCompCount, attr->mCompType, attr->mFrac);
-                    displayList->mVertexFormat.fn_8023CC30(attr->mAttr, attr->_4, -1, attr->mStride, size);
+                    displayList->mVertexFormat.fn_8023CC30(attr->mAttr, attr->_4, (void *)-1, attr->mStride, size);
                 }
             }
 
