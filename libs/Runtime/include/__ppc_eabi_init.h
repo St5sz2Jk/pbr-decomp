@@ -8,9 +8,6 @@
 extern "C" {
 #endif
 
-__declspec(section ".init") extern void __init_registers();
-__declspec(section ".init") extern void __init_data();
-
 __declspec(section ".init") extern void __init_hardware();
 __declspec(section ".init") extern void __flush_cache(void* pAddress, unsigned int size);
 

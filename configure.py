@@ -428,6 +428,7 @@ config.libs = [
     RuntimeLib(
         "Runtime.PPCEABI.H",
         [
+            Object(Matching, "__mem.c"),
             Object(NonMatching, "global_destructor_chain.c"),
             Object(NonMatching, "__init_cpp_exceptions.cpp"),
         ],
@@ -549,6 +550,7 @@ config.libs = [
             Object(Matching, "os/OSStateFlags.c"),
             Object(Matching, "os/OSNet.c"),
             Object(Matching, "os/OSNandbootInfo.c"),
+            Object(Matching, "os/__start.c"),
             Object(NonMatching, "os/__ppc_eabi_init.cpp"),
         ],
     ),
@@ -1201,7 +1203,7 @@ config.libs = [
             Object(NonMatching, ".unsorted/801BF200.cpp"),
             Object(
                 Matching,
-                ".unsorted/801C6B64.cpp",
+                ".unsorted/801C6B80.cpp",
                 cflags=cflags_runtime,
                 mw_version=config.linker_version,
             ),

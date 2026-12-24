@@ -853,10 +853,14 @@ src/.unsorted/801BF200.cpp:
 	.data       start:0x80421858 end:0x804218D8
 	.sdata2     start:0x806416F0 end:0x806416F8
 
-src/.unsorted/801C6B64.cpp:
+libs/Runtime/src/__mem.c:
+	.init       start:0x80004000 end:0x80004134
+	.text       start:0x801C6B64 end:0x801C6B80
+
+src/.unsorted/801C6B80.cpp:
 	extab       start:0x800064E0 end:0x80006520
 	extabindex  start:0x800066C0 end:0x800066F0
-	.text       start:0x801C6B64 end:0x801C77C0
+	.text       start:0x801C6B80 end:0x801C77C0
 	.rodata     start:0x803FC6C0 end:0x803FC6D8
 	.sbss       start:0x8063F280 end:0x8063F288
 
@@ -2053,6 +2057,10 @@ libs/RVL_SDK/src/os/OSStateTM.c:
 	.data       start:0x80433C68 end:0x80433D30
 	.bss        start:0x805151E0 end:0x805152A0
 	.sbss       start:0x8063FB00 end:0x8063FB20
+
+libs/RVL_SDK/src/os/__start.c:
+	.init       start:0x800060E8 end:0x800063C8
+	.sbss       start:0x8063FB20 end:0x8063FB28
 
 libs/RVL_SDK/src/os/OSPlayRecord.c:
 	.text       start:0x8027380C end:0x80273F04

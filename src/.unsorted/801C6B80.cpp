@@ -1,4 +1,4 @@
-// Imported from koopthekoopa/wii-ipl (CC0), libs/Runtime/src/__mem.c, __va_arg.c,
+// Imported from koopthekoopa/wii-ipl (CC0), libs/Runtime/src/__va_arg.c,
 // global_destructor_chain.c, NMWException.cpp, ptmf.c and runtime.c
 #include <NMWException.h>
 #include <decomp.h>
@@ -6,18 +6,6 @@
 #include <stddef.h>
 
 extern "C" {
-
-// __mem.c
-__declspec(weak) size_t strlen(const char *str) {
-    size_t size = -1;
-    unsigned char *p = (unsigned char *)str - 1;
-
-    do {
-        size++;
-    } while (*++p);
-
-    return size;
-}
 
 // __va_arg.c
 char *__va_arg(va_list args, int type) {
