@@ -116,10 +116,10 @@ public:
     virtual ~GSvideo();
 
     void getRenderDimensions(u16 *width, u16 *height) const {
-        if (width) {
+        if (width != NULL) {
             *width = mRenderMode.fbWidth;
         }
-        if (height) {
+        if (height != NULL) {
             *height = mRenderMode.efbHeight;
         }
     }

@@ -5,6 +5,7 @@
 #include "gs/GSmem.hpp"
 #include "gs/GSobject.hpp"
 #include "gs/GSrender.hpp"
+#include "gs/render/80235A74.hpp"
 #include "gs/scene/GScamera.hpp"
 #include "main.hpp"
 
@@ -20,7 +21,6 @@ void fn_8023EB58(void *arg0, void (*arg1)(), void (*arg2)(), s32 arg3, s32 arg4)
 }
 
 extern void *lbl_8063F778;
-extern GScamera *lbl_80496754[3];
 
 /* 0x8063EA58 */ Unk80033090 *lbl_8063EA58;
 
@@ -84,7 +84,7 @@ Unk80033090::Unk80033090() {
         return;
     }
     f32 aspect = 1.28f;
-    GScamera *camera = lbl_80496754[1];
+    GScamera *camera = lbl_80496754._4;
     if ((camera->_104 & CAMERA_PROJECTION_MASK) == GS_CAMERA_PERSPECTIVE) {
         aspect = camera->_16c;
         camera->_168 = 35.f;

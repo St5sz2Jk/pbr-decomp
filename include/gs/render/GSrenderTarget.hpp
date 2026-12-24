@@ -45,6 +45,10 @@ public:
     /* 0x0C */ virtual void fn_8023B5A0();
     /* 0x10 */ virtual ~GSrenderTarget();
 
+    void set_c(GScamera *camera) {
+        _c = camera;
+    }
+
     // TODO Names
     // Adds an entry, sorted if asked, unless the target has one; returns its key
     u32 fn_8023B120(GSrenderPass *pass, GSrenderModule *module, BOOL sorted);

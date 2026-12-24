@@ -96,7 +96,7 @@ GShierarchyModule::GShierarchyModule()
         _12c->flush();
     }
 
-    _128 = fn_8023623C(0x44, 0, 0, 1, 0, 1);
+    _128 = fn_8023623C(0x44, 0, 0, true, false, 1);
     fn_801EE044();
 }
 

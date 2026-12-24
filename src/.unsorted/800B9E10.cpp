@@ -101,7 +101,7 @@ struct Unk803FBD28 {
 /* 0x8063EEE3 */ static s8 lbl_8063EEE3;
 /* 0x8063EEE4 */ static s8 lbl_8063EEE4[2];
 
-// TODO GSrenderTarget, GSmenuModule, GSrender and GSobject have no accessor for these members yet. Only helpers read
+// TODO GSrenderTarget, GSrender and GSobject have no accessor for these members yet. Only helpers read
 // them at their offset; they go away once the classes have the accessors.
 template <typename T>
 static inline T &engineMember(const void *object, u32 offset) {
@@ -110,10 +110,6 @@ static inline T &engineMember(const void *object, u32 offset) {
 
 static inline GScamera *&getTargetCamera(GSrenderTarget *target) {
     return engineMember<GScamera *>(target, 0xC);
-}
-
-static inline GSscene *&getMenuScene(GSmenuModule *module) {
-    return engineMember<GSscene *>(module, 0x118);
 }
 
 static inline u32 getProjection(const GScamera *camera) {
@@ -300,7 +296,7 @@ void fn_800BA2A8() {
     GSfsys::releaseAllCacheEntriesForFsys(0x1B65);
     GSfsys::releaseAllCacheEntriesForFsys(0x1B67);
     GSfsys::releaseAllCacheEntriesForFsys(0x1B69);
-    getMenuScene(GSmenuModule::getInstance()) = NULL;
+    GSmenuModule::getInstance()->set_118(NULL);
     fn_800E46A0();
     for (s32 i = 0; i < 18; i++) {
         if (lbl_8063EED8->_0d4[i]) {
@@ -2740,7 +2736,7 @@ void fn_800C2074() {
         return;
     }
     if (lbl_8063EED8->_2bc) {
-        getMenuScene(GSmenuModule::getInstance()) = lbl_8063EED8->_2bc;
+        GSmenuModule::getInstance()->set_118(lbl_8063EED8->_2bc);
     }
     s32 key = screens[fn_800BA578()]();
     for (s32 i = 0; i < 18; i++) {

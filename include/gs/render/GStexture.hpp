@@ -57,10 +57,7 @@ public: // TODO(samm) Make private(?)
     /* 0x54 */ GXTexObj mTexObj;
     /* 0x74 */ GXTlutObj mTlutObj;
 
-private:
     bool isCompatibleFormat(GStextureFormat format) const;
-
-public:
     void fn_8023E2D0();
     void *getMipmap(u8 index) const;
     void flush();

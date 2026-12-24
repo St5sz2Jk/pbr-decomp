@@ -90,13 +90,6 @@ struct Unk803FBA48 {
     /* 0x14 */ s32 _14; // animation
 };
 
-// The module of the menus, with a member that GSmenuModule does not declare.
-// size: >= 0x11C
-class Unk80203950 : public GSmenuModule {
-public:
-    /* 0x118 */ GSscene *_118;
-};
-
 /* 0x8047A9B0 */ u8 lbl_8047A9B0[14];
 /* 0x8047A9C0 */ static void *lbl_8047A9C0[7];
 /* 0x8047A9E0 */ static void *lbl_8047A9E0[12];
@@ -686,7 +679,7 @@ void fn_80080D90() {
         delete lbl_8063ED68->_18;
         lbl_8063ED68->_18 = NULL;
     }
-    static_cast<Unk80203950 *>(GSmenuModule::getInstance())->_118 = NULL;
+    GSmenuModule::getInstance()->set_118(NULL);
     Unk80036F88 *model;
     for (s32 i = 0; i < 4; i++) {
         model = lbl_8063ED68->_08[i];
@@ -3349,7 +3342,7 @@ void fn_800834E0(f32 deltaTime) {
 void fn_80089BE8() {
     fn_8005A44C();
     if (lbl_8063ED68->_18) {
-        static_cast<Unk80203950 *>(GSmenuModule::getInstance())->_118 = lbl_8063ED68->_18;
+        GSmenuModule::getInstance()->set_118(lbl_8063ED68->_18);
     }
 }
 
@@ -3506,6 +3499,6 @@ BOOL fn_8008A124(s32 step) {
 // TODO Name: gives the scene of the models to the module of the menus.
 void fn_8008A27C() {
     if (lbl_8063ED68->_18) {
-        static_cast<Unk80203950 *>(GSmenuModule::getInstance())->_118 = lbl_8063ED68->_18;
+        GSmenuModule::getInstance()->set_118(lbl_8063ED68->_18);
     }
 }

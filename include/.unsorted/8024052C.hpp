@@ -33,6 +33,8 @@ public:
     /* 0x0C8 */ u32 _c8;
     /* 0x0CC */ u8 _unkcc[0x104];
 
+    Unk80242A00(s32 id, bool arg1, bool arg2, u32 arg3);
+
     // TODO Name; sets _20, except to 2 while the word at 0xA4 is 0: _20 is then reset and FALSE returned
     BOOL fn_80242A00(s32 arg0);
     // TODO Name; sets the viewport of camera index, clamped to the screen, and the bytes at 0x39 and 0x3A

@@ -145,6 +145,38 @@ public:
         return mCurrentScene;
     }
 
+    void set_130(u32 key) {
+        _130 = key;
+    }
+
+    void set_134(u32 key) {
+        _134 = key;
+    }
+
+    void set_138(u32 key) {
+        _138 = key;
+    }
+
+    void set_13c(u32 key) {
+        _13c = key;
+    }
+
+    void set_140(u32 key) {
+        _140 = key;
+    }
+
+    void set_144(u32 key) {
+        _144 = key;
+    }
+
+    void set_148(u32 key) {
+        _148 = key;
+    }
+
+    void set_14c(u32 key) {
+        _14c = key;
+    }
+
     u32 get_134() const {
         return _134;
     }
