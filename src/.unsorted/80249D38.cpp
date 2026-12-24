@@ -2159,8 +2159,9 @@ void fn_802504A0(u32 message, s16 x, s16 y, GScolor<u8> color, f32 scale, u8 arg
 }
 
 // TODO Name: width of a text in the font made of polygons.
-u16 fn_80250560(const u16 *text, f32 scale) {
-    return fn_80250584(text, scale);
+s32 fn_80250560(const u16 *text, f32 scale) {
+    u16 width = fn_80250584(text, scale);
+    return width;
 }
 
 // TODO Name: size of a text in the font made of polygons, the height in the high half.
