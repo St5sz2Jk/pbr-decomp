@@ -518,7 +518,7 @@ BOOL fn_8023DF24(
     }
 
     u32 offset = (u32)(texture->mBitsPerPixel * (width * height)) >> 3;
-    for (s32 i = 1; i < GS_TEX_MAX_MIPMAPS; i++) {
+    for (i = 1; i < GS_TEX_MAX_MIPMAPS; i++) {
         if (i < texture->mMipmapCount) {
             texture->mMipmaps[i] = (void *)((u32)texture->mMipmaps[i - 1] + offset);
             offset >>= 2;
