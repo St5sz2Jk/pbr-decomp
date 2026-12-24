@@ -725,6 +725,33 @@ void fn_8023E6F0(GStexture *texture) {
 }
 
 // Changes the texels from rows to tiles
+// Appends a 4x4 tile of texels to the row buffer
+static inline void readTile(GStexture *texture, u16 *texels, s32 x, s32 y, u16 *&tile) {
+    u16 *row = texels + y * texture->mWidth + x;
+    *tile++ = *row++;
+    *tile++ = *row++;
+    *tile++ = *row++;
+    *tile++ = *row++;
+    row += texture->mWidth;
+    row -= 4;
+    *tile++ = *row++;
+    *tile++ = *row++;
+    *tile++ = *row++;
+    *tile++ = *row++;
+    row += texture->mWidth;
+    row -= 4;
+    *tile++ = *row++;
+    *tile++ = *row++;
+    *tile++ = *row++;
+    *tile++ = *row++;
+    row += texture->mWidth;
+    row -= 4;
+    *tile++ = *row++;
+    *tile++ = *row++;
+    *tile++ = *row++;
+    *tile++ = *row++;
+}
+
 void fn_8023E88C(GStexture *texture) {
     if (texture->mTextureFormat != GS_TF_RGB565 && texture->mTextureFormat != GS_TF_RG5A3) {
         return;
@@ -737,29 +764,7 @@ void fn_8023E88C(GStexture *texture) {
     for (s32 y = 0; y < texture->mHeight; y += 4) {
         u16 *tile = sTileRows;
         for (s32 x = 0; x < texture->mWidth; x += 4) {
-            u16 *row = texels + y * texture->mWidth + x;
-            *tile++ = *row++;
-            *tile++ = *row++;
-            *tile++ = *row++;
-            *tile++ = *row++;
-            row += texture->mWidth;
-            row -= 4;
-            *tile++ = *row++;
-            *tile++ = *row++;
-            *tile++ = *row++;
-            *tile++ = *row++;
-            row += texture->mWidth;
-            row -= 4;
-            *tile++ = *row++;
-            *tile++ = *row++;
-            *tile++ = *row++;
-            *tile++ = *row++;
-            row += texture->mWidth;
-            row -= 4;
-            *tile++ = *row++;
-            *tile++ = *row++;
-            *tile++ = *row++;
-            *tile++ = *row++;
+            readTile(texture, texels, x, y, tile);
         }
         memcpy(texels + y * texture->mWidth, sTileRows, texture->mWidth * 4 * sizeof(u16));
     }
