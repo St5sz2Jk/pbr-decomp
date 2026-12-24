@@ -1689,6 +1689,9 @@ src/gs/render/GStexture.cpp:
 src/gs/render/8023EA44.cpp:
 	.text       start:0x8023EA44 end:0x8023EE6C
 	.ctors      start:0x803E2194 end:0x803E2198
+	.data       start:0x80424808 end:0x80424840
+	.sdata      start:0x8063D970 end:0x8063D988
+	.sbss       start:0x8063F770 end:0x8063F780
 
 src/gs/GSvideo.cpp:
 	.text       start:0x8023EE6C end:0x80240060
