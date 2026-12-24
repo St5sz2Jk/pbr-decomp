@@ -1080,6 +1080,10 @@ void GSobject::update(f32 deltaTime, bool updateNodes) {
 // TODO Renders the shadow of the object and its children from light into _44
 // (and _48), and sets up the matrices that project it
 bool GSobject::fn_801F6AFC(GScamera *camera, GSlight *light) {
+    GSlistNode *node;
+    u16 i;
+    u16 childModelCount;
+
     GSvec points[16];
     GSvec projected[16];
     GSvec size;
@@ -1125,7 +1129,7 @@ bool GSobject::fn_801F6AFC(GScamera *camera, GSlight *light) {
     up = side.cross(&lightDir);
 
     GSboundingBox bbox = mBoundingBox;
-    for (GSlistNode *node = _38.mHead; node; node = node->sll.mNext) {
+    for (node = _38.mHead; node; node = node->sll.mNext) {
         GSmath::expandBoundingBox(&bbox, &static_cast<GSobject *>(node->mData)->mBoundingBox);
     }
 
@@ -1134,7 +1138,7 @@ bool GSobject::fn_801F6AFC(GScamera *camera, GSlight *light) {
     GSvec *corner = GSmath::fn_80220AF0(&bbox);
     min.set(1e18f, 1e18f, 1e18f);
     max.set(-1e18f, -1e18f, -1e18f);
-    for (u16 i = 0; i < 8; i++, corner++) {
+    for (i = 0; i < 8; i++, corner++) {
         proj.x = VECDotProduct(corner, &side);
         proj.y = VECDotProduct(corner, &up);
         proj.z = VECDotProduct(corner, &lightDir);
@@ -1279,7 +1283,7 @@ bool GSobject::fn_801F6AFC(GScamera *camera, GSlight *light) {
 
     bool drawn = false;
     u16 modelCount = mModelCount;
-    for (u16 i = 0; i < modelCount; i++) {
+    for (i = 0; i < modelCount; i++) {
         GSmodel *model = getModel(i);
         if (!model) {
             break;
@@ -1288,13 +1292,13 @@ bool GSobject::fn_801F6AFC(GScamera *camera, GSlight *light) {
             drawn = true;
         }
     }
-    for (GSlistNode *node = _38.mHead; node; node = node->sll.mNext) {
+    for (node = _38.mHead; node; node = node->sll.mNext) {
         GSobject *child = static_cast<GSobject *>(node->mData);
         if (!child->checkFlag(1 << 0)) {
             continue;
         }
-        u16 childModelCount = child->mModelCount;
-        for (u16 i = 0; i < childModelCount; i++) {
+        childModelCount = child->mModelCount;
+        for (i = 0; i < childModelCount; i++) {
             GSmodel *model = child->getModel(i);
             if (!model) {
                 break;
@@ -1325,7 +1329,7 @@ bool GSobject::fn_801F6AFC(GScamera *camera, GSlight *light) {
     GSrender::sInstance->setTevAlphaIn(0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
 
     modelCount = mModelCount;
-    for (u16 i = 0; i < modelCount; i++) {
+    for (i = 0; i < modelCount; i++) {
         GSmodel *model = getModel(i);
         if (!model) {
             break;
@@ -1334,13 +1338,13 @@ bool GSobject::fn_801F6AFC(GScamera *camera, GSlight *light) {
             drawn = true;
         }
     }
-    for (GSlistNode *node = _38.mHead; node; node = node->sll.mNext) {
+    for (node = _38.mHead; node; node = node->sll.mNext) {
         GSobject *child = static_cast<GSobject *>(node->mData);
         if (!child->checkFlag(1 << 0)) {
             continue;
         }
-        u16 childModelCount = child->mModelCount;
-        for (u16 i = 0; i < childModelCount; i++) {
+        childModelCount = child->mModelCount;
+        for (i = 0; i < childModelCount; i++) {
             GSmodel *model = child->getModel(i);
             if (!model) {
                 break;
