@@ -1,6 +1,7 @@
 #include ".unsorted/8020CA38.hpp"
 
 #include ".unsorted/802078B8.hpp"
+#include ".unsorted/80207C4C.hpp"
 #include "gs/GSmath.hpp"
 #include "gs/GSvideo.hpp"
 #include "gs/scene/GSparticle.hpp"
@@ -15,7 +16,6 @@ extern _UnkParticleStruct_1 *lbl_8063F4B0; // the particle effect that is update
 // Finds the first volume that a line hits.
 BOOL fn_801FB290(
     const GSvec *from, const GSvec *to, GSvec *normal, GSvec *position, f32 *ratio, GSparticle *particle, u32);
-BOOL fn_8020B028(void *arg0, GSvec *position, GSvec *normal, GSvec *velocity);
 
 // TODO Name
 static inline f32 getNonzero(const f32 &x) {
@@ -131,7 +131,7 @@ s32 fn_8020CB28(Unk802078B8Entry *entry, Unk802078B8Owner *owner, f32 deltaTime)
                 GSmtx rotation;
                 rotation.setQuat(entry->_20->mRotation.inverse());
                 rotation.multVecSR(normal, normal);
-                if (fn_8020B028(owner->_104, &entry->mPosition, &normal, &entry->mVelocity)) {
+                if (owner->_104->fn_8020B028(&entry->mPosition, &normal, &entry->mVelocity)) {
                     return -1;
                 }
             }

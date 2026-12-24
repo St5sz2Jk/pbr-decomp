@@ -2,6 +2,7 @@
 
 #include ".unsorted/801FA38C.hpp"
 #include ".unsorted/802078B8.hpp"
+#include ".unsorted/80207C4C.hpp"
 #include ".unsorted/8020B4F8.hpp"
 #include ".unsorted/8020CA38.hpp"
 #include ".unsorted/8020D250.hpp"
@@ -31,15 +32,6 @@
 #define EFFECT_FILE_MAGIC 0x1F056DA
 #define EFFECT_FILE_VERSION 0x30009
 
-// TODO Name; how an effect starts
-// size: 0x48
-struct Unk80492288 {
-    /* 0x00 */ f32 _00;
-    /* 0x04 */ u8 _unk04[0x44];
-
-    ~Unk80492288() {}
-};
-
 extern GSvec lbl_8049362C;                 // zero
 extern _UnkParticleStruct_1 *lbl_8063F488; // the list of the effects
 extern u32 lbl_8063F494;
@@ -51,13 +43,6 @@ extern _UnkParticleStruct_1 *lbl_8063F4C0; // the effect that needs the most
 
 void fn_802043B0(GScamera *camera);
 void fn_802044C4();
-void fn_802093CC(Unk802078B8Owner *owner);
-void fn_8020941C(Unk802078B8Owner *owner, Unk802078B8Owner *parent, Unk802078B8FC *data, Unk80492288 *start);
-u32 fn_802099CC(Unk802078B8Owner *owner, Unk802078B8Owner *parent, Unk802078B8FC *data, f32 deltaTime);
-void fn_8020A4E0(Unk802078B8Owner *owner, GScamera *camera, Unk802078B8FC *data);
-void fn_8020A640(Unk802078B8Owner *owner, Unk802078B8FC *data);
-void fn_8020A6B4(Unk802078B8Owner *owner, Unk802078B8FC *data);
-void fn_8020A994(Unk802078B8Owner *owner);
 
 static inline f32 randomFloat() {
     u32 *seed = GSmath::getRandSeed();
@@ -187,29 +172,29 @@ BOOL fn_80205954(Unk80206DF4File *file, Unk80206DF4Entry *entries, Unk802068D0No
                 Unk802078B8FC *data = (Unk802078B8FC *)nodeData;
                 relocate(data->mChildren, base);
                 relocate(data->mContainer, base);
-                relocate(data->_14, base);
-                relocate(data->_134[0], base);
-                relocate(data->_134[1], base);
-                relocate(data->_BC[0], base);
-                relocate(data->_BC[1], base);
-                relocate(data->_BC[2], base);
-                relocate(data->_D4[0], base);
-                relocate(data->_D4[1], base);
-                relocate(data->_D4[2], base);
-                relocate(data->_EC[0], base);
-                relocate(data->_EC[1], base);
-                relocate(data->_EC[2], base);
-                relocate(data->_110[0], base);
-                relocate(data->_110[1], base);
-                relocate(data->_110[2], base);
-                relocate(data->_128[0], base);
-                relocate(data->_128[1], base);
-                relocate(data->_128[2], base);
-                relocate(data->_144[0], base);
-                relocate(data->_144[1], base);
-                relocate(data->_144[2], base);
-                relocate(data->_150[0], base);
-                relocate(data->_150[1], base);
+                relocate(data->mCountCurve, base);
+                relocate(data->mColorCurve, base);
+                relocate(data->mAlphaCurve, base);
+                relocate(data->mTargetCurves[0], base);
+                relocate(data->mTargetCurves[1], base);
+                relocate(data->mTargetCurves[2], base);
+                relocate(data->mOffsetCurves[0], base);
+                relocate(data->mOffsetCurves[1], base);
+                relocate(data->mOffsetCurves[2], base);
+                relocate(data->mRotationCurves[0], base);
+                relocate(data->mRotationCurves[1], base);
+                relocate(data->mRotationCurves[2], base);
+                relocate(data->mSpinCurves[0], base);
+                relocate(data->mSpinCurves[1], base);
+                relocate(data->mSpinCurves[2], base);
+                relocate(data->mScaleCurves[0], base);
+                relocate(data->mScaleCurves[1], base);
+                relocate(data->mScaleCurves[2], base);
+                relocate(data->mShapeCurves[0], base);
+                relocate(data->mShapeCurves[1], base);
+                relocate(data->mShapeCurves[2], base);
+                relocate(data->mShapeCurves[3], base);
+                relocate(data->mShapeCurves[4], base);
                 break;
             }
             case UNK_80206DF4_PARTICLE: {
@@ -564,7 +549,7 @@ _UnkParticleStruct_1 *fn_80206E70(void *arg0, GSparticle *particle) {
     }
     effect->mNext = NULL;
     lbl_8063F4B0 = effect;
-    effect->mOwner.mTransform = &effect->_114;
+    effect->mOwner._20 = (Unk8020D130 *)&effect->_114;
     fn_8020A6B4(&effect->mOwner, (Unk802078B8FC *)node->mData);
     effect->mMaxSpawnCount = fn_80206AE0(node, 4.0f / GSvideo::getInstance()->getRefreshRate());
     fn_80206C24(effect);
@@ -605,12 +590,12 @@ void fn_80207018(_UnkParticleStruct_1 *effect) {
 
 // Starts an effect.
 BOOL fn_802070E4(_UnkParticleStruct_1 *effect) {
-    static Unk80492288 sStart;
+    static Unk8020CA38Spawn sStart;
 
     if (effect == NULL) {
         return FALSE;
     }
-    sStart._00 = 1.0f;
+    sStart.mLifetime = 1.0f;
     fn_8020764C(effect);
     lbl_8063F4B0 = effect;
     effect->_13c.set(0.0f, 0.0f, 0.0f);
@@ -760,7 +745,7 @@ f32 fn_80207814(_UnkParticleStruct_1 *effect) {
         return 0.0f;
     }
     if (effect->_148 & 1) {
-        return effect->mOwner.mTime;
+        return effect->mOwner.mTimeLeft;
     }
     return 0.0f;
 }

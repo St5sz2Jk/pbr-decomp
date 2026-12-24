@@ -4,7 +4,7 @@
 
 peContainer::peContainer(Unk802078B8Owner *owner, u32 entrySize, u32 count) {
     mOwner = owner;
-    _04 = 0;
+    _04 = NULL;
     mBuffer = NULL;
     mFree = NULL;
     mUsed = NULL;

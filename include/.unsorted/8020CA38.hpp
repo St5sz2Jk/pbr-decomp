@@ -10,6 +10,13 @@ struct Unk8020D130 {
     /* 0x1C */ GSvec mScale;
     // size: 0x28
 
+    Unk8020D130 &operator=(const Unk8020D130 &other) {
+        mTranslation = other.mTranslation;
+        mRotation = other.mRotation;
+        mScale = other.mScale;
+        return *this;
+    }
+
     // TODO Name
     void getMatrix(GSmtx &mtx) const {
         GSmtx rotation;
@@ -31,6 +38,9 @@ struct Unk8020CA38Spawn {
     /* 0x08 */ GSvec mPosition;
     /* 0x14 */ GSvec mVelocity;
     /* 0x20 */ Unk8020D130 mTransform;
+
+    Unk8020CA38Spawn() {}
+    ~Unk8020CA38Spawn() {}
 };
 
 // TODO Names

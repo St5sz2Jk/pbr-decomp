@@ -234,6 +234,12 @@ struct GSvec : public Vec {
         VECCrossProduct(this, other, &result);
         return result;
     }
+
+    GSvec cross(const GSvec &other) const {
+        GSvec result;
+        VECCrossProduct(this, &other, &result);
+        return result;
+    }
 };
 
 // The name follows GSvec; PBR has no RTTI for it. That a class exists is
