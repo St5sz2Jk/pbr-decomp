@@ -162,6 +162,21 @@ public:
         return mNodes[index];
     }
 
+    u16 getJointCount() const {
+        return mJointCount;
+    }
+
+    GSnull *getJoint(u16 index) const {
+        u16 *lookup = mJointLookup;
+        if (!lookup) {
+            return NULL;
+        }
+        if (index >= mJointCount) {
+            return NULL;
+        }
+        return getNode(lookup[index]);
+    }
+
     void fn_801F4C98(bool arg0);
     void startAnimation(u16 animId, u32 animType, f32 startTime, f32 speed, bool arg2, bool arg3, bool arg4);
     void fn_801F5364(u16 animId,

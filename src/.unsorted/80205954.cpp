@@ -631,13 +631,13 @@ void fn_8020731C(_UnkParticleStruct_1 *effect, f32 deltaTime) {
         return;
     }
     lbl_8063F4B0 = effect;
-    u32 old;
+    Unk801FA38CParticleCallback old;
     if (effect->_148 & 0x20) {
-        old = _UnkClass801FA38C::getInstance()->get_C();
-        _UnkClass801FA38C::getInstance()->set_C((u32)lbl_8063F494);
+        old = _UnkClass801FA38C::getInstance()->getParticleCallback();
+        _UnkClass801FA38C::getInstance()->setParticleCallback(lbl_8063F494);
     } else {
-        old = _UnkClass801FA38C::getInstance()->get_C();
-        _UnkClass801FA38C::getInstance()->set_C(0);
+        old = _UnkClass801FA38C::getInstance()->getParticleCallback();
+        _UnkClass801FA38C::getInstance()->setParticleCallback(NULL);
     }
     GSvec velocity = effect->_13c;
     rotateBack(velocity, effect->_120);
@@ -648,7 +648,7 @@ void fn_8020731C(_UnkParticleStruct_1 *effect, f32 deltaTime) {
         fn_8020764C(effect);
         return;
     }
-    _UnkClass801FA38C::getInstance()->set_C(old);
+    _UnkClass801FA38C::getInstance()->setParticleCallback(old);
 }
 
 // Draws an effect.

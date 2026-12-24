@@ -10,8 +10,10 @@
 // Size: 0x148
 class GSvolume : public GSnull {
 private:
+    // TODO Name; the slot in _UnkClass801FA38C, 0xffff for none
     /* 0x104 */ u16 _104;
-    // TODO Name. Bit 4: the vertices and face normals must be rebuilt (fn_801DFFFC)
+    // TODO Name. Bits 0 and 1: joints and the lines between joints are tested against the volume.
+    // Bit 2: the volume blocks lines of sight. Bit 4: the vertices and face normals must be rebuilt (fn_801DFFFC)
     /* 0x106 */ u16 _106;
     // _120 transformed by mTransform, as an axis-aligned box
     /* 0x108 */ GSvec _108;
@@ -38,6 +40,31 @@ public:
     /* 0x0C */ virtual void update(f32 deltaTime);
 
     void fn_801DFFFC();
+
+    // TODO Names
+    u16 get_104() const {
+        return _104;
+    }
+
+    void set_104(u16 value) {
+        _104 = value;
+    }
+
+    const GSvec *get_108() const {
+        return &_108;
+    }
+
+    const GSvec *get_114() const {
+        return &_114;
+    }
+
+    const GSboundingBox *get_120() const {
+        return &_120;
+    }
+
+    int getFlags(int mask) const {
+        return _106 & mask;
+    }
 
     GSvolumeData *getData() const {
         return _144;

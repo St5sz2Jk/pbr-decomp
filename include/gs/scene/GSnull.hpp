@@ -164,6 +164,10 @@ public:
         return &mTransform;
     }
 
+    GSobject *getParentObject() const {
+        return mParentObject;
+    }
+
     GSnull *getParent() const {
         return mParent;
     }

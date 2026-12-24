@@ -1,5 +1,6 @@
 #include ".unsorted/8020CA38.hpp"
 
+#include ".unsorted/801FA38C.hpp"
 #include ".unsorted/802078B8.hpp"
 #include ".unsorted/80207C4C.hpp"
 #include "gs/GSmath.hpp"
@@ -12,10 +13,6 @@
 #include "common.hpp"
 
 extern _UnkParticleStruct_1 *lbl_8063F4B0; // the particle effect that is updated
-
-// Finds the first volume that a line hits.
-BOOL fn_801FB290(
-    const GSvec *from, const GSvec *to, GSvec *normal, GSvec *position, f32 *ratio, GSparticle *particle, u32);
 
 // TODO Name
 static inline f32 getNonzero(const f32 &x) {
@@ -110,7 +107,7 @@ s32 fn_8020CB28(Unk802078B8Entry *entry, Unk802078B8Owner *owner, f32 deltaTime)
         to = mtx * entry->mPosition;
         mtx.multVec(from, from);
         f32 ratio;
-        if (fn_801FB290(&from, &to, &normal, &hit, &ratio, lbl_8063F4B0->mParticle, 1)) {
+        if (_UnkClass801FA38C::fn_801FB290(&from, &to, &normal, &hit, &ratio, lbl_8063F4B0->mParticle, true)) {
             GSmtx inverseMtx;
             inverseMtx.setQuat(entry->_20->mRotation.inverse());
             f32 x = getNonzero2(entry->_20->mScale.x);
