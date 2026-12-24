@@ -15,7 +15,11 @@ struct Unk802078B8FC {
     // turned with the emitter, 0x200: collides with volumes, 0x400: the entries turn towards their velocity,
     // 0x800: reports the collisions, 0x10000: pulls towards a point, 0x20000: the target is scaled with the emitter
     /* 0x00 */ u32 mFlags;
-    /* 0x04 */ u8 _unk04[0xA0];
+    /* 0x04 */ u8 _unk04[0x4];
+    /* 0x08 */ f32 _08; // the time between two particles
+    /* 0x0C */ u8 _unk0C[0x20];
+    /* 0x2C */ f32 mLifetime;
+    /* 0x30 */ u8 _unk30[0x74];
     /* 0xA4 */ f32 mDrag;
     /* 0xA8 */ f32 mBounce;
     /* 0xAC */ f32 mPull;
@@ -27,7 +31,8 @@ struct Unk802078B8Owner {
     /* 0x00 */ u8 _unk00[0x3C];
     /* 0x3C */ GScolor<f32> mBrightness; // moves the colors towards white; the alpha is a factor
     /* 0x4C */ u16 _4C;
-    /* 0x4E */ u8 _unk4E[0x52];
+    /* 0x4E */ u16 _4E; // the index of the next particle
+    /* 0x50 */ u8 _unk50[0x50];
     /* 0xA0 */ GSvec _A0; // a direction or a point that the particles are pulled to
     /* 0xAC */ Unk8020D130 _AC;
     /* 0xD4 */ u8 _unkD4[0x28];

@@ -1,5 +1,6 @@
 #include ".unsorted/8020D250.hpp"
 
+#include ".unsorted/80204058.hpp"
 #include ".unsorted/802078B8.hpp"
 #include ".unsorted/8020CA38.hpp"
 #include ".unsorted/80211564.hpp"
@@ -25,15 +26,6 @@ extern GSvec lbl_80492230;                 // the position of the camera
 extern GSvec lbl_8049223C;                 // the direction of the camera
 extern GSvec lbl_80492248;                 // its up vector
 extern GSvec lbl_80492254;                 // its right vector
-
-void fn_80204814(BOOL force, bool twoColors, bool transition, bool arg3);
-void fn_80204FB8(u32 blendMode);
-void fn_80205420(u32 slot,
-                 GStexture *texture,
-                 GXTexWrapMode wrapS,
-                 GXTexWrapMode wrapT,
-                 GXTexFilter minFilter,
-                 GXTexFilter magFilter);
 
 // TODO Names
 GSvertexFormat lbl_804922DC;
