@@ -9,9 +9,23 @@
 
 #include "common.hpp"
 
-extern f32 lbl_8063D988;
+// TODO Name; the refresh rate relative to 60 Hz
+f32 lbl_8063D988 = 1.f;
 
-static UnkStruct7 lbl_80424840[10];
+// The render modes of each video format
+static UnkStruct7 lbl_80424840[] = {
+    {1, &GXNtsc240Ds, &GXPal264Ds, &GXEurgb60Hz240Ds, &GXMpal240Ds},
+    {2, &GXNtsc240DsAa, &GXPal264DsAa, &GXEurgb60Hz240DsAa, &GXMpal240DsAa},
+    {3, &GXNtsc240Int, &GXPal264Int, &GXEurgb60Hz240Int, &GXMpal240Int},
+    {4, &GXNtsc240IntAa, &GXPal264IntAa, &GXEurgb60Hz240IntAa, &GXMpal240IntAa},
+    {5, &GXNtsc480Int, &GXPal528Int, &GXEurgb60Hz480Int, &GXMpal480Int},
+    {6, &GXNtsc480IntDf, &GXPal528IntDf, &GXEurgb60Hz480IntDf, &GXMpal480IntDf},
+    {7, &GXNtsc480IntAa, &GXPal524IntAa, &GXEurgb60Hz480IntAa, &GXMpal480IntAa},
+    {8, &GXNtsc480Prog, NULL, &GXEurgb60Hz480Prog, NULL},
+    {9, &GXNtsc480ProgSoft, NULL, &GXEurgb60Hz480ProgSoft, NULL},
+    {10, &GXNtsc480ProgAa, NULL, &GXEurgb60Hz480ProgAa, NULL},
+    {0},
+};
 
 GSvideo *GSvideo::sInstance;
 
@@ -121,7 +135,9 @@ GSvideo::GSvideo(u8 numBuffers, u16 efbHeight, VideoFormat videoFmt) {
     VIInit();
     mRefreshRate = 60;
 
-    int var2;
+    s32 i;
+    u32 size;
+    s32 var2;
     VideoFormat fmt;
     if (SCGetProgressiveMode() == SC_PROGRESSIVE_MODE_ON && VIGetDTVStatus() == 1) {
         VIGetScanMode();
@@ -162,8 +178,8 @@ GSvideo::GSvideo(u8 numBuffers, u16 efbHeight, VideoFormat videoFmt) {
     }
 
     u32 xfbWidth = (mRenderMode.fbWidth + 0xf) & 0xfff0;
-    u32 size = xfbWidth * mXfbHeight * VI_DISPLAY_PIX_SZ;
-    for (int i = 0; i < MAX_XFBS; i++) {
+    size = xfbWidth * mXfbHeight * VI_DISPLAY_PIX_SZ;
+    for (i = 0; i < MAX_XFBS; i++) {
         if (i < mNumBuffers) {
             mXfbs[i].mBuffer = GSmem::alloc(size);
             mXfbs[i].mState = XFB_STATE_3;

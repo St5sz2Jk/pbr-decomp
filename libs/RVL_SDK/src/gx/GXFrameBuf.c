@@ -12,7 +12,7 @@
 
 // The original names of the lbl_ modes are not known.
 // TODO Name
-GXRenderModeObj lbl_80434F88 = {
+GXRenderModeObj GXNtsc240Ds = {
     1,
     640,
     240,
@@ -28,7 +28,7 @@ GXRenderModeObj lbl_80434F88 = {
     {0, 0, 21, 22, 21, 0, 0}
 };
 
-GXRenderModeObj lbl_80434FC4 = {
+GXRenderModeObj GXNtsc240DsAa = {
     1,
     640,
     240,
@@ -44,7 +44,7 @@ GXRenderModeObj lbl_80434FC4 = {
     {0, 0, 21, 22, 21, 0, 0}
 };
 
-GXRenderModeObj lbl_80435000 = {
+GXRenderModeObj GXNtsc240Int = {
     0,
     640,
     240,
@@ -60,7 +60,7 @@ GXRenderModeObj lbl_80435000 = {
     {0, 0, 21, 22, 21, 0, 0}
 };
 
-GXRenderModeObj lbl_8043503C = {
+GXRenderModeObj GXNtsc240IntAa = {
     0,
     640,
     240,
@@ -108,7 +108,7 @@ GXRenderModeObj GXNtsc480Int = {
     {0, 0, 21, 22, 21, 0, 0}
 };
 
-GXRenderModeObj lbl_804350F0 = {
+GXRenderModeObj GXNtsc480IntAa = {
     0,
     640,
     242,
@@ -124,7 +124,7 @@ GXRenderModeObj lbl_804350F0 = {
     {4, 8, 12, 16, 12, 8, 4}
 };
 
-GXRenderModeObj lbl_8043512C = {
+GXRenderModeObj GXNtsc480Prog = {
     2,
     640,
     480,
@@ -140,7 +140,7 @@ GXRenderModeObj lbl_8043512C = {
     {0, 0, 21, 22, 21, 0, 0}
 };
 
-GXRenderModeObj lbl_80435168 = {
+GXRenderModeObj GXNtsc480ProgSoft = {
     2,
     640,
     480,
@@ -156,7 +156,7 @@ GXRenderModeObj lbl_80435168 = {
     {8, 8, 10, 12, 10, 8, 8}
 };
 
-GXRenderModeObj lbl_804351A4 = {
+GXRenderModeObj GXNtsc480ProgAa = {
     2,
     640,
     242,
@@ -172,7 +172,7 @@ GXRenderModeObj lbl_804351A4 = {
     {4, 8, 12, 16, 12, 8, 4}
 };
 
-GXRenderModeObj lbl_804351E0 = {
+GXRenderModeObj GXMpal240Ds = {
     9,
     640,
     240,
@@ -188,7 +188,7 @@ GXRenderModeObj lbl_804351E0 = {
     {0, 0, 21, 22, 21, 0, 0}
 };
 
-GXRenderModeObj lbl_8043521C = {
+GXRenderModeObj GXMpal240DsAa = {
     9,
     640,
     240,
@@ -204,7 +204,7 @@ GXRenderModeObj lbl_8043521C = {
     {0, 0, 21, 22, 21, 0, 0}
 };
 
-GXRenderModeObj lbl_80435258 = {
+GXRenderModeObj GXMpal240Int = {
     8,
     640,
     240,
@@ -220,7 +220,7 @@ GXRenderModeObj lbl_80435258 = {
     {0, 0, 21, 22, 21, 0, 0}
 };
 
-GXRenderModeObj lbl_80435294 = {
+GXRenderModeObj GXMpal240IntAa = {
     8,
     640,
     240,
@@ -252,7 +252,7 @@ GXRenderModeObj GXMpal480IntDf = {
     {8, 8, 10, 12, 10, 8, 8}
 };
 
-GXRenderModeObj lbl_8043530C = {
+GXRenderModeObj GXMpal480Int = {
     8,
     640,
     480,
@@ -268,7 +268,7 @@ GXRenderModeObj lbl_8043530C = {
     {0, 0, 21, 22, 21, 0, 0}
 };
 
-GXRenderModeObj lbl_80435348 = {
+GXRenderModeObj GXMpal480IntAa = {
     8,
     640,
     242,
@@ -284,7 +284,7 @@ GXRenderModeObj lbl_80435348 = {
     {4, 8, 12, 16, 12, 8, 4}
 };
 
-GXRenderModeObj lbl_80435384 = {
+GXRenderModeObj GXPal264Ds = {
     5,
     640,
     264,
@@ -300,7 +300,7 @@ GXRenderModeObj lbl_80435384 = {
     {0, 0, 21, 22, 21, 0, 0}
 };
 
-GXRenderModeObj lbl_804353C0 = {
+GXRenderModeObj GXPal264DsAa = {
     5,
     640,
     264,
@@ -316,7 +316,7 @@ GXRenderModeObj lbl_804353C0 = {
     {0, 0, 21, 22, 21, 0, 0}
 };
 
-GXRenderModeObj lbl_804353FC = {
+GXRenderModeObj GXPal264Int = {
     4,
     640,
     264,
@@ -332,7 +332,7 @@ GXRenderModeObj lbl_804353FC = {
     {0, 0, 21, 22, 21, 0, 0}
 };
 
-GXRenderModeObj lbl_80435438 = {
+GXRenderModeObj GXPal264IntAa = {
     4,
     640,
     264,
@@ -364,7 +364,7 @@ GXRenderModeObj GXPal528IntDf = {
     {8, 8, 10, 12, 10, 8, 8}
 };
 
-GXRenderModeObj lbl_804354B0 = {
+GXRenderModeObj GXPal528Int = {
     4,
     640,
     528,
@@ -380,7 +380,7 @@ GXRenderModeObj lbl_804354B0 = {
     {0, 0, 21, 22, 21, 0, 0}
 };
 
-GXRenderModeObj lbl_804354EC = {
+GXRenderModeObj GXPal524IntAa = {
     4,
     640,
     264,
@@ -396,7 +396,7 @@ GXRenderModeObj lbl_804354EC = {
     {4, 8, 12, 16, 12, 8, 4}
 };
 
-GXRenderModeObj lbl_80435528 = {
+GXRenderModeObj GXEurgb60Hz240Ds = {
     21,
     640,
     240,
@@ -412,7 +412,7 @@ GXRenderModeObj lbl_80435528 = {
     {0, 0, 21, 22, 21, 0, 0}
 };
 
-GXRenderModeObj lbl_80435564 = {
+GXRenderModeObj GXEurgb60Hz240DsAa = {
     21,
     640,
     240,
@@ -428,7 +428,7 @@ GXRenderModeObj lbl_80435564 = {
     {0, 0, 21, 22, 21, 0, 0}
 };
 
-GXRenderModeObj lbl_804355A0 = {
+GXRenderModeObj GXEurgb60Hz240Int = {
     20,
     640,
     240,
@@ -444,7 +444,7 @@ GXRenderModeObj lbl_804355A0 = {
     {0, 0, 21, 22, 21, 0, 0}
 };
 
-GXRenderModeObj lbl_804355DC = {
+GXRenderModeObj GXEurgb60Hz240IntAa = {
     20,
     640,
     240,
@@ -476,7 +476,7 @@ GXRenderModeObj GXEurgb60Hz480IntDf = {
     {8, 8, 10, 12, 10, 8, 8}
 };
 
-GXRenderModeObj lbl_80435654 = {
+GXRenderModeObj GXEurgb60Hz480Int = {
     20,
     640,
     480,
@@ -492,7 +492,7 @@ GXRenderModeObj lbl_80435654 = {
     {0, 0, 21, 22, 21, 0, 0}
 };
 
-GXRenderModeObj lbl_80435690 = {
+GXRenderModeObj GXEurgb60Hz480IntAa = {
     20,
     640,
     242,
@@ -508,7 +508,7 @@ GXRenderModeObj lbl_80435690 = {
     {4, 8, 12, 16, 12, 8, 4}
 };
 
-GXRenderModeObj lbl_804356CC = {
+GXRenderModeObj GXEurgb60Hz480Prog = {
     22,
     640,
     480,
@@ -524,7 +524,7 @@ GXRenderModeObj lbl_804356CC = {
     {0, 0, 21, 22, 21, 0, 0}
 };
 
-GXRenderModeObj lbl_80435708 = {
+GXRenderModeObj GXEurgb60Hz480ProgSoft = {
     22,
     640,
     480,
@@ -540,7 +540,7 @@ GXRenderModeObj lbl_80435708 = {
     {8, 8, 10, 12, 10, 8, 8}
 };
 
-GXRenderModeObj lbl_80435744 = {
+GXRenderModeObj GXEurgb60Hz480ProgAa = {
     22,
     640,
     242,

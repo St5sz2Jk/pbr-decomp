@@ -981,7 +981,7 @@ config.libs = [
             Object(NonMatching, "gs/render/8023B9F4.cpp"),
             Object(NonMatching, "gs/render/GStexture.cpp"),
             Object(NonMatching, "gs/render/8023EA44.cpp"),
-            Object(NonMatching, "gs/GSvideo.cpp"),
+            Object(Matching, "gs/GSvideo.cpp"),
             Object(NonMatching, "gs/input/GSinput.cpp"),
             Object(Matching, "gs/input/802448E8.cpp"),
             Object(Matching, "gs/fsys/GSfsysMem.cpp"),
