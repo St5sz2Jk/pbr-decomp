@@ -14,7 +14,7 @@
 extern GSmtx lbl_804932B0;
 
 // TODO Name: gives all points the same color
-void Unk80213694::fn_80213694(const u8 *color) {
+void Unk80213694::fn_80213694(const GScolor<u8> &color, u32) {
     s32 x;
     s32 y;
     s32 columns;
@@ -27,17 +27,17 @@ void Unk80213694::fn_80213694(const u8 *color) {
     rows = _0->mRows + 1;
     for (y = 0; y < rows; y++) {
         for (x = 0; x < columns; x++) {
-            dst[0] = color[0];
-            dst[1] = color[1];
-            dst[2] = color[2];
-            dst[3] = color[3];
+            dst[0] = color.r;
+            dst[1] = color.g;
+            dst[2] = color.b;
+            dst[3] = color.a;
             dst += 4;
         }
     }
 }
 
 // TODO Name: sets the colors of the points to those of the data with another alpha
-void Unk80213694::fn_802137F4(f32 alpha, BOOL hasAlpha, s32 blend) {
+void Unk80213694::fn_802137F4(f32 alpha, BOOL hasAlpha, s32 blend, u32) {
     s32 x;
     s32 y;
     s32 columns;
@@ -105,7 +105,7 @@ void Unk80213694::fn_802137F4(f32 alpha, BOOL hasAlpha, s32 blend) {
 }
 
 // TODO Name: sets the colors of the points, one for each row or for each column
-void Unk80213694::fn_80214804(f32 alpha, BOOL byRow, const u8 *colors, s32 blend) {
+void Unk80213694::fn_80214804(f32 alpha, BOOL byRow, const u8 *colors, s32 blend, u32) {
     s32 columns;
     s32 rows;
     u8 *dst = mColors;
@@ -1021,6 +1021,136 @@ BOOL Unk80213694::fn_80217294(f32 distance, const GSmtx *mtx0, const GSmtx *mtx1
     return TRUE;
 }
 
+// TODO Name: refracts what is behind the surface: the texture coordinates are the points on the screen, moved along the
+// normals
+BOOL Unk80213694::fn_802177FC(f32 s, f32 t, f32, const GSmtx *mtx0, const GSmtx *mtx1, const GSmtx *mtx2) {
+    s32 rowCount;
+    s32 layer;
+    f32 width;
+    s32 point;
+    f32 screenX;
+    u32 size;
+    s32 firstRow;
+    s32 i;
+    s32 columnCount;
+    s32 y;
+    f32 screenY;
+    GSrender *render;
+    f32 screenZ;
+    s32 column;
+    s32 row;
+    f32 projection[7];
+    f32 viewport[6];
+    GSmtx normalMtx;
+    GSmtx viewMtx;
+    render = GSrender::sInstance;
+    render->getProjection(projection);
+    viewport[0] = 0.0f;
+    viewport[1] = 0.0f;
+    width = (f32)render->getWidth();
+    viewport[2] = width;
+    f32 height = (f32)render->getHeight();
+    viewport[3] = height;
+    viewport[4] = 0.0f;
+    viewport[5] = 1.0f;
+    size = _0->mPointCount * sizeof(GSvec2);
+    for (layer = 0; layer < _0->mTexCoordCount; layer++) {
+        const GSvec *normals = _0->mNormals;
+        const GSvec *positions = _0->mPositions;
+        if (normals == NULL) {
+            continue;
+        }
+        GSvec2 *dst = mTexCoords[layer];
+        if (dst == NULL) {
+            continue;
+        }
+        if (layer == 0) {
+            MTXCopy(*mtx1, normalMtx);
+            MTXConcat(*mtx0, normalMtx, normalMtx);
+            MTXConcat(*mtx2, normalMtx, normalMtx);
+            memcpy(&viewMtx, &normalMtx, sizeof(GSmtx));
+        } else {
+            MTXCopy(*mtx1, normalMtx);
+            memcpy(dst, _0->mTexCoords, size);
+        }
+        columnCount = _0->mColumns + 1;
+        rowCount = _0->mRows + 1;
+        s = fraction(s);
+        t = fraction(t);
+        s32 firstColumn = (s32)(s * (f32)_0->mColumns) % _0->mColumns;
+        firstRow = (s32)(t * (f32)_0->mRows) % _0->mRows;
+        f32 columnPos = (f32)_0->mColumns * (s - (f32)firstColumn / (f32)_0->mColumns);
+        f32 rowPos = (f32)_0->mRows * (t - (f32)firstRow / (f32)_0->mRows);
+        f32 u = columnPos - (f32)(s32)columnPos;
+        f32 v = rowPos - (f32)(s32)rowPos;
+        f32 invS = 1.0f - u;
+        f32 invT = 1.0f - v;
+        for (y = 0; y < rowCount; y++) {
+            for (s32 x = 0; x < columnCount; x++) {
+                GSvec vec;
+                column = (x + firstColumn) % _0->mColumns;
+                row = (y + firstRow) % _0->mRows;
+                if (column == 0 && x == columnCount - 1) {
+                    column = _0->mColumns;
+                }
+                if (row == 0 && y == rowCount - 1) {
+                    row = _0->mRows;
+                }
+                i = row * columnCount + column;
+                if (column == columnCount - 1) {
+                    if (row == rowCount - 1) {
+                        vec = normals[i];
+                    } else {
+                        int below = i + columnCount;
+                        vec = normals[i] * (invS * invT) + normals[i - 1] * (u * invT) + normals[below] * (invS * v) +
+                              normals[below + 1] * (u * v);
+                    }
+                } else if (row == rowCount - 1) {
+                    int below = i - columnCount;
+                    vec = normals[i] * (invS * invT) + normals[i + 1] * (u * invT) + normals[below] * (invS * v) +
+                          normals[below + 1] * (u * v);
+                } else {
+                    int below = i + columnCount;
+                    vec = normals[i] * (invS * invT) + normals[i + 1] * (u * invT) + normals[below] * (invS * v) +
+                          normals[below + 1] * (u * v);
+                }
+                normalMtx.multVecSR(vec, vec);
+                point = y * columnCount + x;
+                if (layer == 0) {
+                    GXProject(positions[point].x,
+                              positions[point].y,
+                              positions[point].z,
+                              viewMtx,
+                              projection,
+                              viewport,
+                              &screenX,
+                              &screenY,
+                              &screenZ);
+                    if (fabsf(vec.x) > EPSILON || fabsf(vec.y) > EPSILON || fabsf(vec.z) > EPSILON) {
+                        vec.normalize();
+                        if (vec.x <= 0.0f) {
+                            screenX *= 1.0f + vec.x;
+                        } else {
+                            screenX += vec.x * (width - screenX);
+                        }
+                        if (vec.y <= 0.0f) {
+                            screenY += -vec.y * (height - screenY);
+                        } else {
+                            screenY *= 1.0f - vec.y;
+                        }
+                    }
+                    dst[point].x = screenX / width;
+                    dst[point].y = screenY / height;
+                } else {
+                    dst[point].x += vec.x;
+                    dst[point].y += vec.y;
+                }
+            }
+        }
+    }
+    return TRUE;
+}
+
 // TODO Name: makes the display list
 void Unk80213694::fn_80218050() {
     mDisplayList = (GSdisplayList *)GSmem::allocFromHeap(gUnkHeap2, sizeof(GSdisplayList));
@@ -1543,7 +1673,7 @@ BOOL Unk80213694::fn_80219C58(s32 index) {
 }
 
 // TODO Name: frees the copies of the points of a user
-BOOL Unk80213694::fn_80219D90(s32 index) {
+u32 Unk80213694::fn_80219D90(s32 index) {
     if (index < 0 || index >= 256) {
         return FALSE;
     }

@@ -15,11 +15,18 @@ struct Unk80213694Layer {
     /* 0x08 */ u8 mWrapS;
     /* 0x09 */ u8 mWrapT;
     /* 0x0A */ u8 mMode; // how it is combined with the layers before it
+    /* 0x0B */ u8 _B;    // is scaled before it is moved
+    /* 0x0C */ f32 mLeft;
+    /* 0x10 */ f32 mRight;
+    /* 0x14 */ f32 mTop;
+    /* 0x18 */ f32 mBottom;
 };
 
 struct Unk80213694TextureInfo {
     /* 0x0 */ u8 _unk0[0xE];
     /* 0xE */ u8 _E;
+    /* 0xF */ u8 _unkf[0x5];
+    /* 0x14 */ u32 mTexture;
 };
 
 struct Unk80213694Texture {
@@ -29,7 +36,8 @@ struct Unk80213694Texture {
 
 // The data of a surface, from a file: a grid of points that the functions of this unit deform.
 struct Unk80213694Data {
-    /* 0x00 */ u8 _unk00[0x5];
+    /* 0x00 */ u8 _unk00[0x4];
+    /* 0x04 */ u8 _4; // is drawn
     /* 0x05 */ u8 _5; // tests the depth
     /* 0x06 */ u8 _6; // writes the depth
     /* 0x07 */ u8 _unk07[0x1];
@@ -54,7 +62,17 @@ struct Unk80213694Data {
     /* 0x60 */ f32 _60;
     /* 0x64 */ f32 _64; // for a cylinder: lengths at its first and last column
     /* 0x68 */ f32 _68;
-    /* 0x6C */ u8 _unk6c[0x5C];
+    /* 0x6C */ u8 _unk6c[0x1];
+    /* 0x6D */ u8 _6D; // has a rotation and a translation of its own
+    /* 0x6E */ u8 _6E;
+    /* 0x6F */ u8 _6F;
+    /* 0x70 */ GSvec _70; // translation
+    /* 0x7C */ u8 _unk7c[0x18];
+    /* 0x94 */ GSvec _94; // axes and angles of two rotations
+    /* 0xA0 */ GSvec _A0;
+    /* 0xAC */ f32 _AC;
+    /* 0xB0 */ f32 _B0;
+    /* 0xB4 */ u8 _unkb4[0x14];
     /* 0xC8 */ f32 mDepth;
     /* 0xCC */ u8 _CC; // for a cylinder: 0 and 2 straight, 2 and 3 round
     /* 0xCD */ u8 _CD; // 1: keeps its rotation, 2: turns to the camera around Y, 3: turns to the camera
@@ -65,6 +83,9 @@ struct Unk80213694Data {
     /* 0xD8 */ u8 _D8; // GXCullMode
 };
 
+// TODO Name: size of all copies
+extern u32 lbl_8063F520;
+
 // A surface.
 // size: 0x838
 class Unk80213694 {
@@ -74,15 +95,31 @@ public:
     /* 0x3D8 */ GSvec *mPositions;
     /* 0x3DC */ u8 *mColors; // RGBA
     /* 0x3E0 */ GSvec2 *mTexCoords[4];
-    /* 0x3F0 */ u8 _unk3f0[0x14];
+    /* 0x3F0 */ u8 mTevStageCount;
+    /* 0x3F1 */ GScolor<u8> mTevColors[4];
     /* 0x404 */ GSmtx mMtx;
     /* 0x434 */ GSdisplayList *mDisplayList;
     /* 0x438 */ void *_438[256]; // two copies of the points for each user
 
+    // TODO Name
+    void clearCopies() {
+        mPositions = NULL;
+        mColors = NULL;
+        mTexCoords[0] = NULL;
+        mTexCoords[1] = NULL;
+        mTexCoords[2] = NULL;
+        mTexCoords[3] = NULL;
+    }
+
+    // TODO Name; of the two copies of the points for a user
+    u32 getCopySize() const {
+        return _0->mPointCount * (_0->mTexCoordCount * sizeof(GSvec2) + 16) * 2;
+    }
+
     // TODO Names
-    void fn_80213694(const u8 *color);
-    void fn_802137F4(f32 alpha, BOOL hasAlpha, s32 blend);
-    void fn_80214804(f32 alpha, BOOL byRow, const u8 *colors, s32 blend);
+    void fn_80213694(const GScolor<u8> &color, u32);
+    void fn_802137F4(f32 alpha, BOOL hasAlpha, s32 blend, u32);
+    void fn_80214804(f32 alpha, BOOL byRow, const u8 *colors, s32 blend, u32);
     BOOL fn_80214AC4(BOOL hasGrid,
                      const f32 *columns,
                      const f32 *rows,
@@ -145,6 +182,7 @@ public:
     BOOL fn_802168CC(f32 s, f32 t, s32 index, const GSmtx *mtx, BOOL keep);
     void fn_80217018(f32 distance, const GSmtx *mtx);
     BOOL fn_80217294(f32 distance, const GSmtx *mtx0, const GSmtx *mtx1, const GSmtx *mtx2, BOOL arg4);
+    BOOL fn_802177FC(f32 s, f32 t, f32 distance, const GSmtx *mtx0, const GSmtx *mtx1, const GSmtx *mtx2);
     BOOL fn_80218184(u32 arg0, u32 arg1); // the arguments are not used
     void fn_802182B0(GSrender *render, u32 arg1, u32 arg2);
     void fn_8021848C();
@@ -154,7 +192,7 @@ public:
     void fn_8021864C(GSrender *render);
     void fn_802189A4(GSrender *render, const Unk80213694Texture *textures, GStexture *texture0);
     BOOL fn_80219C58(s32 index);
-    BOOL fn_80219D90(s32 index);
+    u32 fn_80219D90(s32 index);
     u32 fn_80219DFC();
     Unk80213694Layer *fn_80219E14(s32 index);
 };

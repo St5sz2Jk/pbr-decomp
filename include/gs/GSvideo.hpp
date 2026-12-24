@@ -194,6 +194,14 @@ public:
     }
 
     // TODO Names
+    u16 getWidth() const {
+        return mRenderMode.fbWidth;
+    }
+
+    u16 getHeight() const {
+        return mRenderMode.efbHeight;
+    }
+
     static f32 getScreenWidth() {
         return sInstance ? (f32)sInstance->mRenderMode.fbWidth : 640.f;
     }
