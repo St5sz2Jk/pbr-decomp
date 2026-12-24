@@ -4,16 +4,12 @@
 #include ".unsorted/8038F1CC.hpp"
 #include "gs/GScache.hpp"
 #include "gs/GSfsys.hpp"
+#include "gs/render/8023EA44.hpp"
 #include "main.hpp"
 
 #include <string.h>
 
 #include "common.hpp"
-
-// TODO Defined by a gs unit that has no header for it yet.
-extern "C" void fn_8023EB58(void *arg0, void (*arg1)(), void (*arg2)(), s32 arg3, s32 arg4);
-
-extern void *lbl_8063F778;
 
 /* 0x8063EA80 */ Unk8063EA80 *lbl_8063EA80;
 
@@ -23,7 +19,7 @@ void fn_8003E03C() {
         delete lbl_8063EA80;
     }
     lbl_8063EA80 = new Unk8063EA80();
-    fn_8023EB58(lbl_8063F778, fn_8003E124, fn_8003E158, 3, 0xc);
+    GSprocessModule::getInstance()->fn_8023EB58(fn_8003E124, fn_8003E158, 3, 0xc);
 }
 
 // TODO Frees all objects.
@@ -39,14 +35,14 @@ void fn_8003E0A0() {
 }
 
 // TODO First callback registered by fn_8003E03C, updates the objects.
-void fn_8003E124() {
+void fn_8003E124(f32) {
     if (lbl_8063EA80) {
         fn_8003E4B8(lbl_8063EA80, fn_8000739C());
     }
 }
 
 // TODO Second callback registered by fn_8003E03C.
-void fn_8003E158() {}
+void fn_8003E158(GScamera *) {}
 
 // TODO Accessor of the manager for the other units.
 Unk8063EA80 *fn_8003E15C() {

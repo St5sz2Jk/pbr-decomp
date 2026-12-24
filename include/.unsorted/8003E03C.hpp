@@ -2,6 +2,8 @@
 
 #include <revolution/types.h>
 
+class GScamera;
+
 struct Unk80032E60;
 struct Unk80036F88;
 class Unk80390F10;
@@ -22,8 +24,8 @@ struct Unk8063EA80 {
 void fn_8003E03C();
 // TODO Name; frees all objects
 void fn_8003E0A0();
-void fn_8003E124();
-void fn_8003E158();
+void fn_8003E124(f32);
+void fn_8003E158(GScamera *);
 Unk8063EA80 *fn_8003E15C();
 // TODO Name; creates an object in a free place, or returns NULL
 Unk80036F88 *fn_8003E1BC(Unk8063EA80 *arg0);

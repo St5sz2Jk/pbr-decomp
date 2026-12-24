@@ -85,9 +85,9 @@ void fn_800254EC(AppScript *script, u32 fsysId, u32 fileId) {
 // TODO Name; reads the animation sequences of the script file
 void AppScript::fn_8022D708(CChank *blocks) {
     Unk8063EA80 *object = fn_8003E15C();
-    Unk80224964 *block = fn_80224964(blocks, "MTBL", 0);
+    const Unk8022494CChunk *block = blocks->fn_80224964("MTBL", 0);
     if (block != NULL) {
-        fn_80032E64(&_998, (Unk80032E64 *)block->_10);
+        fn_80032E64(&_998, (Unk80032E64 *)block->mData);
         if (object != NULL && _998._0 != 0) {
             fn_8003E388(object, &_998);
         }
