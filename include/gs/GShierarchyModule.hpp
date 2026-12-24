@@ -92,13 +92,16 @@ public:
         mObjectList.append(object);
     }
 
-    void unregisterObject(GSobject *object) {
+    void removeObject(GSobject *object) {
         mObjectList.remove(object);
     }
 
-    static void registerLight(GSlight *light) {
-        GShierarchyModule *instance = sInstance;
-        instance->mLights.append(light);
+    void unregisterObject(GSobject *object) {
+        removeObject(object);
+    }
+
+    void registerLight(GSlight *light) {
+        mLights.append(light);
     }
 
     static void unregisterLight(GSlight *light) {

@@ -564,10 +564,10 @@ void GShierarchyModule::fn_80202278(GScamera *camera) {
 
     GSscene *prevScene = sInstance->getCurrentScene();
     const GXColor &clear = GSrender::sInstance->getClearColor();
-    u8 prevR = clear.r;
-    u8 prevG = clear.g;
-    u8 prevB = clear.b;
-    u8 prevA = clear.a;
+    u32 prevR = clear.r;
+    u32 prevG = clear.g;
+    u32 prevB = clear.b;
+    u32 prevA = clear.a;
     s32 i;
     _UnkHierModuleClass_1 *entry = _48;
     GScamera *prevCamera = camera;
@@ -744,7 +744,7 @@ void GShierarchyModule::setCurrentScene(GSscene *scene) {
                 for (u16 lightIdx = 0; lightIdx < lightCount; lightIdx++) {
                     GSlight *light = object->getLight(lightIdx);
                     if (light) {
-                        GShierarchyModule::sInstance->mLights.append(light);
+                        GShierarchyModule::sInstance->registerLight(light);
                     }
                 }
             }

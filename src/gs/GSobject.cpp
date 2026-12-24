@@ -1367,13 +1367,13 @@ void GSobject::fn_801F79CC() {
     for (u16 i = 0; i < lightCount; i++) {
         GSlight *light = getLight(i);
         if (light && light->checkLightFlag(1 << 0)) {
-            GShierarchyModule::registerLight(light);
+            GShierarchyModule::sInstance->registerLight(light);
             changed = true;
         }
     }
 
     if (_40) {
-        GShierarchyModule::registerLight(_40);
+        GShierarchyModule::sInstance->registerLight(_40);
         changed = true;
     }
 
