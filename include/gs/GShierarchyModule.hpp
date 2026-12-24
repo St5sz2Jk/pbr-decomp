@@ -209,10 +209,6 @@ public:
         return sInstance->mCurrentScene == scene;
     }
 
-    static void applyLights() {
-        GSrender::sInstance->setLights(sLightCount, sLights);
-    }
-
     static GShierarchyModule *getInstance() {
         return sInstance;
     }

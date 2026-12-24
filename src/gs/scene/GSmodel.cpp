@@ -1043,7 +1043,10 @@ bool GSmodel::fn_801F0B7C(GScamera *camera, bool arg1) {
     GSrender::sInstance->getModelViewStack()->push(&mTransform);
 
     GShierarchyModule::fn_802027FC(&mCenter);
-    GShierarchyModule::applyLights();
+
+    u32 lightCount = GShierarchyModule::sLightCount;
+    GSrenderLight **lights = GShierarchyModule::sLights;
+    GSrender::sInstance->setLights(lightCount, lights);
 
     GSrender::sInstance->getModelViewStack()->_unkFunc_1();
 
