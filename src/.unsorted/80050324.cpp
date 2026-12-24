@@ -9,6 +9,7 @@
 #include ".unsorted/80158E50.hpp"
 #include ".unsorted/8015D390.hpp"
 #include ".unsorted/801E07E8.hpp"
+#include ".unsorted/80226364.hpp"
 #include ".unsorted/8024052C.hpp"
 #include ".unsorted/80249D38.hpp"
 #include ".unsorted/80250F18.hpp"
@@ -515,7 +516,7 @@ void fn_8005376C(void) {}
 }
 
 // TODO fn_80052070, fn_800520B4, fn_80052350 and fn_80053650 are not here yet: they are members of the floor module
-// FloorModule_MenuTitle, whose base class no header declares.
+// FloorModule_MenuTitle.
 
 // TODO Name: returns count, a number of frames at 60 frames a second, scaled to the frame rate of the game.
 static inline int scaleFrameCount(f32 count) {
@@ -1201,9 +1202,7 @@ void Unk80475338::fn_80055428() {
     GSfsys::fn_80249890(lbl_803FB7BC[fn_80058BA4()]);
 }
 
-extern "C" {
-
-s32 fn_80055474(void) {
-    return 0;
-}
+// TODO Name: returns the name of the module. The modules of the game do not override it.
+const char *gsapi::FloorModuleInterface::fn_8000AA98() {
+    return NULL;
 }
