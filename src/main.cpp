@@ -47,7 +47,6 @@ void fn_800071F8();
 void fn_80007260();
 void fn_800072C4();
 
-void fn_8000748C();
 void fn_8021C274(u32);
 void fn_802353F8(GSrenderStruct1 *);
 

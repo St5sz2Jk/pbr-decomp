@@ -6,7 +6,7 @@
 // size: 0x10, and the data
 struct Unk8022494CChunk {
     /* 0x00 */ char mTag[4];
-    /* 0x04 */ u32 mSize; // includes this header
+    /* 0x04 */ u32 mSize;  // includes this header
     /* 0x08 */ s32 mIndex; // among the chunks of the same tag
     /* 0x0C */ u8 _unk0C[0x4];
     /* 0x10 */ u8 mData[];

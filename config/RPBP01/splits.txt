@@ -25,6 +25,9 @@ src/main.cpp:
 src/.unsorted/8000748C.cpp:
 	.text       start:0x8000748C end:0x80007940
 	.ctors      start:0x803E1E68 end:0x803E1E6C
+	.rodata     start:0x803E22D8 end:0x803E22E8
+	.sbss       start:0x8063E910 end:0x8063E920
+	.sdata2     start:0x80640620 end:0x80640628
 
 src/.unsorted/80007940.cpp:
 	.text       start:0x80007940 end:0x800079C0
