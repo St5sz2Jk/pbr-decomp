@@ -185,7 +185,7 @@ struct GSvertexFormat {
     void fn_8023CA6C();
     void fn_8023CAD8(u8 attr, u8 compCount, u8 compType, u8 frac);
     void fn_8023CB74(u8 attr);
-    void fn_8023CC30(u8 attr, u8 type, void *data, u8 stride, u32 size);
+    void fn_8023CC30(s32 attr, u8 type, void *data, u8 stride, u32 size);
     u16 fn_8023CCFC();
 };
 
@@ -940,19 +940,19 @@ public:
         mFlags |= flag;
     }
 
-    void setTevKColorSel(u8 stage, u8 sel) {
-        mState->mCurr.mTevKColorSels[stage] = (GXTevKColorSel)sel;
+    void setTevKColorSel(u8 stage, GXTevKColorSel sel) {
+        mState->mCurr.mTevKColorSels[stage] = sel;
         mState->mTevKColorSelFlags |= (1 << stage);
         mState->_0 |= (1 << 4);
     }
 
-    void setTevKAlphaSel(u8 stage, u8 sel) {
-        mState->mCurr.mTevKAlphaSels[stage] = (GXTevKAlphaSel)sel;
+    void setTevKAlphaSel(u8 stage, GXTevKAlphaSel sel) {
+        mState->mCurr.mTevKAlphaSels[stage] = sel;
         mState->mTevKAlphaSelFlags |= (1 << stage);
         mState->_0 |= (1 << 4);
     }
 
-    void setTevKSel(u8 stage, u8 colorSel, u8 alphaSel) {
+    void setTevKSel(u8 stage, GXTevKColorSel colorSel, GXTevKAlphaSel alphaSel) {
         setTevKColorSel(stage, colorSel);
         setTevKAlphaSel(stage, alphaSel);
     }

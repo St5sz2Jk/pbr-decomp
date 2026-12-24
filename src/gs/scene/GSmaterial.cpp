@@ -271,8 +271,8 @@ void GSmaterial::fn_801E74B0(_UnkMaterialData_1 *arg0) {
 
     switch (arg0->_0) {
         case 1:
-            GSrender::sInstance->setTevKColorSel(mCurrTevStage, arg0->_4);
-            GSrender::sInstance->setTevKAlphaSel(mCurrTevStage, arg0->_5);
+            GSrender::sInstance->setTevKColorSel(mCurrTevStage, (GXTevKColorSel)arg0->_4);
+            GSrender::sInstance->setTevKAlphaSel(mCurrTevStage, (GXTevKAlphaSel)arg0->_5);
             colorIn1 = GX_CC_KONST;
             colorIn2 = GX_CC_KONST;
             alphaIn = GX_CA_KONST;
@@ -287,7 +287,7 @@ void GSmaterial::fn_801E74B0(_UnkMaterialData_1 *arg0) {
             texMapId = arg0->_4;
             break;
         case 2:
-            GSrender::sInstance->setTevKColorSel(mCurrTevStage, arg0->_6);
+            GSrender::sInstance->setTevKColorSel(mCurrTevStage, (GXTevKColorSel)arg0->_6);
             colorIn1 = GX_CC_TEXC;
             colorIn2 = GX_CC_KONST;
             alphaIn = GX_CA_TEXA;

@@ -464,7 +464,7 @@ void GSvertexFormat::fn_8023CB74(u8 attr) {
 }
 
 // Sets the array of an attribute
-void GSvertexFormat::fn_8023CC30(u8 attr, u8 type, void *data, u8 stride, u32 size) {
+void GSvertexFormat::fn_8023CC30(s32 attr, u8 type, void *data, u8 stride, u32 size) {
     fn_8023BA34(mVtxDescList, attr)->type = (GXAttrType)type;
 
     GSvtxAttrArray *array = fn_8023BA58(mAttrArrayList, attr);
