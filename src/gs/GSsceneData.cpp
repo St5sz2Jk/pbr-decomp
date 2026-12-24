@@ -801,8 +801,9 @@ void fn_801E24F8(GSmodelData *modelData, const Version *version, u32 baseAddr) {
     fixPointer(&modelData->mVertices, baseAddr);
     fixPointer(&modelData->mWeights, baseAddr);
 
-    if (modelData->mWeights) {
-        fixPointer(&modelData->mWeights->mSingles, baseAddr);
+    Unk801E24F8 *weights = modelData->mWeights;
+    if (weights) {
+        fixPointer(&weights->mSingles, baseAddr);
         fixPointer(&modelData->mWeights->mPairs, baseAddr);
         fixPointer(&modelData->mWeights->mPairWeights, baseAddr);
         fixPointer(&modelData->mWeights->mVertices, baseAddr);
@@ -833,8 +834,9 @@ void fn_801E24F8(GSmodelData *modelData, const Version *version, u32 baseAddr) {
 
     fixPointer(&modelData->_20, baseAddr);
 
-    if (modelData->_20) {
-        fixPointer(&modelData->_20->_0, baseAddr);
+    _UnkObjectData_1 *extra = modelData->_20;
+    if (extra) {
+        fixPointer(&extra->_0, baseAddr);
         fixPointer(&modelData->_20->_8, baseAddr);
     } else {
         modelData->_20 = &lbl_804918A8;
@@ -1020,9 +1022,9 @@ void fn_801E2F60(GSobjectData *objectData, const Version *version, u32 baseAddr,
         fn_801E1CD0(objectData->mRootNode, version, baseAddr);
     }
 
-    if (objectData->_18) {
-        // TODO(samm) Fix regswap here
-        fixPointer(&objectData->_18->_0, baseAddr);
+    _UnkObjectData_1 *extra = objectData->_18;
+    if (extra) {
+        fixPointer(&extra->_0, baseAddr);
         fixPointer(&objectData->_18->_8, baseAddr);
     } else {
         objectData->_18 = &lbl_804918B4;
