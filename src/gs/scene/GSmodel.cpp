@@ -1263,7 +1263,6 @@ bool GSmodel::fn_801F134C(GScamera *camera) {
 }
 
 void GSmodel::fn_801F1554(GSanimationObject *animObj, GSchannelData *channel, f32 cursor, bool blend) {
-    _UnkModelData_2 *_unk1;
     if (blend) {
         return;
     }
@@ -1273,17 +1272,13 @@ void GSmodel::fn_801F1554(GSanimationObject *animObj, GSchannelData *channel, f3
 
     switch (channel->mChannel) {
         case 17: {
-            GScolor<u8> *vtxColors = model->_16c._4.mVertexColors;
-
-            if (vtxColors && vtxColors != modelData->mVertexColors) {
-                fn_801E1440(channel, cursor, &vtxColors[channel->mIndex]);
+            if (model->_16c._4.mVertexColors && model->_16c._4.mVertexColors != modelData->mVertexColors) {
+                fn_801E1440(channel, cursor, &model->_16c._4.mVertexColors[channel->mIndex]);
             }
         } break;
         case 18: {
-            _unk1 = model->_16c._4._c;
-
-            if (_unk1 && _unk1 != modelData->_14) {
-                GSvec2 *texCoords = _unk1[channel->_3].mTexCoords;
+            if (model->_16c._4._c && model->_16c._4._c != modelData->_14) {
+                GSvec2 *texCoords = model->_16c._4._c[channel->_3].mTexCoords;
                 if (texCoords != modelData->_14[channel->_3].mTexCoords) {
                     fn_801E13B8(channel, cursor, &texCoords[channel->mIndex]);
                 }
