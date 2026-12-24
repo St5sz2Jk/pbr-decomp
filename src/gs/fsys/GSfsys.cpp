@@ -725,14 +725,6 @@ void GSfsys::fillAndFlushBuffer(void *buffer, u8 fillValue, u32 length) {
 }
 
 void GSfsys::decompressLzss(GSfsysEntryHandle *fsysEntryHandle) {
-    // TODO fix regswaps
-    u8 *writeBuf;
-    u8 *ringBuf;
-
-    u32 srcLen;
-    u32 bufLen;
-    u32 resumeFrom;
-
     GSfsysChunk *nextChunk;
 
     u32 copyPos;
@@ -781,6 +773,12 @@ void GSfsys::decompressLzss(GSfsysEntryHandle *fsysEntryHandle) {
     } else {
         readIdx = 0;
     }
+
+    u8 *writeBuf;
+    u8 *ringBuf;
+    u32 srcLen;
+    u32 bufLen;
+    u32 resumeFrom;
 
     iterCount = fsysEntryHandle->mIterationCount;
     flags = fsysEntryHandle->mDataFlags;

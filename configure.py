@@ -990,7 +990,7 @@ config.libs = [
             Object(Matching, "gs/fsys/GSfsysRead.cpp"),
             Object(Matching, "gs/fsys/GSfsysStream.cpp"),
             Object(Matching, "gs/fsys/80247038.cpp"),
-            Object(NonMatching, "gs/fsys/GSfsys.cpp"),
+            Object(Matching, "gs/fsys/GSfsys.cpp"),
             Object(Matching, ".unsorted/80249B7C.cpp"),
             Object(Matching, ".unsorted/80249BA0.cpp"),
             Object(Matching, "gs/debug/regionOverride.cpp"),
