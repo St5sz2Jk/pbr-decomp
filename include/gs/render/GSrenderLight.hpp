@@ -70,6 +70,22 @@ public:
     void initSpecLight(const GScolor<u8> &color, const GSvec &direction, f32 shininess);
     void load(u8 index, GScamera *param2);
 
+    void setPosition(const GSvec &position) {
+        switch (mType) {
+            case GS_LIGHT_SPEC: return;
+            case GS_LIGHT_POINT:
+                mPosition = position;
+                mDirection.set(0.0f, 0.0f, 0.0f);
+                _1 |= (1 << 2);
+                _1 &= ~(1 << 6);
+                _0 &= ~(1 << 1);
+                break;
+            case GS_LIGHT_SPOT: mPosition = position; break;
+        }
+        _1 |= (1 << 1);
+        _0 |= (1 << 0);
+    }
+
     void setDirection(const GSvec &direction) {
         mDirection = direction;
         _1 |= (1 << 2);

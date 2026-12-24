@@ -1531,6 +1531,10 @@ src/.unsorted/8020EB1C.cpp:
 src/.unsorted/8020F998.cpp:
 	.text       start:0x8020F998 end:0x80211564
 	.ctors      start:0x803E20D0 end:0x803E20D4
+	.data       start:0x80423A28 end:0x80423A90
+	.sdata      start:0x8063D808 end:0x8063D810
+	.sbss       start:0x8063F4F8 end:0x8063F500
+	.sdata2     start:0x80642060 end:0x80642098
 
 src/.unsorted/80211564.cpp:
 	.text       start:0x80211564 end:0x80211A04
