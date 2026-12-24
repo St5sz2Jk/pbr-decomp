@@ -260,7 +260,7 @@ static void fn_80297890(Unk805311E8 *channel) {
     }
 }
 
-// TODO Name: only fn_8029A964 calls it, fn_80297BB4 and fn_802992D4 have the same code inline
+// TODO Name: only fn_8029A964 calls it, MIXInitChannel and MIXUpdateSettings have the same code inline
 u16 fn_80297944(s32 gain) {
     return getVolume(gain);
 }
@@ -287,8 +287,8 @@ static inline void initChannel(u32 index) {
     fn_8029ADA0(index);
 }
 
-// TODO Name: fn_802592DC, which starts the sound system, calls it before it allocates the memory of fn_80297A88
-void fn_80297980() {
+// TODO Name: fn_802592DC, which starts the sound system, calls it before it allocates the memory of MIXInitSpecifyMem
+void MIXInit() {
     if (!AXIsInit()) {
         return;
     }
@@ -306,7 +306,7 @@ void fn_80297980() {
 }
 
 // TODO Name: fn_802592DC gives it a block of 0xB4 bytes per voice of AX
-void fn_80297A88(void *memory) {
+void MIXInitSpecifyMem(void *memory) {
     if (!AXIsInit() || memory == NULL) {
         return;
     }
@@ -324,27 +324,27 @@ void fn_80297A88(void *memory) {
 }
 
 // TODO Name: fn_80259390 calls it when it stops the sound system
-void fn_80297B98() {
+void MIXQuit() {
     sChannels = NULL;
     sRemoteChannels = NULL;
     sInitialized = FALSE;
 }
 
 // TODO Name: fn_80259408 chooses mode 0 or 1, mono or stereo
-void fn_80297BAC(u32 mode) {
+void MIXSetSoundMode(u32 mode) {
     sSoundMode = mode;
 }
 
 // TODO Name: fn_80258280 calls it for each voice that it acquires
-void fn_80297BB4(AXVPB *voice,
-                 u32 flags,
-                 s32 voiceGain,
-                 s32 auxAGain,
-                 s32 auxBGain,
-                 s32 auxCGain,
-                 s32 pan,
-                 s32 surroundPan,
-                 s32 mainGain) {
+void MIXInitChannel(AXVPB *voice,
+                    u32 flags,
+                    s32 voiceGain,
+                    s32 auxAGain,
+                    s32 auxBGain,
+                    s32 auxCGain,
+                    s32 pan,
+                    s32 surroundPan,
+                    s32 mainGain) {
     u16 *mix;
     BOOL enabled;
     Unk805311E8 *channel = &sChannels[voice->index];
@@ -554,7 +554,7 @@ void MIXReleaseChannel(AXVPB *voice) {
 }
 
 // TODO Name: fn_80257FC4 sets both voices of a sound to 0 dB
-void fn_8029928C(AXVPB *voice, s32 voiceGain) {
+void MIXSetInput(AXVPB *voice, s32 voiceGain) {
     Unk805311E8 *channel = &sChannels[voice->index];
 
     channel->voiceGain = voiceGain;
@@ -562,7 +562,7 @@ void fn_8029928C(AXVPB *voice, s32 voiceGain) {
 }
 
 // TODO Name: fn_80257FC4 sets both voices of a sound to 0 dB
-void fn_802992B0(AXVPB *voice, s32 mainGain) {
+void MIXSetFader(AXVPB *voice, s32 mainGain) {
     Unk805311E8 *channel = &sChannels[voice->index];
 
     channel->mainGain = mainGain;
@@ -570,7 +570,7 @@ void fn_802992B0(AXVPB *voice, s32 mainGain) {
 }
 
 // TODO Name: the callback of AX, fn_802590D4, ends with it
-void fn_802992D4() {
+void MIXUpdateSettings() {
     if (!sInitialized) {
         return;
     }
@@ -855,7 +855,7 @@ void fn_802992D4() {
     }
 }
 
-// TODO Name: fn_802992D4 calls it for each voice in use
+// TODO Name: MIXUpdateSettings calls it for each voice in use
 void fn_8029A964(u32 index, AXVPB *voice) {
     Unk80533BE8 *remote = &sRemoteChannels[index];
     u16 *mix;

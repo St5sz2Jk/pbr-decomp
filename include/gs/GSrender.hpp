@@ -608,6 +608,10 @@ public:
         mPrimitiveType = type;
     }
 
+    void setDrawVertexFormat(GSvertexFormat *format) {
+        mVertexFormat = format;
+    }
+
     void setCullMode(GXCullMode mode) {
         mState->mCurr.mCullMode = mode;
         mState->_10 |= (1 << 1);
@@ -682,6 +686,17 @@ public:
         GStevColor *tevColor = &mState->mCurr.mTevColors[reg];
         tevColor->mType = GS_TEV_COLOR_U8;
         storeColor(tevColor->mColor, color);
+        mState->mTevColorFlags |= (1 << reg);
+        mState->_0 |= (1 << 3);
+    }
+
+    void setTevColorS10(u8 reg, s16 r, s16 g, s16 b, s16 a) {
+        GStevColor *tevColor = &mState->mCurr.mTevColors[reg];
+        tevColor->mType = GS_TEV_COLOR_S10;
+        tevColor->mColorS10.r = r;
+        tevColor->mColorS10.g = g;
+        tevColor->mColorS10.b = b;
+        tevColor->mColorS10.a = a;
         mState->mTevColorFlags |= (1 << reg);
         mState->_0 |= (1 << 3);
     }
