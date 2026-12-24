@@ -49,6 +49,7 @@ struct Unk8020D250Data {
     /* 0x54 */ union {
         GStexture *mTexture;
         Unk8020D250Textures *mTextures;
+        s32 mEntryId; // in the file
     };
     /* 0x58 */ f32 _58; // the chance that the frames run forwards
 };

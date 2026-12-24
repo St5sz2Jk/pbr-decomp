@@ -7,7 +7,9 @@ class GSvolume;
 
 class _UnkClass801FA38C {
 private:
-    u8 _0[0x2C];
+    /* 0x00 */ u8 _0[0xC];
+    /* 0x0C */ u32 _C;
+    /* 0x10 */ u8 _10[0x1C];
 
     static _UnkClass801FA38C *sInstance;
 
@@ -31,6 +33,15 @@ public:
         if (sInstance) {
             sInstance->fn_801FAFE0(deltaTime);
         }
+    }
+
+    // TODO Names
+    u32 get_C() const {
+        return _C;
+    }
+
+    void set_C(u32 value) {
+        _C = value;
     }
 
     static _UnkClass801FA38C *getInstance() {

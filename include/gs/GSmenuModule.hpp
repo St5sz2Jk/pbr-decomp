@@ -96,6 +96,10 @@ public:
         return _10c;
     }
 
+    u32 get_100() const {
+        return _100;
+    }
+
     u32 get_110() const {
         return _110;
     }

@@ -29,7 +29,8 @@ struct Unk8020B4F8Data {
     /* 0x54 */ Unk80211564Curve *mBaseAlphaCurve;
     /* 0x58 */ union {
         GSmodel *mModel;
-        u32 mEffect; // 1 + the index of the effect
+        u32 mEffect;  // 1 + the index of the effect
+        s32 mEntryId; // in the file
     };
     /* 0x5C */ f32 _5C;
 };

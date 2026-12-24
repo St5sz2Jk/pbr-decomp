@@ -33,8 +33,12 @@ struct Unk8020F998Data {
     /* 0x59 */ u8 mSides;
     /* 0x5C */ GSvec mLightPosition;
     /* 0x68 */ GScolor<u8> mAmbientColor;
-    /* 0x6C */ u8 _unk6C[0x8];
-    /* 0x74 */ GStexture *mTexture;
+    /* 0x6C */ GScolor<u8> mLightColor;
+    /* 0x70 */ f32 mShininess;
+    /* 0x74 */ union {
+        GStexture *mTexture;
+        s32 mEntryId; // in the file
+    };
     /* 0x78 */ GSrenderLight *mLight;
     /* 0x7C */ GSrenderLight *mSpecLight;
 };

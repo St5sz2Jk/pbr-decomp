@@ -79,6 +79,14 @@ public:
         return 0;
     }
 
+    static s32 getActiveTargetId() {
+        GSrenderTarget *target = sActiveTarget;
+        if (target) {
+            return target->mId;
+        }
+        return 0;
+    }
+
     // TODO Name; the key of the entry that runs, or 0
     static u32 getActiveKey() {
         GSrenderTarget *target = sActiveTarget;

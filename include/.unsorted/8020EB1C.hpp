@@ -30,6 +30,7 @@ struct Unk8020EB1CData {
     /* 0x1C */ union {
         GStexture *mTexture;
         Unk8020D250Textures *mTextures;
+        s32 mEntryId; // in the file
     };
     /* 0x20 */ GSvec mDirection;
     /* 0x2C */ f32 mLength;

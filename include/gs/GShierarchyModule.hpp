@@ -184,6 +184,18 @@ public:
         return _134;
     }
 
+    u32 get_13c() const {
+        return _13c;
+    }
+
+    u32 get_148() const {
+        return _148;
+    }
+
+    u32 get_14c() const {
+        return _14c;
+    }
+
     u32 get_138() const {
         return _138;
     }

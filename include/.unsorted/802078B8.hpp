@@ -16,19 +16,48 @@ struct Unk802078B8FC {
     // 0x800: reports the collisions, 0x10000: pulls towards a point, 0x20000: the target is scaled with the emitter
     /* 0x00 */ u32 mFlags;
     /* 0x04 */ u8 _unk04[0x4];
-    /* 0x08 */ f32 _08; // the time between two particles
-    /* 0x0C */ u8 _unk0C[0x20];
+    /* 0x08 */ f32 _08;    // the time between two particles
+    /* 0x0C */ f32 mCount; // particles per second, or at once if the two times are 0
+    /* 0x10 */ f32 mCountRange;
+    /* 0x14 */ struct Unk80211564Curve *_14;
+    /* 0x18 */ u8 _unk18[0x4];
+    /* 0x1C */ f32 _1C;
+    /* 0x20 */ f32 _20;
+    /* 0x24 */ u8 _unk24[0x8];
     /* 0x2C */ f32 mLifetime;
     /* 0x30 */ u8 _unk30[0x74];
     /* 0xA4 */ f32 mDrag;
     /* 0xA8 */ f32 mBounce;
     /* 0xAC */ f32 mPull;
+    /* 0xB0 */ u8 _unkB0[0xC];
+    /* 0xBC */ struct Unk80211564Curve *_BC[3];
+    /* 0xC8 */ u8 _unkC8[0xC];
+    /* 0xD4 */ struct Unk80211564Curve *_D4[3];
+    /* 0xE0 */ u8 _unkE0[0xC];
+    /* 0xEC */ struct Unk80211564Curve *_EC[3];
+    /* 0xF8 */ u8 _unkF8[0x18];
+    /* 0x110 */ struct Unk80211564Curve *_110[3];
+    /* 0x11C */ u8 _unk11C[0xC];
+    /* 0x128 */ struct Unk80211564Curve *_128[3];
+    /* 0x134 */ struct Unk80211564Curve *_134[2];
+    /* 0x13C */ struct Unk802068D0Node *mChildren;
+    /* 0x140 */ struct Unk802068D0Node *mContainer;
+    /* 0x144 */ struct Unk80211564Curve *_144[3];
+    /* 0x150 */ struct Unk80211564Curve *_150[2];
 };
 
 // TODO Name; the owner of a container
-// size: unknown
+// size: 0x108
 struct Unk802078B8Owner {
-    /* 0x00 */ u8 _unk00[0x3C];
+    /* 0x00 */ u8 _unk00[0x4];
+    /* 0x04 */ f32 mTime;
+    /* 0x08 */ u8 _unk08[0xC];
+    /* 0x14 */ GSvec mVelocity;
+    /* 0x20 */ void *mTransform; // points to a Unk8020D130
+    /* 0x24 */ u8 _unk24[0x4];
+    /* 0x28 */ void *_28;
+    /* 0x2C */ void *_2C;
+    /* 0x30 */ u8 _unk30[0xC];
     /* 0x3C */ GScolor<f32> mBrightness; // moves the colors towards white; the alpha is a factor
     /* 0x4C */ u16 _4C;
     /* 0x4E */ u16 _4E; // the index of the next particle
@@ -37,8 +66,17 @@ struct Unk802078B8Owner {
     /* 0xAC */ Unk8020D130 _AC;
     /* 0xD4 */ u8 _unkD4[0x28];
     /* 0xFC */ Unk802078B8FC *_FC;
-    /* 0x100 */ u8 _unk100[0x4];
+    /* 0x100 */ void *_100;
     /* 0x104 */ void *_104; // gets the collisions
+
+    Unk802078B8Owner() {
+        mTransform = NULL;
+        _28 = NULL;
+        _2C = NULL;
+        _FC = NULL;
+        _100 = NULL;
+        _104 = NULL;
+    }
 };
 
 // TODO Name; an entry of a container. The kinds of containers add their own data after it.

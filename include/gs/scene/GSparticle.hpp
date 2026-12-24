@@ -1,7 +1,9 @@
 #pragma once
 
+#include ".unsorted/802078B8.hpp"
 #include "gs/GSmath.hpp"
 #include "gs/GSsceneData.hpp"
+#include "gs/scene/GSextMemObject.hpp"
 #include "gs/scene/GSnull.hpp"
 
 #include <revolution.h>
@@ -9,9 +11,60 @@
 class GScamera;
 class GSparticle;
 
-struct _UnkParticleStruct_1 {
+// TODO Name; a kind of node in an effect file
+enum Unk80206DF4Type {
+    UNK_80206DF4_EMITTER  = 0,
+    UNK_80206DF4_PARTICLE = 1,
+    UNK_80206DF4_MODEL    = 2,
+    UNK_80206DF4_STRIP    = 3,
+    UNK_80206DF4_SHAPE    = 4
+};
+
+// TODO Name; a node of the tree of emitters and containers in an effect file
+// size: 0x10
+struct Unk802068D0Node {
+    /* 0x00 */ u32 _0;
+    /* 0x04 */ s32 mType;
+    /* 0x08 */ void *mData;
+    /* 0x0C */ Unk802068D0Node *mNext;
+};
+
+// TODO Name; a resource of an effect file
+// size: 0xC
+struct Unk80206DF4Entry {
+    /* 0x00 */ u8 _0;
+    /* 0x01 */ u8 mFlags;
+    /* 0x02 */ u8 _unk02[0x2];
+    /* 0x04 */ s32 mType;
+    /* 0x08 */ union {
+        void *mData;
+        u32 mEffect; // 1 + the index of an effect of 8021C220.cpp
+    };
+
+    // TODO Name
+    void *getData() const {
+        return (mFlags & 0x40) == 0x40 ? mData : NULL;
+    }
+};
+
+// TODO Name; an effect file. mCount entries and a Unk802068D0Node follow.
+// size: 0x10
+struct Unk80206DF4File {
+    /* 0x00 */ u32 mMagic;
+    /* 0x04 */ u32 mVersion;
+    /* 0x08 */ u16 _08;
+    /* 0x0A */ u16 mCount;
+    /* 0x0C */ u8 mUsers;
+    /* 0x0D */ u8 _unk0D[0x3];
+};
+
+// TODO Name; an effect that a GSparticle shows
+// size: 0x154
+struct _UnkParticleStruct_1 : public GSextMemObject {
     /* 0x000 */ GSparticle *mParticle;
-    /* 0x004 */ u8 _pad_4[0x110];
+    /* 0x004 */ Unk80206DF4File *mFile;
+    /* 0x008 */ Unk802078B8Owner mOwner;
+    /* 0x110 */ Unk802068D0Node *mNode;
     // GSparticle's translation
     /* 0x114 */ GSvec _114;
     // GSparticle's rotation
@@ -20,7 +73,14 @@ struct _UnkParticleStruct_1 {
     /* 0x130 */ GSvec _130;
     // GSparticle's velocity
     /* 0x13C */ GSvec _13c;
+    // 0x1: active, 0x2: paused, 0x4: visible, 0x8: only for target 2, 0x10: only for target 4
     /* 0x148 */ u16 _148;
+    /* 0x14A */ u16 mMaxSpawnCount;
+    /* 0x14C */ u32 _14C; // from GSrender::fn_8023B948
+    /* 0x150 */ _UnkParticleStruct_1 *mNext;
+
+    _UnkParticleStruct_1() {}
+    ~_UnkParticleStruct_1() {}
 };
 
 // NOTE(samm) Name known from RTTI
