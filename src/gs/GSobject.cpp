@@ -44,7 +44,12 @@ static inline GSvec getMtxColumn(const Mtx mtx, int col) {
 }
 
 bool GSobject::fn_801F40E0(GSnull *rootNode) {
-    GSnull *node = rootNode;
+    GSmodel *model;
+    u16 j;
+    u16 meshCount;
+    GSnull *node;
+
+    node = rootNode;
     while (node) {
         mNodes[node->getIndex()] = node;
 
@@ -53,8 +58,8 @@ bool GSobject::fn_801F40E0(GSnull *rootNode) {
             case GS_NODE_JOINT:  mJointCount++; break;
             case GS_NODE_LIGHT:  mLightCount++; break;
             case GS_NODE_MODEL:  {
-                GSmodel *model = static_cast<GSmodel *>(node);
-                u16 meshCount = model->countMeshes();
+                model = static_cast<GSmodel *>(node);
+                meshCount = model->countMeshes();
                 for (u16 i = 0; i < meshCount; i++) {
                     if (model->getMesh(i)) {
                         mMeshCount++;
@@ -142,7 +147,7 @@ bool GSobject::fn_801F40E0(GSnull *rootNode) {
     u16 volumeIdx = 0;
     u16 meshIdx = 0;
     for (u16 i = 0; i < mNodeCount; i++) {
-        GSnull *node = mNodes[i];
+        node = mNodes[i];
         if (!node) {
             continue;
         }
@@ -152,9 +157,9 @@ bool GSobject::fn_801F40E0(GSnull *rootNode) {
             case GS_NODE_JOINT:  mJointLookup[jointIdx++] = i; break;
             case GS_NODE_LIGHT:  mLightLookup[lightIdx++] = i; break;
             case GS_NODE_MODEL:  {
-                GSmodel *model = static_cast<GSmodel *>(node);
-                u16 meshCount = model->countMeshes();
-                for (u16 j = 0; j < meshCount; j++) {
+                model = static_cast<GSmodel *>(node);
+                meshCount = model->countMeshes();
+                for (j = 0; j < meshCount; j++) {
                     GSmesh *mesh = model->getMesh(j);
                     if (mesh) {
                         mMeshLookup[meshIdx++] = mesh;
