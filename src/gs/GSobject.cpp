@@ -351,6 +351,10 @@ void GSobject::fn_801F4C98(bool arg0) {
     }
 }
 
+static inline GSparticle *asParticle(GSnull *node) {
+    return (node->getNodeType() == GS_NODE_PARTICLE) ? static_cast<GSparticle *>(node) : NULL;
+}
+
 void GSobject::startAnimation(u16 animId, u32 animType, f32 startTime, f32 speed, bool arg2, bool arg3, bool arg4) {
     GSanimationData *animData;
     if (!mData) {
@@ -366,7 +370,9 @@ void GSobject::startAnimation(u16 animId, u32 animType, f32 startTime, f32 speed
     }
 
     if (animData->_29) {
-        u16 _unk1 = animData->_18;
+        u16 _unk1;
+        GSnull *node;
+        _unk1 = animData->_18;
         u16 *_unk2 = animData->_10;
 
         if (!_unk1 || !_unk2) {
@@ -394,7 +400,7 @@ void GSobject::startAnimation(u16 animId, u32 animType, f32 startTime, f32 speed
             bool _unk3 = animData->_2b;
 
             for (u16 i = 0; i < _unk1; i++) {
-                GSnull *node = mNodes[_unk2[i]];
+                node = mNodes[_unk2[i]];
                 if (!node) {
                     continue;
                 }
@@ -478,8 +484,7 @@ void GSobject::startAnimation(u16 animId, u32 animType, f32 startTime, f32 speed
                     continue;
                 }
 
-                GSparticle *particle =
-                    (node->getNodeType() == GS_NODE_PARTICLE) ? static_cast<GSparticle *>(node) : NULL;
+                GSparticle *particle = asParticle(node);
                 if (!particle) {
                     continue;
                 }
@@ -504,9 +509,7 @@ void GSobject::startAnimation(u16 animId, u32 animType, f32 startTime, f32 speed
                     continue;
                 }
 
-                // TODO(samm) Revisit the s8 cast
-                GSparticle *particle =
-                    ((s8)node->getNodeType() == GS_NODE_PARTICLE) ? reinterpret_cast<GSparticle *>(node) : NULL;
+                GSparticle *particle = asParticle(node);
                 if (!particle) {
                     continue;
                 }
@@ -624,7 +627,7 @@ void GSobject::fn_801F5364(u16 animId,
                 continue;
             }
 
-            GSparticle *particle = (node->getNodeType() == GS_NODE_PARTICLE) ? static_cast<GSparticle *>(node) : NULL;
+            GSparticle *particle = asParticle(node);
             if (!particle) {
                 continue;
             }
@@ -649,7 +652,7 @@ void GSobject::fn_801F5364(u16 animId,
                 continue;
             }
 
-            GSparticle *particle = (node->getNodeType() == GS_NODE_PARTICLE) ? static_cast<GSparticle *>(node) : NULL;
+            GSparticle *particle = asParticle(node);
             if (!particle) {
                 continue;
             }
@@ -1926,44 +1929,47 @@ void GSobject::fn_801F95D8(GScamera *camera) {
     GSvec forward = camera->_1c4 - eye;
 
     GSlistNode *next;
-    for (GSlistNode *node = mModelList.mHead; node; node = next) {
-        next = node->dll.mNext;
+    GSlistNode *node = mModelList.mHead;
+    if (node) {
+        while (node) {
+            next = node->dll.mNext;
 
-        f32 depth = EPSILON + static_cast<GSmodel *>(node->mData)->fn_801F19A8(&eye, &forward);
-        GSlistNode *curr;
-        GSlistNode *pos = node;
-        for (curr = node->dll.mPrev; curr; curr = curr->dll.mPrev) {
-            if (static_cast<GSmodel *>(curr->mData)->fn_801F19A8(&eye, &forward) < depth) {
-                break;
+            f32 depth = static_cast<GSmodel *>(node->mData)->fn_801F19A8(&eye, &forward);
+            GSlistNode *curr;
+            GSlistNode *pos = node;
+            for (curr = node->dll.mPrev; curr; curr = curr->dll.mPrev) {
+                if (static_cast<GSmodel *>(curr->mData)->fn_801F19A8(&eye, &forward) < EPSILON + depth) {
+                    break;
+                }
+                pos = curr;
             }
-            pos = curr;
-        }
 
-        if (pos == node) {
-            continue;
-        }
+            if (pos != node) {
+                GSlistNode *nodePrev = node->dll.mPrev;
+                GSlistNode *nodeNext = node->dll.mNext;
+                if (nodeNext) {
+                    nodeNext->dll.mPrev = nodePrev;
+                } else {
+                    mModelList.mTail = nodePrev;
+                }
+                if (nodePrev) {
+                    nodePrev->dll.mNext = nodeNext;
+                } else {
+                    mModelList.mHead = nodeNext;
+                }
 
-        GSlistNode *nodePrev = node->dll.mPrev;
-        GSlistNode *nodeNext = node->dll.mNext;
-        if (nodeNext) {
-            nodeNext->dll.mPrev = nodePrev;
-        } else {
-            mModelList.mTail = nodePrev;
-        }
-        if (nodePrev) {
-            nodePrev->dll.mNext = nodeNext;
-        } else {
-            mModelList.mHead = nodeNext;
-        }
+                GSlistNode *posPrev = pos->dll.mPrev;
+                pos->dll.mPrev = node;
+                node->dll.mNext = pos;
+                node->dll.mPrev = posPrev;
+                if (posPrev) {
+                    posPrev->dll.mNext = node;
+                } else {
+                    mModelList.mHead = node;
+                }
+            }
 
-        GSlistNode *posPrev = pos->dll.mPrev;
-        pos->dll.mPrev = node;
-        node->dll.mNext = pos;
-        node->dll.mPrev = posPrev;
-        if (posPrev) {
-            posPrev->dll.mNext = node;
-        } else {
-            mModelList.mHead = node;
+            node = next;
         }
     }
 }
