@@ -21,7 +21,6 @@
 extern "C" {
 f32 *fn_802352BC(GSrender *render);
 s32 fn_80232D24(GSrender *render, GSvec *screenPos, const GSvec *pos, s32 arg3);
-void fn_80234BF8(GSrender *render, f32 left, f32 top, f32 right, f32 bottom, f32 near, f32 far);
 void fn_802380BC(GSrender *render, GSvertexFormat *format);
 void fn_8023E36C(GStexture *texture, GXTexWrapMode wrapS, GXTexWrapMode wrapT);
 }
@@ -376,13 +375,12 @@ void GSlensFlare::fn_80236AE4(GScamera *camera) {
         }
 
         if (!viewportSet) {
-            fn_80234BF8(GSrender::sInstance,
-                        viewport[0],
-                        viewport[1],
-                        viewport[0] + viewport[2],
-                        viewport[1] + viewport[3],
-                        0.f,
-                        100000.f);
+            GSrender::sInstance->fn_80234BF8(viewport[0],
+                                             viewport[1],
+                                             viewport[0] + viewport[2],
+                                             viewport[1] + viewport[3],
+                                             0.f,
+                                             100000.f);
             viewportSet = true;
             GSrender::sInstance->setEfbUpdate(true, true, false);
             GSrender::sInstance->setZCompare(false, GX_LEQUAL);

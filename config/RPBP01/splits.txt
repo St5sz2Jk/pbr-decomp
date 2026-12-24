@@ -1407,6 +1407,11 @@ src/gs/GShierarchyModule.cpp:
 src/gs/GSmenuModule.cpp:
 	.text       start:0x80202E54 end:0x80204058
 	.ctors      start:0x803E20AC end:0x803E20B0
+	.data       start:0x804237E8 end:0x80423848
+	.bss        start:0x804920F0 end:0x804921F0
+	.sdata      start:0x8063D7B8 end:0x8063D7D0
+	.sbss       start:0x8063F470 end:0x8063F480
+	.sdata2     start:0x80641F10 end:0x80641F30
 
 src/.unsorted/80204058.cpp:
 	.text       start:0x80204058 end:0x80205954

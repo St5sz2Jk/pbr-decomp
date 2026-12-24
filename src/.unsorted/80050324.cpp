@@ -34,8 +34,6 @@
 
 // TODO Replace with proper imports
 extern "C" {
-void fn_80203810(GSobject *object);
-void fn_80234BF8(GSrender *render, f32 left, f32 top, f32 right, f32 bottom, f32 near, f32 far);
 void fn_802380BC(GSrender *render, GSvertexFormat *format);
 GSvertexFormat *fn_8023CF30(u8 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6, u32 arg7, u32 arg8);
 }
@@ -538,7 +536,7 @@ static inline void applySettings() {
 
 // TODO Name: draws the messages of the title and runs its states up to 13, and the state 29.
 void fn_80053770() {
-    fn_80234BF8(GSrender::sInstance, 0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 100000.0f);
+    GSrender::sInstance->fn_80234BF8(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 100000.0f);
     switch (lbl_8063EB2C) {
         case 1:
             fn_800562BC();
@@ -917,7 +915,7 @@ void Unk80475338::fn_80054498() {
     }
     mObject = mScene->getObject(0);
     if (mObject != NULL) {
-        fn_80203810(mObject);
+        GSmenuModule::fn_80203810(mObject);
         GShierarchyModule::fn_80200858(mObject);
         GScamera *camera = mObject->getCamera(0);
         if (target != NULL && camera != NULL) {
@@ -985,7 +983,7 @@ void Unk80475338::fn_800547FC() {
     }
     mButtonObject = mButtonScene->getObject(0);
     if (mButtonObject != NULL) {
-        fn_80203810(mButtonObject);
+        GSmenuModule::fn_80203810(mButtonObject);
         GShierarchyModule::fn_80200858(mButtonObject);
         mButtonObject->startAnimation(0, 0, 0.0f, 1.0f, false, false, false);
     }

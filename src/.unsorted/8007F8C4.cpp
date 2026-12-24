@@ -679,7 +679,7 @@ void fn_80080D90() {
         delete lbl_8063ED68->_18;
         lbl_8063ED68->_18 = NULL;
     }
-    GSmenuModule::getInstance()->set_118(NULL);
+    GSmenuModule::getInstance()->setScene(NULL);
     Unk80036F88 *model;
     for (s32 i = 0; i < 4; i++) {
         model = lbl_8063ED68->_08[i];
@@ -3342,7 +3342,7 @@ void fn_800834E0(f32 deltaTime) {
 void fn_80089BE8() {
     fn_8005A44C();
     if (lbl_8063ED68->_18) {
-        GSmenuModule::getInstance()->set_118(lbl_8063ED68->_18);
+        GSmenuModule::getInstance()->setScene(lbl_8063ED68->_18);
     }
 }
 
@@ -3499,6 +3499,6 @@ BOOL fn_8008A124(s32 step) {
 // TODO Name: gives the scene of the models to the module of the menus.
 void fn_8008A27C() {
     if (lbl_8063ED68->_18) {
-        GSmenuModule::getInstance()->set_118(lbl_8063ED68->_18);
+        GSmenuModule::getInstance()->setScene(lbl_8063ED68->_18);
     }
 }

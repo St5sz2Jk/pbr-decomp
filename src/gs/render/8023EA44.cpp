@@ -57,13 +57,7 @@ void GSprocessModule::fn_80236AE4(GScamera *camera) {
         GSrender::sInstance->setFogEnabled(false);
     }
 
-    u32 key;
-    GSrenderTarget *target = GSrenderTarget::getActiveTarget();
-    if (!target) {
-        key = 0;
-    } else {
-        key = target->fn_getCurrentKey();
-    }
+    u32 key = GSrenderTarget::getActiveKey();
 
     GSlistNode *node = mProcesses.mHead;
     while (node) {

@@ -998,6 +998,7 @@ public:
     void configureTexCoordGen(u8 texCoord, u8 type, u8 src, GSmtx *texMtx, GXBool normalize, GSmtx *postMtx);
     void loadMatrix(u32 id, GSmtx *mtx, bool loadNrm);
     void setTexCoordGen(u8 texCoord, u8 type, u8 src, u32 texMtx, bool normalize, u32 postMtx);
+    void fn_80234BF8(f32 left, f32 top, f32 right, f32 bottom, f32 near, f32 far);
     void fn_80234FE0(f32, f32, f32, f32, f32, f32);
     // TODO Names; viewport is GX's f32[6] (x, y, width, height, near, far)
     s32 fn_80232FB8(const f32 *viewport, GScamera *camera, GSvec *dst, const GSvec *points, u32 count);

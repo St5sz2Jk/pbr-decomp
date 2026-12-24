@@ -19,6 +19,7 @@
 #include "gs/GShierarchyModule.hpp"
 #include "gs/GSmath.hpp"
 #include "gs/GSmem.hpp"
+#include "gs/GSmenuModule.hpp"
 #include "gs/GSobject.hpp"
 #include "gs/GSscene.hpp"
 #include "gs/GSsceneData.hpp"
@@ -35,7 +36,6 @@
 
 // TODO Defined by gs units that have no declaration for them yet.
 extern "C" {
-void fn_80203810(GSobject *object);
 void fn_8023E36C(GStexture *texture, GXTexWrapMode wrapS, GXTexWrapMode wrapT);
 }
 
@@ -555,7 +555,7 @@ void fn_800379A8(Unk80036F88 *object) {
             object->_C00 = new GSscene(object->_BFC);
             object->_C04 = object->_C00->getObject(0);
             if (object->_00 & 0x800) {
-                fn_80203810(object->_C04);
+                GSmenuModule::fn_80203810(object->_C04);
                 GShierarchyModule::fn_80200858(object->_C04);
             }
             GSvec rotation(0.f, 0.f, 0.f);

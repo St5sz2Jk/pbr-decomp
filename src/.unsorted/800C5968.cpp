@@ -52,7 +52,6 @@
 /* 0x8063EEF3 */ u8 lbl_8063EEF3;
 
 // TODO Replace with proper imports: these are methods of GSrender.
-extern "C" void fn_80234BF8(GSrender *render, f32 left, f32 top, f32 right, f32 bottom, f32 near, f32 far);
 extern "C" void fn_802380BC(GSrender *render, GSvertexFormat *format);
 
 // TODO GSvideo has no accessor for this member yet. Only the helper below reads it at its offset; it goes away once the
@@ -4646,7 +4645,7 @@ void fn_800D4300(s16 handle, Unk802540F8 *element) {
                     picture = fn_800BAA30(lbl_8047CE18[index]._0_7_1);
                     if (picture) {
                         fn_800D642C(GSrender::sInstance, true, true, false);
-                        fn_80234BF8(GSrender::sInstance, 0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 100000.0f);
+                        GSrender::sInstance->fn_80234BF8(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 100000.0f);
                         fn_802380BC(GSrender::sInstance, fn_8023CF1C(7));
                         GSrender::sInstance->setTexture(0, picture);
                         GSrender::sInstance->setPrimitiveType(GX_QUADS);
@@ -4797,7 +4796,7 @@ void fn_800D4300(s16 handle, Unk802540F8 *element) {
                     texCoords._0[0][1] = 0.7894737f;
                     if (picture) {
                         fn_800D642C(GSrender::sInstance, true, true, false);
-                        fn_80234BF8(GSrender::sInstance, 0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 100000.0f);
+                        GSrender::sInstance->fn_80234BF8(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 100000.0f);
                         fn_802380BC(GSrender::sInstance, fn_8023CF1C(7));
                         GSrender::sInstance->setTexture(0, picture);
                         GSrender::sInstance->setPrimitiveType(GX_QUADS);
@@ -4995,7 +4994,7 @@ void fn_800D4300(s16 handle, Unk802540F8 *element) {
                         GScolor<u8> color(0, 0xFF, 0xFF, 0xFF);
                         quad = lbl_8047D0D8[index & 7];
                         fn_800D642C(GSrender::sInstance, true, true, false);
-                        fn_80234BF8(GSrender::sInstance, 0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 100000.0f);
+                        GSrender::sInstance->fn_80234BF8(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 100000.0f);
                         fn_802380BC(GSrender::sInstance, fn_8023CF1C(7));
                         GSrender::sInstance->setTexture(0, fn_8005AC60(0x3F4, 0x11E60C00));
                         GSrender::sInstance->setPrimitiveType(GX_QUADS);

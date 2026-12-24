@@ -169,6 +169,8 @@ struct GSdoublyLinkedList {
             return;
         }
 
+        GSlistNode *next;
+        GSlistNode *prev;
         GSlistNode *node = mHead;
 
         if (!node) {
@@ -186,8 +188,8 @@ struct GSdoublyLinkedList {
             return;
         }
 
-        GSlistNode *next = node->dll.mNext;
-        GSlistNode *prev = node->dll.mPrev;
+        next = node->dll.mNext;
+        prev = node->dll.mPrev;
 
         if (prev) {
             prev->dll.mNext = next;

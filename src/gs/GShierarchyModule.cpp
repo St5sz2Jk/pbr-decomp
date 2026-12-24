@@ -629,12 +629,7 @@ void GShierarchyModule::fn_80202278(GScamera *camera) {
 }
 
 void GShierarchyModule::fn_80236AE4(GScamera *camera) {
-    u32 pass;
-    if (!GSrenderTarget::getActiveTarget()) {
-        pass = 0;
-    } else {
-        pass = GSrenderTarget::getActiveTarget()->fn_getCurrentKey();
-    }
+    u32 pass = GSrenderTarget::getActiveKey();
 
     sLastMeshRenderSettings = NULL;
     lbl_8063F3AC = NULL;

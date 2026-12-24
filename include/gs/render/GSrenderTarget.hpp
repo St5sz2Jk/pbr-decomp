@@ -79,6 +79,15 @@ public:
         return 0;
     }
 
+    // TODO Name; the key of the entry that runs, or 0
+    static u32 getActiveKey() {
+        GSrenderTarget *target = sActiveTarget;
+        if (!target) {
+            return 0;
+        }
+        return target->fn_getCurrentKey();
+    }
+
     GSrenderTarget *getNext() const {
         return mNext;
     }
@@ -111,5 +120,13 @@ public:
         if (target) {
             target->fn_8023B420(arg0);
         }
+    }
+
+    static u32 _unkFunc_3(u32 arg0) {
+        GSrenderTarget *target = findTarget((arg0 >> 16) & 0xff);
+        if (target) {
+            return target->fn_8023B330(arg0);
+        }
+        return FALSE;
     }
 };

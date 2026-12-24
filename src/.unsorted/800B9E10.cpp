@@ -296,7 +296,7 @@ void fn_800BA2A8() {
     GSfsys::releaseAllCacheEntriesForFsys(0x1B65);
     GSfsys::releaseAllCacheEntriesForFsys(0x1B67);
     GSfsys::releaseAllCacheEntriesForFsys(0x1B69);
-    GSmenuModule::getInstance()->set_118(NULL);
+    GSmenuModule::getInstance()->setScene(NULL);
     fn_800E46A0();
     for (s32 i = 0; i < 18; i++) {
         if (lbl_8063EED8->_0d4[i]) {
@@ -2736,7 +2736,7 @@ void fn_800C2074() {
         return;
     }
     if (lbl_8063EED8->_2bc) {
-        GSmenuModule::getInstance()->set_118(lbl_8063EED8->_2bc);
+        GSmenuModule::getInstance()->setScene(lbl_8063EED8->_2bc);
     }
     s32 key = screens[fn_800BA578()]();
     for (s32 i = 0; i < 18; i++) {
