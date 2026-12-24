@@ -1205,6 +1205,15 @@ void fn_8023234C();
 void fn_80232394();
 GSvertexFormat *fn_8023CF1C(u32 arg0);
 
+// TODO Names; write a vertex attribute
+static inline void drawPosition(const GSvec &position) {
+    GXPosition3f32(position.x, position.y, position.z);
+}
+
+static inline void drawTexCoord(const GSvec2 &texCoord) {
+    GXTexCoord2f32(texCoord.x, texCoord.y);
+}
+
 #include "gs/render/GSmodelViewStack.hpp"
 
 // TODO Name

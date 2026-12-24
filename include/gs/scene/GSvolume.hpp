@@ -38,6 +38,21 @@ public:
     /* 0x0C */ virtual void update(f32 deltaTime);
 
     void fn_801DFFFC();
+
+    GSvolumeData *getData() const {
+        return _144;
+    }
+
+    GSvec *getVertices() {
+        fn_801DFFFC();
+        return _13c;
+    }
+
+    GSvec *getFaceNormals() {
+        fn_801DFFFC();
+        return _140;
+    }
+
     bool
     fn_801E0404(const GSvec *start, const GSvec *end, GSvec *hitNormal, GSvec *hitPos, f32 *hitRatio, bool nearest);
 };

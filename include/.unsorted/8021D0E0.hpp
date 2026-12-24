@@ -1,5 +1,6 @@
 #pragma once
 
+#include "gs/render/GSrenderTarget.hpp"
 #include "gs/scene/GShierMemObject.hpp"
 
 #include <revolution.h>
@@ -24,7 +25,14 @@ public:
     /* 0x14 */ virtual void _unkVirtual_4(GScamera *camera);
     /* 0x18 */ virtual ~GSeffect();
 
-    void stop();
+    // TODO Name; turns the effect off.
+    void stop() {
+        if (_8) {
+            GSrenderTarget::_unkFunc_2(_4);
+            _unkVirtual_2();
+            _8 = false;
+        }
+    }
 };
 
 void fn_8021D1D0(f32 deltaTime);

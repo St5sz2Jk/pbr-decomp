@@ -16,6 +16,12 @@ static inline f32 ensure_nonzero(f32 x) {
     return x;
 }
 
+static inline void ensure_nonzero_ref(f32 &x) {
+    if (x < EPSILON && x > -EPSILON) {
+        x = (x < 0.f) ? -EPSILON : EPSILON;
+    }
+}
+
 static inline void ensure_nonzero_inplace(f32 *ptr) {
     f32 x = *ptr;
     if (x < EPSILON && x > -EPSILON) {
@@ -230,6 +236,18 @@ struct GSvec : public Vec {
         return result;
     }
 
+    GSvec operator/(f32 divisor) const {
+        GSvec result;
+        ensure_nonzero_ref(divisor);
+        VECScale(this, &result, 1.f / divisor);
+        return result;
+    }
+
+    GSvec &operator/=(f32 divisor) {
+        VECScale(this, this, 1.f / ensure_nonzero(divisor));
+        return *this;
+    }
+
     f32 dot(const GSvec &other) const {
         return VECDotProduct(this, &other);
     }
@@ -253,12 +271,22 @@ struct GSvec : public Vec {
     }
 };
 
+struct GSquat;
+
+namespace GSmath {
+void eulerToQuat(GSquat *quat, GSvec *euler);
+}
+
 // The name follows GSvec; PBR has no RTTI for it. That a class exists is
 // shown by GSnull's constructors, which build their rotation members with
 // (0, 0, 0, 1) in the initializer list. The C struct Quaternion has no
 // constructors.
 struct GSquat : public Quaternion {
     GSquat() {}
+
+    explicit GSquat(const GSvec &euler) {
+        GSmath::eulerToQuat(this, const_cast<GSvec *>(&euler));
+    }
 
     GSquat(f32 x, f32 y, f32 z, f32 w) {
         this->x = x;

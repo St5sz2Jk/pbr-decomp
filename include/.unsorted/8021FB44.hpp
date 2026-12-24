@@ -16,11 +16,11 @@ public:
     /* 0x20 */ GSvec _20; // normal; fn_80220504 sets the two other axes from it
     /* 0x2C */ GSvec _2c;
     /* 0x38 */ GSvec _38;
-    /* 0x44 */ f32 _44;
-    /* 0x48 */ GSvec2 _48; // size
-    /* 0x50 */ u8 _unk50[0x20];
-    /* 0x70 */ f32 _70; // time left, set to _74 when the effect starts
-    /* 0x74 */ f32 _74; // duration
+    /* 0x44 */ f32 _44;       // angle around the normal
+    /* 0x48 */ GSvec2 _48;    // size
+    /* 0x50 */ GSvec2 _50[4]; // texture coordinates of the corners
+    /* 0x70 */ f32 _70;       // time left, set to _74 when the effect starts
+    /* 0x74 */ f32 _74;       // duration
 
     Decal(GStexture *texture);
 

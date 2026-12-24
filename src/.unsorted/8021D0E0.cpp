@@ -1,7 +1,6 @@
 #include ".unsorted/8021D0E0.hpp"
 
 #include "gs/GSrender.hpp"
-#include "gs/render/GSrenderTarget.hpp"
 
 #include "common.hpp"
 
@@ -49,15 +48,6 @@ GSeffect::~GSeffect() {
         effect->_0 = _0;
     }
     _0 = NULL;
-}
-
-// TODO Name; turns the effect off.
-inline void GSeffect::stop() {
-    if (_8) {
-        GSrenderTarget::_unkFunc_2(_4);
-        _unkVirtual_2();
-        _8 = false;
-    }
 }
 
 // TODO Updates the effects that are on, and turns those off that have ended.

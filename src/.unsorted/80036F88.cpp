@@ -2033,9 +2033,7 @@ void fn_8003C6B4(Unk80036F88 *object, f32 duration) {
             effect->_38 = object->_DB4._1C;
             effect->_2c = object->_DB4._28;
             effect->_58 = object->_DB4._34;
-            effect->_4c = object->_DB4._38.x;
-            effect->_50 = object->_DB4._38.y;
-            effect->_54 = object->_DB4._38.z;
+            effect->_4c = object->_DB4._38;
             registerEffect(effect);
         }
     }

@@ -66,6 +66,8 @@ struct _UnkObjectStruct_2 {
 };
 
 // Size: 0x154
+extern GSmtx lbl_804932B0; // the identity
+
 class GSobject : public GShierMemObject {
     friend struct _UnkModelStruct_1;
 
@@ -323,6 +325,18 @@ public:
             return NULL;
         }
         return static_cast<GSparticle *>(getNode(lookup[index]));
+    }
+
+    // TODO Name; the matrix of the root node, or the identity
+    GSmtx *getRootMtx() const {
+        if (mNodes && mNodes[0]) {
+            return mNodes[0]->getTransform();
+        }
+        return &lbl_804932B0;
+    }
+
+    const GSboundingBox *getBoundingBox() const {
+        return &mBoundingBox;
     }
 
     u16 getVolumeCount() const {

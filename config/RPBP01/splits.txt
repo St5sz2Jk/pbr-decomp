@@ -1583,14 +1583,26 @@ src/.unsorted/8021D0E0.cpp:
 src/.unsorted/8021D424.cpp:
 	.text       start:0x8021D424 end:0x8021EA48
 	.ctors      start:0x803E20F0 end:0x803E20F4
+	.data       start:0x80423B70 end:0x80423BB0
+	.sdata      start:0x8063D820 end:0x8063D828
+	.sbss       start:0x8063F558 end:0x8063F560
+	.sdata2     start:0x80642180 end:0x806421B8
 
 src/.unsorted/8021EA48.cpp:
 	.text       start:0x8021EA48 end:0x8021FB44
 	.ctors      start:0x803E20F4 end:0x803E20F8
+	.data       start:0x80423BB0 end:0x80423BE0
+	.sdata      start:0x8063D828 end:0x8063D838
+	.sbss       start:0x8063F560 end:0x8063F568
+	.sdata2     start:0x806421B8 end:0x806421D0
 
 src/.unsorted/8021FB44.cpp:
 	.text       start:0x8021FB44 end:0x8022063C
 	.ctors      start:0x803E20F8 end:0x803E20FC
+	.data       start:0x80423BE0 end:0x80423C10
+	.sdata      start:0x8063D838 end:0x8063D848
+	.sbss       start:0x8063F568 end:0x8063F570
+	.sdata2     start:0x806421D0 end:0x806421F0
 
 src/gs/math/GSboundingBox.cpp:
 	.text       start:0x8022063C end:0x80220DC4
