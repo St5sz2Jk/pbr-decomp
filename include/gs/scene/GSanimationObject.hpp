@@ -73,6 +73,13 @@ public:
         }
     }
 
+    // TODO Name
+    void refreshAnimation() {
+        if (mPlayer) {
+            mPlayer->refresh();
+        }
+    }
+
     void clearAnimation() {
         if (mPlayer) {
             mPlayer->reset();

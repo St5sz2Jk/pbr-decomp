@@ -124,6 +124,7 @@ void C_VECAdd(const Vec *a, const Vec *b, Vec *ab);
 void C_VECCrossProduct(const Vec *a, const Vec *b, Vec *axb);
 f32 C_VECDotProduct(const Vec *a, const Vec *b);
 void C_VECHalfAngle(const Vec *a, const Vec *b, Vec *half);
+void C_VECReflect(const Vec *, const Vec *, Vec *);
 f32 C_VECMag(const Vec *v);
 void C_VECNormalize(const Vec *src, Vec *dst);
 void C_VECScale(const Vec *src, Vec *dst, f32 scale);
@@ -151,6 +152,7 @@ void C_VECSubtract(const Vec *a, const Vec *b, Vec *ab);
 #endif // DEBUG
 
 #define VECHalfAngle C_VECHalfAngle
+#define VECReflect C_VECReflect
 
 #ifdef __cplusplus
 }

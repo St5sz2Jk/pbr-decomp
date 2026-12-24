@@ -268,9 +268,21 @@ struct GSquat : public Quaternion {
         return result;
     }
 
+    GSquat operator/(const GSquat &other) const {
+        GSquat result;
+        QUATDivide(this, &other, &result);
+        return result;
+    }
+
     GSquat &operator*=(const GSquat &other) {
         QUATMultiply(this, &other, this);
         return *this;
+    }
+
+    GSquat inverse() const {
+        GSquat result;
+        QUATInverse(this, &result);
+        return result;
     }
 
     void invert() {

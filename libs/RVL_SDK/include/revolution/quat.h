@@ -8,6 +8,7 @@ extern "C" {
 #endif
 
 // TODO(samm) Debug versions
+#define QUATDivide PSQUATDivide
 #define QUATInverse PSQUATInverse
 #define QUATMultiply PSQUATMultiply
 #define QUATNormalize PSQUATNormalize

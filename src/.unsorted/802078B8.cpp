@@ -15,7 +15,7 @@ peContainer::peContainer(Unk802078B8Owner *owner, u32 entrySize, u32 count) {
     u32 size = count * entrySize;
     bool own = (owner->_FC->mFlags & 0x40) != 0;
     if (own) {
-        size += count * sizeof(Unk802078B8AC);
+        size += count * sizeof(Unk8020D130);
     }
     mBuffer = GSmem::allocFromHeapAndClear(gUnkHeap2, size);
     if (!mBuffer) {
@@ -30,8 +30,8 @@ peContainer::peContainer(Unk802078B8Owner *owner, u32 entrySize, u32 count) {
         entry = (Unk802078B8Entry *)next;
         next += entrySize;
         if (own) {
-            entry->_20 = (Unk802078B8AC *)next;
-            next += sizeof(Unk802078B8AC);
+            entry->_20 = (Unk8020D130 *)next;
+            next += sizeof(Unk8020D130);
         } else {
             entry->_20 = &owner->_AC;
         }

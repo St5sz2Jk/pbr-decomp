@@ -88,6 +88,40 @@ public:
         }
     }
 
+    // TODO Name
+    void setCursor(f32 cursor) {
+        if (!(mFlags & ANIM_FLAG_LOCKED)) {
+            if (!mAnimData) {
+                mCursor = 0.f;
+                return;
+            }
+            if (cursor < 0.f) {
+                mCursor = 0.f;
+            } else if (cursor > mAnimData->mAnimLength) {
+                // Not mCursor, so this does nothing.
+                cursor = mAnimData->mAnimLength;
+            } else {
+                mCursor = cursor;
+            }
+            mFlags |= ANIM_FLAG_STEPPED;
+        }
+    }
+
+    // TODO Name; applies the current frame again at the next update
+    void refresh() {
+        if (!(mFlags & ANIM_FLAG_LOCKED)) {
+            if (!mAnimData) {
+                mCursor = 0.f;
+                return;
+            }
+            if (mSpeed < 0.f) {
+                setCursor(mAnimData->mAnimLength - mCursor);
+            } else {
+                setCursor(mCursor);
+            }
+        }
+    }
+
     void setAnimType(u16 animType) {
         if (!(mFlags & ANIM_FLAG_LOCKED)) {
             mAnimType = animType & 0xff;
