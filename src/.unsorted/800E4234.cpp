@@ -37,11 +37,6 @@
 
 #include "common.hpp"
 
-extern "C" {
-// TODO Replace with proper imports: two methods of GSrender, which belong in its header
-void fn_802380BC(GSrender *render, GSvertexFormat *format);
-}
-
 /* 0x8047D604 */ Unk8047D604 lbl_8047D604;
 
 // TODO Sets up the first 0x2B records of a save: 0x25 with _545_7_6 at 0, then 6 with 1.
@@ -1450,7 +1445,7 @@ void fn_800E7604(s16 handle, Unk802540F8 *element) {
             if (!record->_544_0 && texture) {
                 fn_800D642C(GSrender::sInstance, true, true, false);
                 GSrender::sInstance->fn_80234BF8(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 100000.0f);
-                fn_802380BC(GSrender::sInstance, fn_8023CF1C(7));
+                GSrender::sInstance->fn_802380BC(fn_8023CF1C(7));
                 GSrender::sInstance->setTexture(0, texture);
                 GSrender::sInstance->setPrimitiveType(GX_QUADS);
                 GScolor<u8> shadow(0, 0, 0, 0.5f * element->_0c._5);
@@ -1592,7 +1587,7 @@ void fn_800E7604(s16 handle, Unk802540F8 *element) {
                 if (texture) {
                     fn_800D642C(GSrender::sInstance, true, true, false);
                     GSrender::sInstance->fn_80234BF8(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 100000.0f);
-                    fn_802380BC(GSrender::sInstance, fn_8023CF1C(7));
+                    GSrender::sInstance->fn_802380BC(fn_8023CF1C(7));
                     GSrender::sInstance->setTexture(0, texture);
                     GSrender::sInstance->setPrimitiveType(GX_QUADS);
                     GScolor<u8> shadow(0, 0, 0, 0.5f * element->_0c._5);

@@ -2,6 +2,8 @@
 #include "gs/render/8023B9F4.hpp"
 #include "gs/render/GSmodelViewStack.hpp"
 
+#include <cstddef>
+#include <cstring>
 #include <revolution.h>
 
 #include "common.hpp"
@@ -37,7 +39,7 @@ void GSrender::setupAdditiveMultiTexture(u8 textureCount) {
 
     u8 i;
     for (i = 0; i < textureCount; i++) {
-        configureTexCoordGen(i, GX_TG_MTX2x4, GX_TG_TEX0 + i, NULL, GX_FALSE, NULL);
+        configureTexCoordGen(i, GX_TG_MTX2x4, (GXTexGenSrc)(GX_TG_TEX0 + i), NULL, GX_FALSE, NULL);
     }
     for (i = 0; i < textureCount; i++) {
         setIndTexStageDirect(i);
@@ -80,7 +82,7 @@ void GSrender::setupMultiplicativeMultiTexture(u8 textureCount) {
 
     u8 i;
     for (i = 0; i < textureCount; i++) {
-        configureTexCoordGen(i, GX_TG_MTX2x4, GX_TG_TEX0 + i, NULL, GX_FALSE, NULL);
+        configureTexCoordGen(i, GX_TG_MTX2x4, (GXTexGenSrc)(GX_TG_TEX0 + i), NULL, GX_FALSE, NULL);
     }
     for (i = 0; i < textureCount; i++) {
         setIndTexStageDirect(i);
@@ -111,6 +113,60 @@ void GSrender::fn_80237FAC() {
 
 void GSrender::fn_80237FB0(u8 textureCount) {
     setupMultiplicativeMultiTexture(textureCount);
+}
+
+// Sets up the default stages for a vertex format
+void GSrender::fn_80237FB4(bool hasColor, u8 textureCount, bool hasNormal) {
+    if (!hasNormal) {
+        if (!hasColor) {
+            if (textureCount == 0) {
+                setupFlatTranslucentTexture();
+            } else {
+                setupAdditiveMultiTexture(textureCount);
+            }
+        } else {
+            if (textureCount == 0) {
+                setupVertexColoring();
+            } else {
+                setupMultiplicativeMultiTexture(textureCount);
+            }
+        }
+    } else {
+        if (!hasColor) {
+            if (textureCount == 0) {
+                fn_80237FA4();
+            } else {
+                fn_80237FA8(textureCount);
+            }
+        } else {
+            if (textureCount == 0) {
+                fn_80237FAC();
+            } else {
+                fn_80237FB0(textureCount);
+            }
+        }
+    }
+}
+
+void GSrender::fn_8023801C(GSvertexFormat *format) {
+    u8 textureCount;
+    u8 colorCount;
+    colorCount = format->_2;
+    textureCount = format->_3;
+    bool hasNormal = false;
+    if (fn_8023CAA8(format, GX_VA_NRM) || fn_8023CAA8(format, GX_VA_NBT)) {
+        hasNormal = true;
+    }
+    if (colorCount == 0) {
+        fn_80237FB4(false, textureCount, hasNormal);
+    } else {
+        fn_80237FB4(true, textureCount, hasNormal);
+    }
+}
+
+void GSrender::fn_802380BC(GSvertexFormat *format) {
+    fn_8023801C(format);
+    mVertexFormat = format;
 }
 
 void GSrender::loadLights() {
@@ -1103,6 +1159,229 @@ void GSrender::syncRenderSettings() {
     }
 
     mState->_0 = 0;
+}
+
+// Forgets a vertex format that gets destroyed
+void GSrender::fn_80239D84(GSvertexFormat *format) {
+    if (format == mVertexFormat) {
+        mVertexFormat = NULL;
+    }
+    if (mState->mActiveFormat == format) {
+        mState->mActiveFormat = NULL;
+    }
+    for (s32 i = 0; i < GX_MAX_VTXFMT; i++) {
+        if (mState->mVertexFormats[i] == format) {
+            mState->mVertexFormats[i] = NULL;
+        }
+    }
+}
+
+// Sets every setting to its default
+void GSrender::fn_80239E58() {
+    int i;
+    GXColor black = {0, 0, 0, 0};
+    GXColor white = {255, 255, 255, 255};
+
+    fn_8023A95C();
+
+    mState->mCurr.mNumTexGens = 1;
+    for (i = 0; i < 8; i++) {
+        mState->mCurr.mTexCoordGens[i].mType = GX_TG_MTX2x4;
+        mState->mCurr.mTexCoordGens[i].mSrc = (GXTexGenSrc)(GX_TG_TEX0 + i);
+        mState->mCurr.mTexCoordGens[i].mTexMtx = GX_IDENTITY;
+        mState->mCurr.mTexCoordGens[i].mNormalize = GX_FALSE;
+        mState->mCurr.mTexCoordGens[i].mPostMtx = GX_PTIDENTITY;
+    }
+    mState->mCurr.mLineWidth = 6;
+    mState->mCurr.mLineTexOffsets = GX_TO_ZERO;
+    mState->mCurr.mPointSize = 6;
+    mState->mCurr.mPointTexOffsets = GX_TO_ZERO;
+    for (i = 0; i < 8; i++) {
+        mState->mCurr.mTexOffsetsEnabled[i].mLineEnable = GX_FALSE;
+        mState->mCurr.mTexOffsetsEnabled[i].mPointEnable = GX_FALSE;
+    }
+
+    mState->mCurr.mCoPlanar = GX_FALSE;
+    mState->mCurr.mCullMode = GX_CULL_BACK;
+    mState->mCurr.mClipMode = GX_CLIP_ENABLE;
+    mState->mCurr.mScissor.mOrigX = 0;
+    mState->mCurr.mScissor.mOrigY = 0;
+    mState->mCurr.mScissor.mWidth = GSvideo::getScreenWidthU16();
+    mState->mCurr.mScissor.mHeight = GSvideo::getScreenHeightU16();
+    mState->mCurr.mViewport.mOrigX = 0.f;
+    mState->mCurr.mViewport.mOrigY = 0.f;
+    mState->mCurr.mViewport.mWidth = GSvideo::getScreenWidth();
+    mState->mCurr.mViewport.mHeight = GSvideo::getScreenHeight();
+    mState->_14a8 = 0;
+    mState->_14ac[0].mOrigX = 0.f;
+    mState->_14ac[0].mOrigY = 0.f;
+    mState->_14ac[0].mWidth = mState->mCurr.mViewport.mWidth;
+    mState->_14ac[0].mHeight = mState->mCurr.mViewport.mHeight;
+    mState->_14aa = 0;
+    mState->_14cc[0].mOrigX = 0;
+    mState->_14cc[0].mOrigY = 0;
+    mState->_14cc[0].mWidth = mState->mCurr.mScissor.mWidth;
+    mState->_14cc[0].mHeight = mState->mCurr.mScissor.mHeight;
+
+    mState->mCurr.mNumChans = 0;
+    for (i = 0; i < 4; i++) {
+        mState->mCurr.mChannels[i].mEnable = GX_FALSE;
+        mState->mCurr.mChannels[i].mAmbSrc = GX_SRC_REG;
+        mState->mCurr.mChannels[i].mMatSrc = GX_SRC_VTX;
+        mState->mCurr.mChannels[i].mLightMask = GX_LIGHT_NULL;
+        mState->mCurr.mChannels[i].mDiffFn = GX_DF_NONE;
+        mState->mCurr.mChannels[i].mAttnFn = GX_AF_NONE;
+    }
+    mState->mCurr.mChanAmbColors[0] = black;
+    mState->mCurr.mChanAmbColors[1] = black;
+    mState->mCurr.mChanMatColors[0] = white;
+    mState->mCurr.mChanMatColors[1] = white;
+
+    mState->mCurr.mNumTevStages = 1;
+    for (i = 0; i < GX_MAX_TEVSTAGE; i++) {
+        if (i < 8) {
+            mState->mCurr.mTevStages[i].mTexCoord = (GXTexCoordID)i;
+            mState->mCurr.mTevStages[i].mTexMap = (GXTexMapID)i;
+            mState->mCurr.mTevStages[i].mChannel = GX_COLOR0A0;
+        } else {
+            mState->mCurr.mTevStages[i].mTexCoord = GX_TEXCOORD_NULL;
+            mState->mCurr.mTevStages[i].mTexMap = GX_TEXMAP_NULL;
+            mState->mCurr.mTevStages[i].mChannel = GX_COLOR_NULL;
+        }
+    }
+    mState->mCurr.mTevColorIns[0].mArgA = GX_CC_ZERO;
+    mState->mCurr.mTevColorIns[0].mArgB = GX_CC_ZERO;
+    mState->mCurr.mTevColorIns[0].mArgC = GX_CC_ZERO;
+    mState->mCurr.mTevColorIns[0].mArgD = GX_CC_TEXC;
+    mState->mCurr.mTevColorOps[0].mOp = GX_TEV_ADD;
+    mState->mCurr.mTevColorOps[0].mBias = GX_TB_ZERO;
+    mState->mCurr.mTevColorOps[0].mScale = GX_CS_SCALE_1;
+    mState->mCurr.mTevColorOps[0].mClamp = GX_FALSE;
+    mState->mCurr.mTevColorOps[0].mReg = GX_TEVPREV;
+    mState->mCurr.mTevAlphaIns[0].mArgA = GX_CA_ZERO;
+    mState->mCurr.mTevAlphaIns[0].mArgB = GX_CA_ZERO;
+    mState->mCurr.mTevAlphaIns[0].mArgC = GX_CA_ZERO;
+    mState->mCurr.mTevAlphaIns[0].mArgD = GX_CA_TEXA;
+    mState->mCurr.mTevAlphaOps[0].mOp = GX_TEV_ADD;
+    mState->mCurr.mTevAlphaOps[0].mBias = GX_TB_ZERO;
+    mState->mCurr.mTevAlphaOps[0].mScale = GX_CS_SCALE_1;
+    mState->mCurr.mTevAlphaOps[0].mClamp = GX_FALSE;
+    mState->mCurr.mTevAlphaOps[0].mReg = GX_TEVPREV;
+    // The array has only GX_MAX_INDTEXSTAGE entries; the loop also clears settings after it, which are set below
+    for (i = 0; i < GX_MAX_TEVSTAGE; i++) {
+        mState->mCurr.mIndTexStages[i].mType = GS_TEV_DIRECT;
+    }
+    mState->mCurr.mZTexOp = GX_ZT_DISABLE;
+    mState->mCurr.mZTexFmt = GX_TF_Z8;
+    mState->mCurr.mZTexBias = 0;
+
+    mState->mCurr.mNumIndStages = 0;
+    for (i = 0; i < GX_MAX_INDTEXSTAGE; i++) {
+        mState->mCurr.mIndTexScales[i].mScaleS = GX_ITS_1;
+        mState->mCurr.mIndTexScales[i].mScaleT = GX_ITS_1;
+    }
+
+    for (i = 0; i < GX_MAX_TEVSTAGE; i++) {
+        mState->mCurr.mTevKColorSels[i] = GX_TEV_KCSEL_1_4;
+    }
+    for (i = 0; i < GX_MAX_TEVSTAGE; i++) {
+        mState->mCurr.mTevKAlphaSels[i] = GX_TEV_KASEL_1;
+    }
+
+    for (i = 0; i < GX_MAX_TEVSTAGE; i++) {
+        mState->mCurr.mTevSwapModes[i].mRasSel = GX_TEV_SWAP0;
+        mState->mCurr.mTevSwapModes[i].mTexSel = GX_TEV_SWAP0;
+    }
+    mState->mCurr.mTevSwapModeTables[0].mRed = GX_CH_RED;
+    mState->mCurr.mTevSwapModeTables[0].mGreen = GX_CH_GREEN;
+    mState->mCurr.mTevSwapModeTables[0].mBlue = GX_CH_BLUE;
+    mState->mCurr.mTevSwapModeTables[0].mAlpha = GX_CH_ALPHA;
+    mState->mCurr.mTevSwapModeTables[1].mRed = GX_CH_RED;
+    mState->mCurr.mTevSwapModeTables[1].mGreen = GX_CH_RED;
+    mState->mCurr.mTevSwapModeTables[1].mBlue = GX_CH_RED;
+    mState->mCurr.mTevSwapModeTables[1].mAlpha = GX_CH_ALPHA;
+    mState->mCurr.mTevSwapModeTables[2].mRed = GX_CH_GREEN;
+    mState->mCurr.mTevSwapModeTables[2].mGreen = GX_CH_GREEN;
+    mState->mCurr.mTevSwapModeTables[2].mBlue = GX_CH_GREEN;
+    mState->mCurr.mTevSwapModeTables[2].mAlpha = GX_CH_ALPHA;
+    mState->mCurr.mTevSwapModeTables[3].mRed = GX_CH_BLUE;
+    mState->mCurr.mTevSwapModeTables[3].mGreen = GX_CH_BLUE;
+    mState->mCurr.mTevSwapModeTables[3].mBlue = GX_CH_BLUE;
+    mState->mCurr.mTevSwapModeTables[3].mAlpha = GX_CH_ALPHA;
+    mState->mCurr.mZCompareEnable = GX_TRUE;
+    mState->mCurr.mZCompareFunc = GX_LEQUAL;
+    mState->mCurr.mZUpdateEnable = GX_TRUE;
+    mState->mCurr.mBlendMode = GX_BM_NONE;
+    mState->mCurr.mBlendSrcFactor = GX_BL_SRCALPHA;
+    mState->mCurr.mBlendDstFactor = GX_BL_INVSRCALPHA;
+    mState->mCurr.mBlendOp = GX_LO_CLEAR;
+    mState->mCurr.mDstAlphaEnable = GX_FALSE;
+    mState->mCurr.mDstAlpha = 0;
+    mState->mCurr.mColorUpdateEnable = GX_TRUE;
+    mState->mCurr.mAlphaUpdateEnable = GX_TRUE;
+    mState->mCurr.mAlphaComp0 = GX_ALWAYS;
+    mState->mCurr.mAlphaRef0 = 0;
+    mState->mCurr.mAlphaOp = GX_AOP_AND;
+    mState->mCurr.mAlphaComp1 = GX_ALWAYS;
+    mState->mCurr.mAlphaRef1 = 0;
+    mState->mCurr.mZCompBeforeTex = GX_TRUE;
+    mState->mCurr.mDitherEnable = GX_TRUE;
+
+    mState->mCurr.mFogEnable = false;
+    mState->mCurr.mFogType = GX_FOG_NONE;
+    mState->mCurr.mFogStartZ = 0.f;
+    mState->mCurr.mFogEndZ = 1.f;
+    mState->mCurr.mFogNearZ = 0.1f;
+    mState->mCurr.mFogFarZ = 1.f;
+    mState->mCurr.mFogColor = black;
+    mState->mCurr.mFogRangeAdjEnable = GX_FALSE;
+    mState->mCurr.mFogRangeAdjCenter = 0;
+}
+
+// Clears the state, and sets the settings that a frame starts with
+void GSrender::fn_8023A95C() {
+    memset(mState, 0, offsetof(GSrenderState, mCurr));
+    // No setting has this value, so all of them are sent
+    memset(&mState->mPrev, 0xEFEFEFEF, sizeof(mState->mPrev));
+    memset(mState->mVertexFormats, 0, sizeof(mState->mVertexFormats));
+    mState->mActiveFormat = NULL;
+    mState->mModelView = NULL;
+    mState->mModelViewActive = false;
+    mState->mMatrixFlags = 0;
+    mState->mTextureFlags = 0;
+    memset(mState->mTextures, 0, sizeof(mState->mTextures));
+    mState->mLightCount = 0;
+    memset(mState->mLights, 0, sizeof(mState->mLights));
+    _16ec = NULL;
+    for (s32 i = 0; i < 4; i++) {
+        memset(mState->mPrev.mChannels[i].mLights, 0, sizeof(mState->mPrev.mChannels[i].mLights));
+    }
+
+    setFlag(1 << 3);
+    setLightsDirty();
+    setFlag(GS_RENDER_INVALIDATE_CACHE);
+    invalidateTextureCache();
+    setFlag(1 << 2);
+
+    setBlend(GX_LO_NOOP);
+    setDstAlpha(false, 255);
+    setEfbUpdate(true, true, true);
+    setZCompare(true, GX_LEQUAL);
+    setAlphaCompare(false, 0, 0);
+    setDither(true);
+    setPointSize(6, GX_TO_ZERO);
+    setLineWidth(6, GX_TO_ZERO);
+    setCullMode(GX_CULL_BACK);
+    setClipMode(GX_CLIP_DISABLE);
+    setCoPlanar(false);
+    setFog(GX_FOG_LIN, 0.f, 1000.f, &gColorWhite);
+    setFogRangeAdj(false, -1);
+    setFogEnabled(false);
+    fn_802380BC(fn_8023CF1C(2));
+    setZTexture(NULL, 0, 0);
+    fn_80235204(0, 0.f, 0.f, 640.f, 480.f);
+    fn_80235178(false, 0, 0, 640, 480);
+    fn_80234FE0(0.f, 0.f, 640.f, 480.f, 0.f, 100000.f);
 }
 
 void GSrender::sync() {

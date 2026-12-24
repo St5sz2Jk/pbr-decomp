@@ -8,12 +8,6 @@
 
 #include "common.hpp"
 
-extern "C" {
-// TODO Replace with proper imports: a method of GSrender
-// and a setter of GStexture
-void fn_802380BC(GSrender *render, GSvertexFormat *format);
-}
-
 // Kinds of control codes, the high four bits of the unit that follows 0xFFFF.
 #define CODE_KIND(code) ((code) & 0xF000)
 
@@ -838,8 +832,8 @@ void Unk80249D38::fn_8024BED0(u32 slot) {
     GScolor<u8> color(0x20, 0x20, 0x20, 0xA0);
     GSrender::sInstance->setCullMode(GX_CULL_BACK);
     GSrender::sInstance->setBlend(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
-    fn_802380BC(GSrender::sInstance,
-                fn_8023CF30(GX_POS_XY, GX_F32, false, GX_NRM_XYZ, 1, GX_RGBA8, 0, GX_TEX_ST, GX_F32));
+    GSrender::sInstance->fn_802380BC(
+        fn_8023CF30(GX_POS_XY, GX_F32, false, GX_NRM_XYZ, 1, GX_RGBA8, 0, GX_TEX_ST, GX_F32));
     GSrender::sInstance->setEfbUpdate(true, true, false);
     GSrender::sInstance->setZCompare(false, GX_LEQUAL);
     GSrender::sInstance->setPrimitiveType(GX_QUADS);
@@ -866,8 +860,8 @@ void Unk80249D38::fn_8024C19C(u32 slot) {
     }
     GScolor<u8> color(0x20, 0x20, 0x50, 0xA0);
     GSrender::sInstance->setCullMode(GX_CULL_BACK);
-    fn_802380BC(GSrender::sInstance,
-                fn_8023CF30(GX_POS_XY, GX_F32, false, GX_NRM_XYZ, 1, GX_RGBA8, 0, GX_TEX_ST, GX_F32));
+    GSrender::sInstance->fn_802380BC(
+        fn_8023CF30(GX_POS_XY, GX_F32, false, GX_NRM_XYZ, 1, GX_RGBA8, 0, GX_TEX_ST, GX_F32));
     GSrender::sInstance->setEfbUpdate(true, true, false);
     GSrender::sInstance->setZCompare(false, GX_LEQUAL);
     GSrender::sInstance->setPrimitiveType(GX_QUADS);
@@ -918,7 +912,7 @@ static inline void setUpDrawing(Unk80249D38 *object) {
     GSrender::sInstance->setEfbUpdate(true, true, false);
     GSrender::sInstance->setAlphaCompare(false, GX_ALWAYS, 0);
     GSrender::sInstance->setZCompare(false, GX_LEQUAL);
-    fn_802380BC(GSrender::sInstance, object->_D18);
+    GSrender::sInstance->fn_802380BC(object->_D18);
     GSrender::sInstance->setTexture(0, object->_00[object->_08]);
 }
 
@@ -1360,7 +1354,7 @@ u32 Unk80249D38::fn_8024D918(const u16 *text, s32 x, s32 y, u16 scale, const GSc
         GSrender::sInstance->setCullMode(GX_CULL_NONE);
         GSrender::sInstance->setEfbUpdate(true, true, false);
         GSrender::sInstance->setZCompare(false, GX_LEQUAL);
-        fn_802380BC(GSrender::sInstance, _D20);
+        GSrender::sInstance->fn_802380BC(_D20);
     }
     do {
         u16 code = *text++;
@@ -1778,7 +1772,7 @@ void Unk80249D38::fn_8024E7F8(u16 code, s16 dx, s16 dy, s16 scale, u8 flags, BOO
                     fn_8024E338(reinterpret_cast<s16 *>(outline), position, color, scales, offset);
                 }
             } else {
-                fn_802380BC(GSrender::sInstance, _D24);
+                GSrender::sInstance->fn_802380BC(_D24);
                 GSrender::sInstance->setTexture(0, _D58);
                 for (i = 0; i < count; i++) {
                     pointCount = *point++;
@@ -1808,7 +1802,7 @@ void Unk80249D38::fn_8024E7F8(u16 code, s16 dx, s16 dy, s16 scale, u8 flags, BOO
                     }
                     GSrender::sInstance->fn_80233580();
                 }
-                fn_802380BC(GSrender::sInstance, _D20);
+                GSrender::sInstance->fn_802380BC(_D20);
             }
             if (!(flags & 0xE)) {
                 count = *outline;
@@ -2207,7 +2201,7 @@ bool Unk80249D38::fn_80250670(f32 left, f32 right, f32 top, f32 bottom) {
     GScolor<u8> color(0xFF, 0xFF, 0xFF, 0xC0);
     GSrender::sInstance->setCullMode(GX_CULL_BACK);
     GSrender::sInstance->setBlend(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
-    fn_802380BC(GSrender::sInstance, _D1C);
+    GSrender::sInstance->fn_802380BC(_D1C);
     GSrender::sInstance->setEfbUpdate(true, true, false);
     GSrender::sInstance->setZCompare(false, GX_LEQUAL);
     GSrender::sInstance->setTexture(0, _D14);

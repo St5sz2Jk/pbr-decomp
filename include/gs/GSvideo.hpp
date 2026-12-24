@@ -167,6 +167,23 @@ public:
         mRetraceCallback = callback;
     }
 
+    // TODO Names
+    static f32 getScreenWidth() {
+        return sInstance ? (f32)sInstance->mRenderMode.fbWidth : 640.f;
+    }
+
+    static f32 getScreenHeight() {
+        return sInstance ? (f32)sInstance->mRenderMode.efbHeight : 480.f;
+    }
+
+    static u16 getScreenWidthU16() {
+        return sInstance ? __OSf32tou16(sInstance->mRenderMode.fbWidth) : 640;
+    }
+
+    static u16 getScreenHeightU16() {
+        return sInstance ? __OSf32tou16(sInstance->mRenderMode.efbHeight) : 480;
+    }
+
     static GSvideo *getInstance() {
         return sInstance;
     }

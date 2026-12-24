@@ -21,7 +21,6 @@
 extern "C" {
 f32 *fn_802352BC(GSrender *render);
 s32 fn_80232D24(GSrender *render, GSvec *screenPos, const GSvec *pos, s32 arg3);
-void fn_802380BC(GSrender *render, GSvertexFormat *format);
 }
 
 /* 0x804918C0 */ static _UnkLensFlareStruct_1 *lbl_804918C0[MAX_LENS_FLARES];
@@ -192,7 +191,7 @@ static inline f32 getFlashFade(f32 dist, u32 start, u32 end, const f32 &max) {
 
 // Fills the screen with the given grey
 static inline void drawFlash(u8 grey, _UnkLensFlareStruct_1 *flare, f32 occlusion) {
-    fn_802380BC(GSrender::sInstance, fn_8023CF1C(2));
+    GSrender::sInstance->fn_802380BC(fn_8023CF1C(2));
     GSrender::sInstance->getModelViewStack()->_unkFunc_2();
 
     u8 alpha = f32tou8(0.5f + 255.f * flare->_18 * occlusion);
@@ -417,7 +416,7 @@ void GSlensFlare::fn_80236AE4(GScamera *camera) {
             u32 flag1 = data->mFlags & LENS_FLARE_FLAG_1;
             _20 = data->_20;
 
-            fn_802380BC(GSrender::sInstance, fn_8023CF1C(7));
+            GSrender::sInstance->fn_802380BC(fn_8023CF1C(7));
 
             elem = flare->mElements;
             count = data->mElementCount;

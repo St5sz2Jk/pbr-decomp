@@ -23,11 +23,6 @@
 
 #include "common.hpp"
 
-extern "C" {
-// TODO Replace with a proper import: a method of GSrender
-void fn_802380BC(GSrender *render, GSvertexFormat *format);
-}
-
 // TODO The layouts of each mode of the scene: bit n for the layout n.
 /* 0x8040F450 */ u32 lbl_8040F450[16] = {0x00000000,
                                          0x00D1EE37,
@@ -7176,7 +7171,7 @@ void fn_800B94C8(s16 handle, Unk802540F8 *element, u16 arg2, u16 arg3) {
         GSrender::sInstance->setEfbUpdate(true, true, false);
         GSrender::sInstance->setAlphaCompare(true, GX_ALWAYS, 0);
         GSrender::sInstance->setZCompare(false, 3);
-        fn_802380BC(GSrender::sInstance, lbl_8063EEC0);
+        GSrender::sInstance->fn_802380BC(lbl_8063EEC0);
         GSrender::sInstance->setPrimitiveType(GX_QUADS);
         if (arg3 == 0xFFFF) {
             GSrender::sInstance->setTexture(0, fn_8005AC60(0x3F3, 0x1C4B0C00));

@@ -610,6 +610,32 @@ public:
         mState->_0 |= (1 << 1);
     }
 
+    void setCoPlanar(bool enable) {
+        mState->mCurr.mCoPlanar = enable;
+        mState->_10 |= (1 << 3);
+        mState->_0 |= (1 << 1);
+    }
+
+    void setPointSize(u8 size, GXTexOffset texOffsets) {
+        mState->mCurr.mPointSize = size;
+        mState->mCurr.mPointTexOffsets = texOffsets;
+        mState->_4 |= (1 << 3);
+        mState->_0 |= (1 << 0);
+    }
+
+    void setLineWidth(u8 width, GXTexOffset texOffsets) {
+        mState->mCurr.mLineWidth = width;
+        mState->mCurr.mLineTexOffsets = texOffsets;
+        mState->_4 |= (1 << 2);
+        mState->_0 |= (1 << 0);
+    }
+
+    void setDither(bool enable) {
+        mState->mCurr.mDitherEnable = enable;
+        mState->_64 |= (1 << 5);
+        mState->_0 |= (1 << 6);
+    }
+
     void setNumChannels(u8 nChans) {
         mState->mCurr.mNumChans = nChans;
         mState->_14 |= (1 << 0);
@@ -811,6 +837,19 @@ public:
     void setFogRangeAdjEnabled(bool enable) {
         mState->mCurr.mFogRangeAdjEnable = enable;
         mState->mCurr.mFogRangeAdjCenter = 0;
+
+        if (mState->mCurr.mFogEnable) {
+            mState->_64 |= (1 << 9);
+            if (enable) {
+                mState->_64 |= (1 << 8);
+            }
+            mState->_0 |= (1 << 6);
+        }
+    }
+
+    void setFogRangeAdj(bool enable, u16 center) {
+        mState->mCurr.mFogRangeAdjEnable = enable;
+        mState->mCurr.mFogRangeAdjCenter = center;
 
         if (mState->mCurr.mFogEnable) {
             mState->_64 |= (1 << 9);
@@ -1025,7 +1064,7 @@ public:
                                GXAttnFn attnFn,
                                GXDiffuseFn diffFn);
     void configureTevStage(u8 stage, GStevMode mode);
-    void configureTexCoordGen(u8 texCoord, u8 type, u8 src, GSmtx *texMtx, GXBool normalize, GSmtx *postMtx);
+    void configureTexCoordGen(u8 texCoord, u8 type, GXTexGenSrc src, GSmtx *texMtx, GXBool normalize, GSmtx *postMtx);
     void loadMatrix(u32 id, GSmtx *mtx, bool loadNrm);
     void setTexCoordGen(u8 texCoord, u8 type, u8 src, u32 texMtx, bool normalize, u32 postMtx);
     void fn_80234BF8(f32 left, f32 top, f32 right, f32 bottom, f32 near, f32 far);
@@ -1050,6 +1089,9 @@ public:
     void fn_80237FA8(u8 textureCount);
     void fn_80237FAC();
     void fn_80237FB0(u8 textureCount);
+    void fn_80237FB4(bool hasColor, u8 textureCount, bool hasNormal);
+    void fn_8023801C(GSvertexFormat *format);
+    void fn_802380BC(GSvertexFormat *format);
     void loadLights() NO_INLINE;
     void setVertexFormat(GSvertexFormat *format);
     void loadModelViewMatrix();

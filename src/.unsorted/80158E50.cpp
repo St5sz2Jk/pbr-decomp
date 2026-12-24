@@ -13,11 +13,6 @@
 
 #include "common.hpp"
 
-extern "C" {
-// TODO Replace with a proper import: a method of GSrender
-void fn_802380BC(GSrender *render, GSvertexFormat *format);
-}
-
 // size: 0x8
 struct Unk8041E9B8 {
     /* 0x0 */ s16 _0;
@@ -2143,7 +2138,7 @@ void Unk8048773C::fn_8015D038(Unk8015AAF0 *track) {
     GSrender::sInstance->setTexture(0, texture);
     GSrender::sInstance->setCullMode(GX_CULL_BACK);
     GSrender::sInstance->setBlend(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
-    fn_802380BC(GSrender::sInstance, _1A8);
+    GSrender::sInstance->fn_802380BC(_1A8);
     GSrender::sInstance->setEfbUpdate(true, true, false);
     GSrender::sInstance->setAlphaCompare(true, GX_ALWAYS, 0);
     GSrender::sInstance->setZCompare(false, GX_LEQUAL);

@@ -11,11 +11,6 @@
 
 #include "common.hpp"
 
-extern "C" {
-// TODO Replace with a proper import: a method of GSrender
-void fn_802380BC(GSrender *render, GSvertexFormat *format);
-}
-
 /* 0x804FDAB0 */ Unk80250F18 lbl_804FDAB0;
 
 Unk80249D38::~Unk80249D38() {}
@@ -798,7 +793,7 @@ void Unk80250F18::fn_80253124(bool arg0, bool arg1) {
                             GSrender::sInstance->setEfbUpdate(true, true, false);
                             GSrender::sInstance->setAlphaCompare(true, GX_ALWAYS, 0);
                             GSrender::sInstance->setZCompare(false, GX_LEQUAL);
-                            fn_802380BC(GSrender::sInstance, _14);
+                            GSrender::sInstance->fn_802380BC(_14);
                             GSrender::sInstance->setPrimitiveType(GX_QUADS);
                             GSrender::sInstance->setTexture(0, texture);
                             color.r = color.r * _08[_18[j]._00]._20 / 255;

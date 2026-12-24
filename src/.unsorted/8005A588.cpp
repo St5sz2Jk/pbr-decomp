@@ -18,11 +18,6 @@
 
 #include "common.hpp"
 
-extern "C" {
-// TODO Replace with a proper import: a method of GSrender
-void fn_802380BC(GSrender *render, GSvertexFormat *format);
-}
-
 // Number of common textures of a language.
 #define COMMON_TEXTURE_COUNT 79
 
@@ -365,7 +360,7 @@ void fn_8005AF78(GStexture *texture, Unk80058FD4 *quad, u32 color, Unk8005AF78 *
     GSrender::sInstance->setTexture(0, texture);
     GSrender::sInstance->setCullMode(GX_CULL_BACK);
     GSrender::sInstance->setBlend(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
-    fn_802380BC(GSrender::sInstance, lbl_8063D4B0->mVertexFormat);
+    GSrender::sInstance->fn_802380BC(lbl_8063D4B0->mVertexFormat);
     GSrender::sInstance->setEfbUpdate(true, true, false);
     GSrender::sInstance->setAlphaCompare(true, GX_ALWAYS, 0);
     GSrender::sInstance->setZCompare(false, GX_LEQUAL);

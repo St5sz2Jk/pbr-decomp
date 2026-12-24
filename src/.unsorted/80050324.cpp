@@ -33,11 +33,6 @@
 
 #include "common.hpp"
 
-// TODO Replace with proper imports
-extern "C" {
-void fn_802380BC(GSrender *render, GSvertexFormat *format);
-}
-
 namespace eftseq {
 
 template <typename T>
@@ -283,8 +278,8 @@ void Unk800513B8::fn_800514A8() {
         fn_80051954(channel);
         fn_80051FD4(&mPositions[channel], channel);
         KPADSetPosParam(channel, 0.1f, 0.1f);
-        fn_802380BC(GSrender::sInstance,
-                    fn_8023CF30(GX_POS_XY, GX_F32, false, GX_NRM_XYZ, 1, GX_RGBA8, 1, GX_TEX_ST, GX_F32));
+        GSrender::sInstance->fn_802380BC(
+            fn_8023CF30(GX_POS_XY, GX_F32, false, GX_NRM_XYZ, 1, GX_RGBA8, 1, GX_TEX_ST, GX_F32));
         GSrender::sInstance->setCullMode(GX_CULL_BACK);
         GSrender::sInstance->setBlend(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
         GSrender::sInstance->setEfbUpdate(true, true, false);
