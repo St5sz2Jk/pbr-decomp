@@ -484,7 +484,7 @@ void fn_8007FA58() {
         lbl_8063ED68 = new Unk8063ED68();
     }
     Unk80242A00 *target = static_cast<Unk80242A00 *>(GSrenderTarget::findTarget(4));
-    GScamera *camera = reinterpret_cast<GScamera *>(target->_c);
+    GScamera *camera = target->_c;
     if (camera) {
         GSvec eye(0.0f, 13.0f, 16.0f);
         GSvec lookAt(0.0f, 13.0f, 0.0f);
@@ -696,7 +696,7 @@ void fn_80080D90() {
         }
     }
     Unk80242A00 *target = static_cast<Unk80242A00 *>(GSrenderTarget::findTarget(4));
-    GScamera *camera = reinterpret_cast<GScamera *>(target->_c);
+    GScamera *camera = target->_c;
     if (camera) {
         camera->setLookAt(lbl_8047B790, GSmath::sYAxis, lbl_8047B79C);
         fn_8007FA58Inline1(camera, lbl_8063EE34);

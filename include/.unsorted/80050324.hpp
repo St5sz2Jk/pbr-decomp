@@ -6,6 +6,7 @@
 #include <revolution.h>
 #include <revolution/kpad.h>
 
+class GScamera;
 class GSobject;
 class GSparticle;
 class GSscene;
@@ -164,8 +165,8 @@ public:
     /* 0x44 */ u32 _44;
     /* 0x48 */ u32 _48;
     // Cameras to give back to the render targets 4 and 2.
-    /* 0x4C */ u32 mPreviousCamera;
-    /* 0x50 */ u32 mPreviousBackgroundCamera;
+    /* 0x4C */ GScamera *mPreviousCamera;
+    /* 0x50 */ GScamera *mPreviousBackgroundCamera;
     /* 0x54 */ GSsceneData *mSceneData;
     /* 0x58 */ GSsceneData *mButtonSceneData;
     /* 0x5C */ GSsceneData *mBackgroundSceneData;

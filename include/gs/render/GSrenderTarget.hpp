@@ -11,8 +11,10 @@ class GScamera;
 struct _UnkRenderTargetStruct_1 {
     /* 0x00 */ GSrenderPass *_0;
     /* 0x04 */ GSrenderModule *_4;
-    /* 0x08 */ u16 _8;
-    /* 0x0A */ u8 _pad_a[0x6];
+    /* 0x08 */ u16 _8; // number of users; the module does not run without any
+    /* 0x0A */ bool mEnabled;
+    /* 0x0B */ u8 _b;
+    /* 0x0C */ u32 _c;
     /* 0x10 */ _UnkRenderTargetStruct_1 *mNext;
 };
 
@@ -21,13 +23,13 @@ struct _UnkRenderTargetStruct_1 {
 class GSrenderTarget {
 protected:
     /* 0x00 */ s32 mId;
-    /* 0x04 */ u8 _4;
-    /* 0x05 */ u8 _5;
-    /* 0x06 */ u16 _6;
+    /* 0x04 */ bool _4; // whether to clear the color and alpha after drawing
+    /* 0x05 */ bool _5; // whether to clear the depth after drawing
+    /* 0x06 */ u16 _6;  // the target is not drawn unless this is 0
     /* 0x08 */ u32 _8;
-    /* 0x0C */ u32 _c;
+    /* 0x0C */ GScamera *_c;
     /* 0x10 */ _UnkRenderTargetStruct_1 *_10;
-    /* 0x14 */ _UnkRenderTargetStruct_1 *_14;
+    /* 0x14 */ _UnkRenderTargetStruct_1 *_14; // the entry that runs
     /* 0x18 */ GSrenderTarget *mNext;
 
     static GSrenderTarget *sHead;
@@ -37,15 +39,27 @@ protected:
     static GScamera *sActiveCamera;
 
 public:
-    GSrenderTarget(s32 id, u8 arg1, u8 arg2, u32 arg3);
+    GSrenderTarget(s32 id, bool arg1, bool arg2, u32 arg3);
 
     /* 0x08 */ virtual void fn_8023B59C();
     /* 0x0C */ virtual void fn_8023B5A0();
     /* 0x10 */ virtual ~GSrenderTarget();
 
+    // TODO Names
+    // Adds an entry, sorted if asked, unless the target has one; returns its key
+    u32 fn_8023B120(GSrenderPass *pass, GSrenderModule *module, BOOL sorted);
+    void fn_8023B240(GSrenderPass *pass);
+    void fn_8023B298(GSrenderModule *module);
     void fn_8023B2F0();
+    BOOL fn_8023B330(u32 key);
     void fn_8023B3B8(u32 arg0);
     void fn_8023B420(u32 arg0);
+    void fn_8023B490(bool flipped);
+
+    // TODO Name
+    u32 getKey(const _UnkRenderTargetStruct_1 *entry) const {
+        return (mId << 16) | (entry->_0->get_0() << 8) | entry->_4->getId();
+    }
 
     s32 getId() const {
         return mId;

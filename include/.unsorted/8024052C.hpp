@@ -46,9 +46,7 @@ public:
     // TODO Name; sets _c8 to 1
     void fn_80243538(u16 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
 
-    // TODO The type of GSrenderTarget::_c is not settled: the placeholder
-    // code stores cameras and other values in it.
     GScamera *getCamera(u32 index) {
-        return _20 == 0 ? reinterpret_cast<GScamera *>(_c) : (index == 0 ? _24 : _64);
+        return _20 == 0 ? _c : (index == 0 ? _24 : _64);
     }
 };

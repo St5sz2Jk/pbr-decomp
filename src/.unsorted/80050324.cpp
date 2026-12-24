@@ -908,7 +908,7 @@ void Unk80475338::fn_80054498() {
     if (target != NULL) {
         mPreviousCamera = target->_c;
     } else {
-        mPreviousCamera = 0;
+        mPreviousCamera = NULL;
     }
     fn_801E34DC(mSceneData, reinterpret_cast<u32>(mSceneData));
     mScene = new GSscene(mSceneData);
@@ -921,7 +921,7 @@ void Unk80475338::fn_80054498() {
         GShierarchyModule::fn_80200858(mObject);
         GScamera *camera = mObject->getCamera(0);
         if (target != NULL && camera != NULL) {
-            target->_c = reinterpret_cast<u32>(camera);
+            target->_c = camera;
         }
         mObject->startAnimation(0, 1, 0.0f, 1.0f, false, false, false);
     }
@@ -942,9 +942,9 @@ void Unk80475338::fn_80054498() {
 // TODO Name: frees what fn_80054498 loads.
 void Unk80475338::fn_80054730() {
     Unk80242A00 *target = static_cast<Unk80242A00 *>(GSrenderTarget::findTarget(4));
-    if (mPreviousCamera != 0) {
+    if (mPreviousCamera) {
         target->_c = mPreviousCamera;
-        mPreviousCamera = 0;
+        mPreviousCamera = NULL;
     }
     if (mScene != NULL) {
         if (mParticle != NULL) {
@@ -1024,12 +1024,12 @@ void Unk80475338::fn_80054E58() {
     if (target != NULL) {
         mPreviousBackgroundCamera = target->_c;
     } else {
-        mPreviousBackgroundCamera = 0;
+        mPreviousBackgroundCamera = NULL;
     }
     if (mBackgroundObject != NULL) {
         GScamera *camera = mBackgroundObject->getCamera(0);
         if (target != NULL && camera != NULL) {
-            target->_c = reinterpret_cast<u32>(camera);
+            target->_c = camera;
         }
     }
     if (mBackgroundScene != NULL) {
@@ -1076,9 +1076,9 @@ void Unk80475338::fn_80055064() {
         GShierarchyModule::setCurrentScene(mPreviousScene);
         mPreviousScene = NULL;
     }
-    if (mPreviousBackgroundCamera != 0) {
+    if (mPreviousBackgroundCamera) {
         target->_c = mPreviousBackgroundCamera;
-        mPreviousBackgroundCamera = 0;
+        mPreviousBackgroundCamera = NULL;
     }
     if (mBackgroundScene != NULL) {
         if (mBackgroundObject != NULL) {
@@ -1148,8 +1148,8 @@ void Unk80475338::fn_80055280() {
     mBackgroundObject = NULL;
     _44 = 0;
     _48 = 0;
-    mPreviousCamera = 0;
-    mPreviousBackgroundCamera = 0;
+    mPreviousCamera = NULL;
+    mPreviousBackgroundCamera = NULL;
     mSceneData = NULL;
     mButtonSceneData = NULL;
     mBackgroundSceneData = NULL;

@@ -245,7 +245,7 @@ void fn_800334A0(Unk80033090 *manager, f32 deltaTime) {
         case 0: {
             GScamera *camera = fn_80035970(&manager->_000[0]);
             target->_20 = 0;
-            target->_c = (u32)camera;
+            target->_c = camera;
             break;
         }
         case 1:
