@@ -352,6 +352,8 @@ void GSvolume::fn_801DFFFC() {
 
 // TODO Whether point lies inside face, projected onto the plane of its dominant normal axis
 bool GSvolume::fn_801E0058(const _UnkVolumeData_1 *face, const GSvec *point) {
+    GSvec *cur;
+
     GSvec edge;
     GSvec delta;
     const u16 *index;
@@ -380,7 +382,7 @@ bool GSvolume::fn_801E0058(const _UnkVolumeData_1 *face, const GSvec *point) {
         BOOL prevSide = point->x >= prev->x;
         do {
             prev = &_13c[*prevIndex];
-            GSvec *cur = &_13c[*index];
+            cur = &_13c[*index];
             curSide = point->x >= cur->x;
             if (prevSide != curSide) {
                 edge = *prev - *cur;
@@ -397,7 +399,7 @@ bool GSvolume::fn_801E0058(const _UnkVolumeData_1 *face, const GSvec *point) {
         BOOL prevSide = point->y >= prev->y;
         do {
             prev = &_13c[*prevIndex];
-            GSvec *cur = &_13c[*index];
+            cur = &_13c[*index];
             curSide = point->y >= cur->y;
             if (prevSide != curSide) {
                 edge = *prev - *cur;
@@ -414,7 +416,7 @@ bool GSvolume::fn_801E0058(const _UnkVolumeData_1 *face, const GSvec *point) {
         BOOL prevSide = point->z >= prev->z;
         do {
             prev = &_13c[*prevIndex];
-            GSvec *cur = &_13c[*index];
+            cur = &_13c[*index];
             curSide = point->z >= cur->z;
             if (prevSide != curSide) {
                 edge = *prev - *cur;

@@ -94,8 +94,8 @@ struct Unk80040274 {
 };
 
 void fn_800400E8(GSvec *out, const GSvec *from, const GSvec *to, f32 t);
-void fn_80040134();
-void fn_80040174();
+void fn_80040134(f32 deltaTime);
+void fn_80040174(GScamera *camera);
 void fn_800401A0();
 Unk80040274 *fn_800401F4();
 void fn_800401FC(Unk80040274 *manager, Unk80036F88 *object);

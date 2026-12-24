@@ -5,6 +5,7 @@
 #include ".unsorted/8024052C.hpp"
 #include "gs/GSmath.hpp"
 #include "gs/GSrender.hpp"
+#include "gs/render/8023EA44.hpp"
 #include "gs/render/GSrenderTarget.hpp"
 #include "gs/scene/GScamera.hpp"
 #include "main.hpp"
@@ -13,11 +14,6 @@
 #include <revolution/gx/GXTransform.h>
 
 #include "common.hpp"
-
-// TODO Defined by a gs unit that has no header for it yet.
-extern "C" void fn_8023EB58(void *arg0, void (*arg1)(), void (*arg2)(), s32 arg3, s32 arg4);
-
-extern void *lbl_8063F778;
 
 /* 0x8063EA98 */ Unk80040274 *lbl_8063EA98;
 
@@ -108,7 +104,7 @@ void fn_800400E8(GSvec *out, const GSvec *from, const GSvec *to, f32 t) {
 }
 
 // TODO Per-frame callback registered by fn_800401A0.
-void fn_80040134() {
+void fn_80040134(f32 deltaTime) {
     Unk80040274 *manager = fn_800401F4();
     if (manager) {
         fn_800403B0(manager, fn_8000739C());
@@ -116,7 +112,7 @@ void fn_80040134() {
 }
 
 // TODO Second callback registered by fn_800401A0.
-void fn_80040174() {
+void fn_80040174(GScamera *camera) {
     Unk80040274 *manager = fn_800401F4();
     if (manager) {
         fn_80040434(manager);
@@ -126,7 +122,7 @@ void fn_80040174() {
 // TODO Called once by fn_800477E8; the callbacks use the same priorities as those of fn_80033020.
 void fn_800401A0() {
     lbl_8063EA98 = new Unk80040274();
-    fn_8023EB58(lbl_8063F778, fn_80040134, fn_80040174, 3, 0xc);
+    GSprocessModule::getInstance()->fn_8023EB58(fn_80040134, fn_80040174, 3, 0xc);
 }
 
 // TODO Accessor of the camera manager for the other units.

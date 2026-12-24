@@ -138,8 +138,8 @@ void GSinput::fn_80243A7C(GScontrolStick *param1, GSvec2 *targetPos) {
         var1.y = -var1.y;
     }
 
-    param1->mPosDelta = *targetPos;
-    param1->mPosDelta -= param1->mCurrentPos;
+    param1->mPosDelta.x = targetPos->x - param1->mCurrentPos.x;
+    param1->mPosDelta.y = targetPos->y - param1->mCurrentPos.y;
 
     if (param1->_4 == 0) {
         param1->mPosDelta *= 1.0f / ensure_nonzero(param1->mNumSteps);
@@ -429,8 +429,6 @@ void GSinputManager::fn_80244390(f32 param1) {
     GSdeviceInfo *deviceInfo;
 
     bool var3;
-    bool homeButton;
-    s32 lastErr;
     for (s32 chan = 0; chan < WPAD_MAX_CONTROLLERS; chan++) {
         device = &mDevices[chan];
         deviceInfo = &mDeviceInfo[chan];
@@ -464,10 +462,9 @@ void GSinputManager::fn_80244390(f32 param1) {
                     var3 = true;
                     break;
 
-                default:
-                    // TODO fix regswap here
-                    lastErr = device->mLastError;
-                    homeButton = device->mButtons & WPAD_BUTTON_HOME;
+                default: {
+                    s32 lastErr = device->mLastError;
+                    bool homeButton = (device->mButtons & WPAD_BUTTON_HOME) != 0;
                     device->resetData();
                     if (lastErr == WPAD_ERR_BUSY) {
                         WPADStatus status = {};
@@ -483,6 +480,7 @@ void GSinputManager::fn_80244390(f32 param1) {
                     }
                     var3 = true;
                     break;
+                }
             }
 
             if (!var3) {

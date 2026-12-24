@@ -44,7 +44,12 @@ static inline GSvec getMtxColumn(const Mtx mtx, int col) {
 }
 
 bool GSobject::fn_801F40E0(GSnull *rootNode) {
-    GSnull *node = rootNode;
+    GSmodel *model;
+    u16 j;
+    u16 meshCount;
+    GSnull *node;
+
+    node = rootNode;
     while (node) {
         mNodes[node->getIndex()] = node;
 
@@ -53,8 +58,8 @@ bool GSobject::fn_801F40E0(GSnull *rootNode) {
             case GS_NODE_JOINT:  mJointCount++; break;
             case GS_NODE_LIGHT:  mLightCount++; break;
             case GS_NODE_MODEL:  {
-                GSmodel *model = static_cast<GSmodel *>(node);
-                u16 meshCount = model->countMeshes();
+                model = static_cast<GSmodel *>(node);
+                meshCount = model->countMeshes();
                 for (u16 i = 0; i < meshCount; i++) {
                     if (model->getMesh(i)) {
                         mMeshCount++;
@@ -142,7 +147,7 @@ bool GSobject::fn_801F40E0(GSnull *rootNode) {
     u16 volumeIdx = 0;
     u16 meshIdx = 0;
     for (u16 i = 0; i < mNodeCount; i++) {
-        GSnull *node = mNodes[i];
+        node = mNodes[i];
         if (!node) {
             continue;
         }
@@ -152,9 +157,9 @@ bool GSobject::fn_801F40E0(GSnull *rootNode) {
             case GS_NODE_JOINT:  mJointLookup[jointIdx++] = i; break;
             case GS_NODE_LIGHT:  mLightLookup[lightIdx++] = i; break;
             case GS_NODE_MODEL:  {
-                GSmodel *model = static_cast<GSmodel *>(node);
-                u16 meshCount = model->countMeshes();
-                for (u16 j = 0; j < meshCount; j++) {
+                model = static_cast<GSmodel *>(node);
+                meshCount = model->countMeshes();
+                for (j = 0; j < meshCount; j++) {
                     GSmesh *mesh = model->getMesh(j);
                     if (mesh) {
                         mMeshLookup[meshIdx++] = mesh;
@@ -340,33 +345,50 @@ void GSobject::fn_801F4C98(bool arg0) {
         texSize = 0x210;
     }
 
-    _44 = fn_8023D974(texSize, texSize, 0xa8, 0, 0, 1);
+    _44 = fn_8023D974(texSize, texSize, GS_CTF_R4, 0, 0, true);
     if (arg0) {
-        _48 = fn_8023D974(texSize, texSize, 0xa4, 0, 0, 1);
+        _48 = fn_8023D974(texSize, texSize, GS_CTF_Z8, 0, 0, true);
     }
 }
 
-void GSobject::startAnimation(u16 animId, u32 animType, f32 startTime, f32 speed, bool arg2, bool arg3, bool arg4) {
-    GSanimationData *animData;
-    if (!mData) {
-        animData = NULL;
-    } else if (animId >= mData->mAnimCount) {
-        animData = NULL;
-    } else {
-        animData = &mData->mAnimList[animId];
+// TODO Name. The number of nodes the animation applies to (0: all).
+static inline u16 getNodeCount(GSanimationData *animData) {
+    return animData->_18;
+}
+
+static inline GSanimationData *findAnimation(GSobjectData *data, u16 animId) {
+    if (!data) {
+        return NULL;
     }
+    if (animId >= data->mAnimCount) {
+        return NULL;
+    }
+    return &data->mAnimList[animId];
+}
+
+static inline GSparticle *asParticle(GSnull *node) {
+    return (node->getNodeType() == GS_NODE_PARTICLE) ? static_cast<GSparticle *>(node) : NULL;
+}
+
+void GSobject::startAnimation(u16 animId, u32 animType, f32 startTime, f32 speed, bool arg2, bool arg3, bool arg4) {
+    u16 particleIdx;
+    u16 particleCount;
+    _UnkAnimData_1 *_unk7;
+    GSanimationData *animData = findAnimation(mData, animId);
 
     if (!animData) {
         return;
     }
 
     if (animData->_29) {
+        GSnull *node;
+        u16 i;
         u16 _unk1 = animData->_18;
         u16 *_unk2 = animData->_10;
 
         if (!_unk1 || !_unk2) {
-            for (u16 i = 0; i < mNodeCount; i++) {
-                GSnull *node = mNodes[i];
+            for (i = 0; i < mNodeCount; i++) {
+                node = mNodes[i];
                 if (!node) {
                     continue;
                 }
@@ -388,8 +410,8 @@ void GSobject::startAnimation(u16 animId, u32 animType, f32 startTime, f32 speed
         } else {
             bool _unk3 = animData->_2b;
 
-            for (u16 i = 0; i < _unk1; i++) {
-                GSnull *node = mNodes[_unk2[i]];
+            for (i = 0; i < _unk1; i++) {
+                node = mNodes[_unk2[i]];
                 if (!node) {
                     continue;
                 }
@@ -473,8 +495,7 @@ void GSobject::startAnimation(u16 animId, u32 animType, f32 startTime, f32 speed
                     continue;
                 }
 
-                GSparticle *particle =
-                    (node->getNodeType() == GS_NODE_PARTICLE) ? static_cast<GSparticle *>(node) : NULL;
+                GSparticle *particle = asParticle(node);
                 if (!particle) {
                     continue;
                 }
@@ -490,18 +511,16 @@ void GSobject::startAnimation(u16 animId, u32 animType, f32 startTime, f32 speed
             }
         }
 
-        _UnkAnimData_1 *_unk7 = animData->_20;
+        _unk7 = animData->_20;
         if (_unk7) {
-            u16 _unk5 = animData->_26;
-            for (u16 i = 0; i < _unk5; i++, _unk7++) {
+            particleCount = animData->_26;
+            for (particleIdx = 0; particleIdx < particleCount; particleIdx++, _unk7++) {
                 GSnull *node = mNodes[_unk7->_4];
                 if (!node) {
                     continue;
                 }
 
-                // TODO(samm) Revisit the s8 cast
-                GSparticle *particle =
-                    ((s8)node->getNodeType() == GS_NODE_PARTICLE) ? reinterpret_cast<GSparticle *>(node) : NULL;
+                GSparticle *particle = asParticle(node);
                 if (!particle) {
                     continue;
                 }
@@ -535,14 +554,10 @@ void GSobject::fn_801F5364(u16 animId,
                            f32 blendFactor,
                            bool blendRotationModelSpace,
                            bool blendScaleLinear) {
-    GSanimationData *animData;
-    if (!mData) {
-        animData = NULL;
-    } else if (animId >= mData->mAnimCount) {
-        animData = NULL;
-    } else {
-        animData = &mData->mAnimList[animId];
-    }
+    _UnkAnimData_1 *_unk7;
+    u16 particleCount;
+    u16 particleIdx;
+    GSanimationData *animData = findAnimation(mData, animId);
 
     if (!animData) {
         return;
@@ -577,12 +592,14 @@ void GSobject::fn_801F5364(u16 animId,
         mTransitionLength = 0.f;
     }
 
-    u16 _unk1 = animData->_18;
+    GSnull *node;
+    u16 i;
+    u16 _unk1 = getNodeCount(animData);
     u16 *_unk2 = animData->_10;
 
     if (!_unk1 || !_unk2) {
-        for (u16 i = 0; i < mNodeCount; i++) {
-            GSnull *node = mNodes[i];
+        for (i = 0; i < mNodeCount; i++) {
+            node = mNodes[i];
             if (!node) {
                 continue;
             }
@@ -595,8 +612,8 @@ void GSobject::fn_801F5364(u16 animId,
             }
         }
     } else {
-        for (u16 i = 0; i < _unk1; i++) {
-            GSnull *node = mNodes[_unk2[i]];
+        for (i = 0; i < _unk1; i++) {
+            node = mNodes[_unk2[i]];
             if (!node) {
                 continue;
             }
@@ -612,14 +629,16 @@ void GSobject::fn_801F5364(u16 animId,
 
     _UnkAnimData_1 *_unk4 = animData->_1c;
     if (_unk4) {
+        GSnull *node;
+        u16 i;
         u16 _unk5 = animData->_24;
-        for (u16 i = 0; i < _unk5; i++, _unk4++) {
-            GSnull *node = mNodes[_unk4->_4];
+        for (i = 0; i < _unk5; i++, _unk4++) {
+            node = mNodes[_unk4->_4];
             if (!node) {
                 continue;
             }
 
-            GSparticle *particle = (node->getNodeType() == GS_NODE_PARTICLE) ? static_cast<GSparticle *>(node) : NULL;
+            GSparticle *particle = asParticle(node);
             if (!particle) {
                 continue;
             }
@@ -635,16 +654,16 @@ void GSobject::fn_801F5364(u16 animId,
         }
     }
 
-    _UnkAnimData_1 *_unk7 = animData->_20;
+    _unk7 = animData->_20;
     if (_unk7) {
-        u16 _unk5 = animData->_26;
-        for (u16 i = 0; i < _unk5; i++, _unk7++) {
+        particleCount = animData->_26;
+        for (particleIdx = 0; particleIdx < particleCount; particleIdx++, _unk7++) {
             GSnull *node = mNodes[_unk7->_4];
             if (!node) {
                 continue;
             }
 
-            GSparticle *particle = (node->getNodeType() == GS_NODE_PARTICLE) ? static_cast<GSparticle *>(node) : NULL;
+            GSparticle *particle = asParticle(node);
             if (!particle) {
                 continue;
             }
@@ -1072,6 +1091,9 @@ void GSobject::update(f32 deltaTime, bool updateNodes) {
 // TODO Renders the shadow of the object and its children from light into _44
 // (and _48), and sets up the matrices that project it
 bool GSobject::fn_801F6AFC(GScamera *camera, GSlight *light) {
+    GSlistNode *node;
+    u16 i;
+
     GSvec points[16];
     GSvec projected[16];
     GSvec size;
@@ -1117,7 +1139,7 @@ bool GSobject::fn_801F6AFC(GScamera *camera, GSlight *light) {
     up = side.cross(&lightDir);
 
     GSboundingBox bbox = mBoundingBox;
-    for (GSlistNode *node = _38.mHead; node; node = node->sll.mNext) {
+    for (node = _38.mHead; node; node = node->sll.mNext) {
         GSmath::expandBoundingBox(&bbox, &static_cast<GSobject *>(node->mData)->mBoundingBox);
     }
 
@@ -1126,7 +1148,7 @@ bool GSobject::fn_801F6AFC(GScamera *camera, GSlight *light) {
     GSvec *corner = GSmath::fn_80220AF0(&bbox);
     min.set(1e18f, 1e18f, 1e18f);
     max.set(-1e18f, -1e18f, -1e18f);
-    for (u16 i = 0; i < 8; i++, corner++) {
+    for (i = 0; i < 8; i++, corner++) {
         proj.x = VECDotProduct(corner, &side);
         proj.y = VECDotProduct(corner, &up);
         proj.z = VECDotProduct(corner, &lightDir);
@@ -1174,17 +1196,17 @@ bool GSobject::fn_801F6AFC(GScamera *camera, GSlight *light) {
                 case 0:  visible = false; break;
                 default: visible = true; break;
             }
-        }
 
-        if (!visible && target->_20) {
-            targetCamera = target->getCamera(1);
-            if (targetCamera) {
-                target->fn_80242BF4(1, &viewport[0], &viewport[1], &viewport[2], &viewport[3]);
-                switch (GSrender::sInstance->fn_80232FB8(viewport, targetCamera, projected, points, 16)) {
-                    case 1:
-                    case 2:  visible = GSrender::sInstance->fn_80233220(viewport, projected, 16) != 0; break;
-                    case 0:  visible = false; break;
-                    default: visible = true; break;
+            if (!visible && target->_20) {
+                targetCamera = target->getCamera(1);
+                if (targetCamera) {
+                    target->fn_80242BF4(1, &viewport[0], &viewport[1], &viewport[2], &viewport[3]);
+                    switch (GSrender::sInstance->fn_80232FB8(viewport, targetCamera, projected, points, 16)) {
+                        case 1:
+                        case 2:  visible = GSrender::sInstance->fn_80233220(viewport, projected, 16) != 0; break;
+                        case 0:  visible = false; break;
+                        default: visible = true; break;
+                    }
                 }
             }
         }
@@ -1203,10 +1225,10 @@ bool GSobject::fn_801F6AFC(GScamera *camera, GSlight *light) {
         return false;
     }
 
-    f32 near = 0.5f * depth;
+    f32 halfDepth = 0.5f * depth;
     switch (light->mType) {
         case GS_LIGHT_NODE_DIRECTIONAL:
-            lightPos = center - lightDir * near;
+            lightPos = center - lightDir * halfDepth;
 
             camera->_168 = -halfWidth;
             camera->_16c = halfWidth;
@@ -1218,18 +1240,21 @@ bool GSobject::fn_801F6AFC(GScamera *camera, GSlight *light) {
             MTXLightOrtho(mRotationMtx, halfWidth, -halfWidth, -halfWidth, halfWidth, 0.5f, 0.5f, 0.5f, 0.5f);
 
             if (checkFlag(1 << 2)) {
-                f32 scale = -1.f / depth;
-                mScaleMtx(2, 2) = 0.f;
-                mScaleMtx(0, 3) = -0.f;
+                f32 offset;
+                f32 scale;
+                scale = -1.f / depth;
+                offset = -0.f;
                 mScaleMtx(0, 2) = scale;
+                mScaleMtx(0, 3) = offset;
+                mScaleMtx(1, 2) = scale / 16.f;
+                mScaleMtx(1, 3) = offset / 16.f;
+                mScaleMtx(2, 2) = 0.f;
                 mScaleMtx(2, 3) = 1.f;
-                mScaleMtx(1, 2) = mScaleMtx(0, 2) * 0.0625f;
-                mScaleMtx(1, 3) = mScaleMtx(0, 3) * 0.0625f;
             }
             break;
         default:
             lightPos = light->fn_801E6944();
-            near = (center - lightPos).dot(lightDir) - near;
+            f32 near = (center - lightPos).dot(lightDir) - halfDepth;
             if (near < 0.f) {
                 return false;
             }
@@ -1245,12 +1270,14 @@ bool GSobject::fn_801F6AFC(GScamera *camera, GSlight *light) {
 
             if (checkFlag(1 << 2)) {
                 f32 far = near + depth;
+                f32 scale = far / depth;
+                f32 offset = (near * far) / depth;
+                mScaleMtx(0, 2) = scale;
+                mScaleMtx(0, 3) = offset;
+                mScaleMtx(1, 2) = scale / 16.f;
+                mScaleMtx(1, 3) = offset / 16.f;
                 mScaleMtx(2, 2) = 1.f;
-                mScaleMtx(0, 2) = far / depth;
                 mScaleMtx(2, 3) = 0.f;
-                mScaleMtx(0, 3) = (near * far) / depth;
-                mScaleMtx(1, 2) = mScaleMtx(0, 2) * 0.0625f;
-                mScaleMtx(1, 3) = mScaleMtx(0, 3) * 0.0625f;
             }
             break;
     }
@@ -1271,7 +1298,7 @@ bool GSobject::fn_801F6AFC(GScamera *camera, GSlight *light) {
 
     bool drawn = false;
     u16 modelCount = mModelCount;
-    for (u16 i = 0; i < modelCount; i++) {
+    for (i = 0; i < modelCount; i++) {
         GSmodel *model = getModel(i);
         if (!model) {
             break;
@@ -1280,13 +1307,13 @@ bool GSobject::fn_801F6AFC(GScamera *camera, GSlight *light) {
             drawn = true;
         }
     }
-    for (GSlistNode *node = _38.mHead; node; node = node->sll.mNext) {
+    for (node = _38.mHead; node; node = node->sll.mNext) {
         GSobject *child = static_cast<GSobject *>(node->mData);
         if (!child->checkFlag(1 << 0)) {
             continue;
         }
         u16 childModelCount = child->mModelCount;
-        for (u16 i = 0; i < childModelCount; i++) {
+        for (i = 0; i < childModelCount; i++) {
             GSmodel *model = child->getModel(i);
             if (!model) {
                 break;
@@ -1317,7 +1344,7 @@ bool GSobject::fn_801F6AFC(GScamera *camera, GSlight *light) {
     GSrender::sInstance->setTevAlphaIn(0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
 
     modelCount = mModelCount;
-    for (u16 i = 0; i < modelCount; i++) {
+    for (i = 0; i < modelCount; i++) {
         GSmodel *model = getModel(i);
         if (!model) {
             break;
@@ -1326,13 +1353,13 @@ bool GSobject::fn_801F6AFC(GScamera *camera, GSlight *light) {
             drawn = true;
         }
     }
-    for (GSlistNode *node = _38.mHead; node; node = node->sll.mNext) {
+    for (node = _38.mHead; node; node = node->sll.mNext) {
         GSobject *child = static_cast<GSobject *>(node->mData);
         if (!child->checkFlag(1 << 0)) {
             continue;
         }
-        u16 childModelCount = child->mModelCount;
-        for (u16 i = 0; i < childModelCount; i++) {
+        u16 childModelCount = child->getModelCount();
+        for (i = 0; i < childModelCount; i++) {
             GSmodel *model = child->getModel(i);
             if (!model) {
                 break;
@@ -1367,13 +1394,13 @@ void GSobject::fn_801F79CC() {
     for (u16 i = 0; i < lightCount; i++) {
         GSlight *light = getLight(i);
         if (light && light->checkLightFlag(1 << 0)) {
-            GShierarchyModule::registerLight(light);
+            GShierarchyModule::sInstance->registerLight(light);
             changed = true;
         }
     }
 
     if (_40) {
-        GShierarchyModule::registerLight(_40);
+        GShierarchyModule::sInstance->registerLight(_40);
         changed = true;
     }
 
@@ -1921,44 +1948,47 @@ void GSobject::fn_801F95D8(GScamera *camera) {
     GSvec forward = camera->_1c4 - eye;
 
     GSlistNode *next;
-    for (GSlistNode *node = mModelList.mHead; node; node = next) {
-        next = node->dll.mNext;
+    GSlistNode *node = mModelList.mHead;
+    if (node) {
+        while (node) {
+            next = node->dll.mNext;
 
-        f32 depth = EPSILON + static_cast<GSmodel *>(node->mData)->fn_801F19A8(&eye, &forward);
-        GSlistNode *curr;
-        GSlistNode *pos = node;
-        for (curr = node->dll.mPrev; curr; curr = curr->dll.mPrev) {
-            if (static_cast<GSmodel *>(curr->mData)->fn_801F19A8(&eye, &forward) < depth) {
-                break;
+            f32 depth = static_cast<GSmodel *>(node->mData)->fn_801F19A8(&eye, &forward);
+            GSlistNode *curr;
+            GSlistNode *pos = node;
+            for (curr = node->dll.mPrev; curr; curr = curr->dll.mPrev) {
+                if (static_cast<GSmodel *>(curr->mData)->fn_801F19A8(&eye, &forward) < EPSILON + depth) {
+                    break;
+                }
+                pos = curr;
             }
-            pos = curr;
-        }
 
-        if (pos == node) {
-            continue;
-        }
+            if (pos != node) {
+                GSlistNode *nodePrev = node->dll.mPrev;
+                GSlistNode *nodeNext = node->dll.mNext;
+                if (nodeNext) {
+                    nodeNext->dll.mPrev = nodePrev;
+                } else {
+                    mModelList.mTail = nodePrev;
+                }
+                if (nodePrev) {
+                    nodePrev->dll.mNext = nodeNext;
+                } else {
+                    mModelList.mHead = nodeNext;
+                }
 
-        GSlistNode *nodePrev = node->dll.mPrev;
-        GSlistNode *nodeNext = node->dll.mNext;
-        if (nodeNext) {
-            nodeNext->dll.mPrev = nodePrev;
-        } else {
-            mModelList.mTail = nodePrev;
-        }
-        if (nodePrev) {
-            nodePrev->dll.mNext = nodeNext;
-        } else {
-            mModelList.mHead = nodeNext;
-        }
+                GSlistNode *posPrev = pos->dll.mPrev;
+                pos->dll.mPrev = node;
+                node->dll.mNext = pos;
+                node->dll.mPrev = posPrev;
+                if (posPrev) {
+                    posPrev->dll.mNext = node;
+                } else {
+                    mModelList.mHead = node;
+                }
+            }
 
-        GSlistNode *posPrev = pos->dll.mPrev;
-        pos->dll.mPrev = node;
-        node->dll.mNext = pos;
-        node->dll.mPrev = posPrev;
-        if (posPrev) {
-            posPrev->dll.mNext = node;
-        } else {
-            mModelList.mHead = node;
+            node = next;
         }
     }
 }

@@ -22,7 +22,6 @@ u8 GShierarchyModule::sLightCount;
 u8 GShierarchyModule::lbl_8063F46D;
 u8 GShierarchyModule::lbl_8063F46E;
 
-extern GSrenderTarget *lbl_8063F730;
 extern GSmeshRenderSettings *sLastMeshRenderSettings;
 extern GSmaterialData *lbl_8063F3AC;
 extern u8 lbl_8063F3B0;
@@ -61,7 +60,7 @@ GShierarchyModule::GShierarchyModule()
     memset(&_48, 0, sizeof(_48));
     memset(&_28, 0, sizeof(_28));
 
-    _12c = fn_8023D974(16, 16, 0xa4, 0, 0, 1);
+    _12c = fn_8023D974(16, 16, GS_CTF_Z8, 0, 0, true);
     if (_12c) {
         fn_8023E3C8(_12c, GX_NEAR_MIP_NEAR, GX_NEAR_MIP_NEAR, (1 << 1));
 
@@ -97,7 +96,7 @@ GShierarchyModule::GShierarchyModule()
         _12c->flush();
     }
 
-    _128 = fn_8023623C(0x44, 0, 0, 1, 0, 1);
+    _128 = fn_8023623C(GS_TF_RGB565, 0, 0, true, false, true);
     fn_801EE044();
 }
 
@@ -443,6 +442,8 @@ void GShierarchyModule::fn_80201450(GScamera *camera) {
 }
 
 void GShierarchyModule::fn_80201618(GScamera *camera) {
+    u32 ptMtxId;
+    GSobject *object;
     if (_108 == 0) {
         return;
     }
@@ -455,16 +456,20 @@ void GShierarchyModule::fn_80201618(GScamera *camera) {
     GSrender::sInstance->setDstAlpha(false, 0xff);
     GSrender::sInstance->setAlphaCompare(false, GX_ALWAYS, 0);
     GSrender::sInstance->setTevSwapModTable(0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
+    GScolor<u8> kColor;
+    kColor.a = 0xff;
     GSrender::sInstance->setNumChannels(0);
     GSrender::sInstance->setBlend(GX_BM_BLEND, GX_BL_ZERO, GX_BL_INVSRCCLR);
 
-    GScolor<u8> kColor(0xff - light->_114.r, 0xff - light->_114.g, 0xff - light->_114.b, 0xff);
+    kColor.r = 0xff - light->_114.r;
+    kColor.g = 0xff - light->_114.g;
+    kColor.b = 0xff - light->_114.b;
     GSrender::sInstance->setTevKColor(0, &kColor);
 
     if (_20.mHead) {
         u8 stage = 0;
         for (s32 i = 0; i < _108; i++) {
-            GSobject *object = _28[i];
+            object = _28[i];
             if (!object) {
                 continue;
             }
@@ -476,7 +481,7 @@ void GShierarchyModule::fn_80201618(GScamera *camera) {
             }
 
             ptMtx = object->getRotationMtx() * object->getPositionMtx();
-            u32 ptMtxId = stage + GS_PTTEX_MTX_0;
+            ptMtxId = stage + GS_PTTEX_MTX_0;
             GSrender::sInstance->loadMatrix(ptMtxId, &ptMtx, true);
             GSrender::sInstance->setTexture(stage, object->get_44());
             GSrender::sInstance->setTexOffsetEnabled(stage, false, false);
@@ -536,7 +541,6 @@ void GShierarchyModule::fn_80201618(GScamera *camera) {
         GSrender::sInstance->setTevAlphaIn(1, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
         GSrender::sInstance->setNumTevStages(2);
 
-        GSobject *object;
         for (GSlistNode *node = _24.mHead; node; node = node->sll.mNext) {
             object = static_cast<GSobject *>(node->mData);
             if (!object->get_48()) {
@@ -565,10 +569,10 @@ void GShierarchyModule::fn_80202278(GScamera *camera) {
 
     GSscene *prevScene = sInstance->getCurrentScene();
     const GXColor &clear = GSrender::sInstance->getClearColor();
-    u8 prevR = clear.r;
-    u8 prevG = clear.g;
-    u8 prevB = clear.b;
-    u8 prevA = clear.a;
+    u32 prevR = clear.r;
+    u32 prevG = clear.g;
+    u32 prevB = clear.b;
+    u32 prevA = clear.a;
     s32 i;
     _UnkHierModuleClass_1 *entry = _48;
     GScamera *prevCamera = camera;
@@ -630,12 +634,7 @@ void GShierarchyModule::fn_80202278(GScamera *camera) {
 }
 
 void GShierarchyModule::fn_80236AE4(GScamera *camera) {
-    u32 pass;
-    if (!lbl_8063F730) {
-        pass = 0;
-    } else {
-        pass = lbl_8063F730->fn_getCurrentKey();
-    }
+    u32 pass = GSrenderTarget::getActiveKey();
 
     sLastMeshRenderSettings = NULL;
     lbl_8063F3AC = NULL;
@@ -750,7 +749,7 @@ void GShierarchyModule::setCurrentScene(GSscene *scene) {
                 for (u16 lightIdx = 0; lightIdx < lightCount; lightIdx++) {
                     GSlight *light = object->getLight(lightIdx);
                     if (light) {
-                        GShierarchyModule::sInstance->mLights.append(light);
+                        GShierarchyModule::sInstance->registerLight(light);
                     }
                 }
             }

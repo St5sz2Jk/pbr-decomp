@@ -33,6 +33,8 @@ public:
     /* 0x0C8 */ u32 _c8;
     /* 0x0CC */ u8 _unkcc[0x104];
 
+    Unk80242A00(s32 id, bool arg1, bool arg2, u32 arg3);
+
     // TODO Name; sets _20, except to 2 while the word at 0xA4 is 0: _20 is then reset and FALSE returned
     BOOL fn_80242A00(s32 arg0);
     // TODO Name; sets the viewport of camera index, clamped to the screen, and the bytes at 0x39 and 0x3A
@@ -46,9 +48,7 @@ public:
     // TODO Name; sets _c8 to 1
     void fn_80243538(u16 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
 
-    // TODO The type of GSrenderTarget::_c is not settled: the placeholder
-    // code stores cameras and other values in it.
     GScamera *getCamera(u32 index) {
-        return _20 == 0 ? reinterpret_cast<GScamera *>(_c) : (index == 0 ? _24 : _64);
+        return _20 == 0 ? _c : (index == 0 ? _24 : _64);
     }
 };

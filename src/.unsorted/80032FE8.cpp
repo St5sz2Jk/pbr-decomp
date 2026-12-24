@@ -5,6 +5,8 @@
 #include "gs/GSmem.hpp"
 #include "gs/GSobject.hpp"
 #include "gs/GSrender.hpp"
+#include "gs/render/80235A74.hpp"
+#include "gs/render/8023EA44.hpp"
 #include "gs/scene/GScamera.hpp"
 #include "main.hpp"
 
@@ -12,15 +14,6 @@
 #include <revolution/gx/GXTransform.h>
 
 #include "common.hpp"
-
-// TODO Defined by gs units that have no header for them yet.
-extern "C" {
-f32 *fn_802352BC(GSrender *render);
-void fn_8023EB58(void *arg0, void (*arg1)(), void (*arg2)(), s32 arg3, s32 arg4);
-}
-
-extern void *lbl_8063F778;
-extern GScamera *lbl_80496754[3];
 
 /* 0x8063EA58 */ Unk80033090 *lbl_8063EA58;
 
@@ -49,7 +42,7 @@ static inline void fn_80033090Inline(GScamera *camera) {
 }
 
 // TODO Per-frame callback registered by fn_80033020; updates the viewport manager.
-void fn_80032FE8() {
+void fn_80032FE8(f32 deltaTime) {
     if (lbl_8063EA58 != NULL) {
         f32 t = fn_8000739C();
         fn_800334A0(lbl_8063EA58, t);
@@ -57,7 +50,7 @@ void fn_80032FE8() {
 }
 
 // TODO Second callback registered by fn_80033020.
-void fn_8003301C() {}
+void fn_8003301C(GScamera *camera) {}
 
 // TODO Called once by fn_800477E8; replaces the previous viewport manager.
 void fn_80033020() {
@@ -65,7 +58,7 @@ void fn_80033020() {
         delete lbl_8063EA58;
     }
     lbl_8063EA58 = new Unk80033090();
-    fn_8023EB58(lbl_8063F778, fn_80032FE8, fn_8003301C, 3, 0xc);
+    GSprocessModule::getInstance()->fn_8023EB58(fn_80032FE8, fn_8003301C, 3, 0xc);
     fn_80034918();
 }
 
@@ -84,7 +77,7 @@ Unk80033090::Unk80033090() {
         return;
     }
     f32 aspect = 1.28f;
-    GScamera *camera = lbl_80496754[1];
+    GScamera *camera = lbl_80496754._4;
     if ((camera->_104 & CAMERA_PROJECTION_MASK) == GS_CAMERA_PERSPECTIVE) {
         aspect = camera->_16c;
         camera->_168 = 35.f;
@@ -169,7 +162,7 @@ void fn_800334A0(Unk80033090 *manager, f32 deltaTime) {
         f32 sx;
         f32 sy;
         f32 sz;
-        f32 *viewport = fn_802352BC(GSrender::sInstance);
+        f32 *viewport = GSrender::sInstance->fn_802352BC();
         GXProject(target.x, target.y, target.z, camera->_1d4, camera->_14c, viewport, &sx, &sy, &sz);
         lbl_8063F410->_444 = sz > 0.f ? sz : -sz;
     }
@@ -245,7 +238,7 @@ void fn_800334A0(Unk80033090 *manager, f32 deltaTime) {
         case 0: {
             GScamera *camera = fn_80035970(&manager->_000[0]);
             target->_20 = 0;
-            target->_c = (u32)camera;
+            target->_c = camera;
             break;
         }
         case 1:

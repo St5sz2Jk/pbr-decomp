@@ -90,13 +90,6 @@ struct Unk803FBA48 {
     /* 0x14 */ s32 _14; // animation
 };
 
-// The module of the menus, with a member that GSmenuModule does not declare.
-// size: >= 0x11C
-class Unk80203950 : public GSmenuModule {
-public:
-    /* 0x118 */ GSscene *_118;
-};
-
 /* 0x8047A9B0 */ u8 lbl_8047A9B0[14];
 /* 0x8047A9C0 */ static void *lbl_8047A9C0[7];
 /* 0x8047A9E0 */ static void *lbl_8047A9E0[12];
@@ -484,7 +477,7 @@ void fn_8007FA58() {
         lbl_8063ED68 = new Unk8063ED68();
     }
     Unk80242A00 *target = static_cast<Unk80242A00 *>(GSrenderTarget::findTarget(4));
-    GScamera *camera = reinterpret_cast<GScamera *>(target->_c);
+    GScamera *camera = target->_c;
     if (camera) {
         GSvec eye(0.0f, 13.0f, 16.0f);
         GSvec lookAt(0.0f, 13.0f, 0.0f);
@@ -686,7 +679,7 @@ void fn_80080D90() {
         delete lbl_8063ED68->_18;
         lbl_8063ED68->_18 = NULL;
     }
-    static_cast<Unk80203950 *>(GSmenuModule::getInstance())->_118 = NULL;
+    GSmenuModule::getInstance()->setScene(NULL);
     Unk80036F88 *model;
     for (s32 i = 0; i < 4; i++) {
         model = lbl_8063ED68->_08[i];
@@ -696,7 +689,7 @@ void fn_80080D90() {
         }
     }
     Unk80242A00 *target = static_cast<Unk80242A00 *>(GSrenderTarget::findTarget(4));
-    GScamera *camera = reinterpret_cast<GScamera *>(target->_c);
+    GScamera *camera = target->_c;
     if (camera) {
         camera->setLookAt(lbl_8047B790, GSmath::sYAxis, lbl_8047B79C);
         fn_8007FA58Inline1(camera, lbl_8063EE34);
@@ -3349,7 +3342,7 @@ void fn_800834E0(f32 deltaTime) {
 void fn_80089BE8() {
     fn_8005A44C();
     if (lbl_8063ED68->_18) {
-        static_cast<Unk80203950 *>(GSmenuModule::getInstance())->_118 = lbl_8063ED68->_18;
+        GSmenuModule::getInstance()->setScene(lbl_8063ED68->_18);
     }
 }
 
@@ -3506,6 +3499,6 @@ BOOL fn_8008A124(s32 step) {
 // TODO Name: gives the scene of the models to the module of the menus.
 void fn_8008A27C() {
     if (lbl_8063ED68->_18) {
-        static_cast<Unk80203950 *>(GSmenuModule::getInstance())->_118 = lbl_8063ED68->_18;
+        GSmenuModule::getInstance()->setScene(lbl_8063ED68->_18);
     }
 }

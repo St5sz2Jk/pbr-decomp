@@ -84,12 +84,41 @@ GSrenderStruct2 *GSrender::fn_802324F0() {
     return var1;
 }
 
+void GSrender::fn_8023255C(u32 fifoSize, u32 count) {
+    memset(&mGraphicsFifo, 0, sizeof(mGraphicsFifo));
+
+    u32 size = OSRoundUp32B(fifoSize);
+    void *fifo = GSmem::allocAligned(size, 32);
+    memset(fifo, 0, size);
+    DCFlushRange(fifo, size);
+    mGraphicsFifo._84 = size;
+    mGraphicsFifo._88 = fifo;
+    mGraphicsFifo.mReadPtr = fifo;
+    mGraphicsFifo.mWritePtr = fifo;
+    mGraphicsFifo.mFifoObj = GXInit(fifo, size);
+
+    mGraphicsFifo._a8 = (GSrenderStruct2 *)GSmem::alloc(count * sizeof(GSrenderStruct2));
+    mGraphicsFifo._9c = (u16)count;
+    memset(mGraphicsFifo._a8, 0, count * sizeof(GSrenderStruct2));
+
+    // All entries are free at first
+    mGraphicsFifo._a4 = mGraphicsFifo._a8;
+    for (u32 i = 0; i < count - 1; i++) {
+        mGraphicsFifo._a4[i]._c = &mGraphicsFifo._a4[i + 1];
+    }
+    mGraphicsFifo._a0 = NULL;
+}
+
 void GSrender::fn_80232770() {
     GXSetCPUFifo(NULL);
     GXSetGPFifo(NULL);
 
     if (mGraphicsFifo._a8 != NULL) {
         GSmem::free(mGraphicsFifo._a8);
+    }
+
+    if (mGraphicsFifo.mFifoObj != NULL) {
+        delete mGraphicsFifo.mFifoObj;
     }
 
     if (mGraphicsFifo._88 != NULL) {

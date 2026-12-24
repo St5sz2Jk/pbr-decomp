@@ -385,7 +385,7 @@ void fn_800E9F50(u32 arg0) {
     }
     for (box = 0; box < MAX_PC_BOXES; box++) {
         u16 *texels = NULL;
-        lbl_8047DAE0._0000[box] = fn_8023D974(44, 36, GS_TF_RG5A3, 0, 0, 0);
+        lbl_8047DAE0._0000[box] = fn_8023D974(44, 36, GS_TF_RG5A3, 0, 0, false);
         if (lbl_8047DAE0._0000[box]) {
             texels = reinterpret_cast<u16 *>(fn_8023E434(lbl_8047DAE0._0000[box], 0));
             memset(texels, 0, 44 * 36 * sizeof(u16));

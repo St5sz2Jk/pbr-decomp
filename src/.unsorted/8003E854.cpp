@@ -5,6 +5,7 @@
 #include "gs/GSfsys.hpp"
 #include "gs/GShierarchyModule.hpp"
 #include "gs/GSmem.hpp"
+#include "gs/GSmenuModule.hpp"
 #include "gs/GSobject.hpp"
 #include "gs/GSsceneData.hpp"
 #include "gs/GSthread.hpp"
@@ -15,9 +16,6 @@
 #include <string.h>
 
 #include "common.hpp"
-
-// TODO Defined by a gs unit that has no declaration for it yet.
-extern "C" void fn_80203810(GSobject *object);
 
 // File id of a slot entry that uses the material of the object before it.
 static const u32 MATERIAL_OF_PREVIOUS_OBJECT = 0x64;
@@ -540,7 +538,7 @@ BOOL fn_8003F6F4(Unk8003E910 *arg0, GSobject *object, bool arg2) {
                     Unk801E3920 *file = (Unk801E3920 *)GScache::getCachedFile(fsysId, fileId);
                     entry->_14 = new GSobject(NULL, file->mObject);
                     if (arg0->_000) {
-                        fn_80203810(entry->_14);
+                        GSmenuModule::fn_80203810(entry->_14);
                         GShierarchyModule::fn_80200858(entry->_14);
                     }
                     GSnull *node = object->getNode(entry->_08);

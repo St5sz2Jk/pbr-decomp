@@ -11,13 +11,6 @@
 
 #include "common.hpp"
 
-extern "C" {
-// TODO Replace with proper imports: the constructor of GSvertexFormat, and a method of GSrender
-void *
-fn_8023C814(void *format, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9);
-void fn_802380BC(GSrender *render, GSvertexFormat *format);
-}
-
 /* 0x804FDAB0 */ Unk80250F18 lbl_804FDAB0;
 
 Unk80249D38::~Unk80249D38() {}
@@ -60,11 +53,7 @@ void Unk80250F18::fn_80250FF8(u16 count) {
     _20 = _00 * 64;
     fn_80250F58(false);
 
-    void *format = operator new(sizeof(GSvertexFormat));
-    if (format != NULL) {
-        format = fn_8023C814(format, 0, 4, 0, 0, 1, 5, 1, 1, 4);
-    }
-    _14 = (GSvertexFormat *)format;
+    _14 = new GSvertexFormat(GX_POS_XY, GX_F32, false, GX_NRM_XYZ, 1, GX_RGBA8, 1, GX_TEX_ST, GX_F32);
     _24 = NULL;
     _28 = NULL;
     _14C = NULL;
@@ -804,7 +793,7 @@ void Unk80250F18::fn_80253124(bool arg0, bool arg1) {
                             GSrender::sInstance->setEfbUpdate(true, true, false);
                             GSrender::sInstance->setAlphaCompare(true, GX_ALWAYS, 0);
                             GSrender::sInstance->setZCompare(false, GX_LEQUAL);
-                            fn_802380BC(GSrender::sInstance, _14);
+                            GSrender::sInstance->fn_802380BC(_14);
                             GSrender::sInstance->setPrimitiveType(GX_QUADS);
                             GSrender::sInstance->setTexture(0, texture);
                             color.r = color.r * _08[_18[j]._00]._20 / 255;

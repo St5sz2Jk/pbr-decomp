@@ -1021,6 +1021,9 @@ bool GSmodel::fn_801F0B50(GScamera *camera) {
 }
 
 bool GSmodel::fn_801F0B7C(GScamera *camera, bool arg1) {
+    _UnkClass8023C09C *_unk7;
+    GSmaterial *_unk8;
+
     if (!fn_801F3CE0()) {
         return false;
     }
@@ -1040,7 +1043,10 @@ bool GSmodel::fn_801F0B7C(GScamera *camera, bool arg1) {
     GSrender::sInstance->getModelViewStack()->push(&mTransform);
 
     GShierarchyModule::fn_802027FC(&mCenter);
-    GShierarchyModule::applyLights();
+
+    u32 lightCount = GShierarchyModule::sLightCount;
+    GSrenderLight **lights = GShierarchyModule::sLights;
+    GSrender::sInstance->setLights(lightCount, lights);
 
     GSrender::sInstance->getModelViewStack()->_unkFunc_1();
 
@@ -1051,9 +1057,9 @@ bool GSmodel::fn_801F0B7C(GScamera *camera, bool arg1) {
     for (GSmesh *mesh = mFirstMesh; mesh; mesh = mesh->mNext) {
         if ((mesh->mFlags & (1 << 0)) == (1 << 0)) {
             if (_unk6) {
-                _UnkClass8023C09C *_unk7 = mesh->_18;
+                _unk7 = mesh->_18;
                 if (_unk7) {
-                    GSmaterial *_unk8 = mesh->mMaterial;
+                    _unk8 = mesh->mMaterial;
                     _16c.fn_801EFBE4(_unk7, true);
 
                     mesh->mMaterial = &lbl_80491A68;
@@ -1073,11 +1079,7 @@ bool GSmodel::fn_801F0B7C(GScamera *camera, bool arg1) {
                 }
             }
 
-            bool _unk9 = false;
-            if ((mesh->mFlags & (1 << 1)) == (1 << 1) || mesh->mMaterial->getAlpha() != 255) {
-                _unk9 = true;
-            }
-
+            bool _unk9 = ((mesh->mFlags & (1 << 1)) == (1 << 1) || mesh->mMaterial->getAlpha() != 255);
             if (arg1 != _unk9) {
                 if (mesh->fn_801ED62C(camera, &mTransform, inverted, _unk5)) {
                     _unk4 = true;
@@ -1269,17 +1271,13 @@ void GSmodel::fn_801F1554(GSanimationObject *animObj, GSchannelData *channel, f3
 
     switch (channel->mChannel) {
         case 17: {
-            GScolor<u8> *vtxColors = model->_16c._4.mVertexColors;
-
-            if (vtxColors && vtxColors != modelData->mVertexColors) {
-                fn_801E1440(channel, cursor, &vtxColors[channel->mIndex]);
+            if (model->_16c._4.mVertexColors && model->_16c._4.mVertexColors != modelData->mVertexColors) {
+                fn_801E1440(channel, cursor, &model->_16c._4.mVertexColors[channel->mIndex]);
             }
         } break;
         case 18: {
-            _UnkModelData_2 *_unk1 = model->_16c._4._c;
-
-            if (_unk1 && _unk1 != modelData->_14) {
-                GSvec2 *texCoords = _unk1[channel->_3].mTexCoords;
+            if (model->_16c._4._c && model->_16c._4._c != modelData->_14) {
+                GSvec2 *texCoords = model->_16c._4._c[channel->_3].mTexCoords;
                 if (texCoords != modelData->_14[channel->_3].mTexCoords) {
                     fn_801E13B8(channel, cursor, &texCoords[channel->mIndex]);
                 }

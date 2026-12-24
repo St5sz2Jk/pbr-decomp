@@ -54,9 +54,6 @@ struct Unk803FB838 {
     /* 0x4 */ u32 _4;
 };
 
-// TODO A method of GSrenderTarget that its header does not declare yet.
-extern "C" u32 fn_8023B330(GSrenderTarget *target, u32 key);
-
 extern f32 lbl_8063D988;
 
 // Archive and files of the startup images, indexed by fn_80058B10.
@@ -909,8 +906,7 @@ void fn_800578BC() {
 // fn_80057FB4.
 static inline void fn_80057FB4Inline(Unk80242A00 *target, GScamera *camera) {
     target->_20 = 0;
-    // The type of GSrenderTarget::_c is not settled.
-    target->_c = reinterpret_cast<u32>(camera);
+    target->_c = camera;
 }
 
 // TODO Name; whether the counter _8 of the entry of a key is not 0. Calls fn_8023B330 on the render target of the key,
@@ -918,7 +914,7 @@ static inline void fn_80057FB4Inline(Unk80242A00 *target, GScamera *camera) {
 static inline u32 fn_8023B330Inline(u32 key) {
     GSrenderTarget *target = GSrenderTarget::findTarget((key >> 16) & 0xff);
     if (target) {
-        return fn_8023B330(target, key);
+        return target->fn_8023B330(key);
     }
     return 0;
 }

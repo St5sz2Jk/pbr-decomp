@@ -205,10 +205,10 @@ void GSlight::update(f32 deltaTime) {
                 break;
             }
         }
-    }
 
-    if (mLightData && (mLightData->mLightFlags & LIGHT_FLAG_UPDATE_114)) {
-        update_114();
+        if (mLightData && (mLightData->mLightFlags & LIGHT_FLAG_UPDATE_114)) {
+            update_114();
+        }
     }
 }
 

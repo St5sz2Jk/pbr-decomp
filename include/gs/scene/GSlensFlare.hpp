@@ -107,6 +107,14 @@ public:
     /* 0x10 */ virtual void fn_80236AE4(GScamera *camera);
     /* 0x14 */ virtual ~GSlensFlare();
 
+    void set_10(u32 key) {
+        _10 = key;
+    }
+
+    void set_14(u32 key) {
+        _14 = key;
+    }
+
     // TODO Names
     // Returns a handle, or 0 on failure
     static s32 fn_801E4970(_UnkLensFlareData_1 *data);

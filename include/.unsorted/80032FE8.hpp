@@ -153,8 +153,8 @@ struct Unk8063F410 {
 
 extern Unk8063F410 *lbl_8063F410;
 
-void fn_80032FE8();
-void fn_8003301C();
+void fn_80032FE8(f32 deltaTime);
+void fn_8003301C(GScamera *camera);
 void fn_80033020();
 Unk80033090 *fn_80033088();
 void fn_80033488(Unk80033090 *manager);

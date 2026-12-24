@@ -122,7 +122,7 @@ struct GSgraphicsFifo {
     /* 0x96 */ GXBool mReadIdle;
     /* 0x97 */ GXBool mCmdIdle;
     /* 0x98 */ GXBool mBrkpt;
-    /* 0x9c */ u8 _pad_9c[4];
+    /* 0x9c */ u32 _9c; // number of entries of _a8
     /* 0xa0 */ GSrenderStruct2 *_a0;
     /* 0xa4 */ GSrenderStruct2 *_a4;
     /* 0xa8 */ GSrenderStruct2 *_a8;
@@ -131,7 +131,7 @@ struct GSgraphicsFifo {
 // Size: 0xc
 struct GSvtxAttrArray {
     /* 0x0 */ bool mDirty;
-    /* 0x1 */ u8 _1;
+    /* 0x1 */ u8 : 8;
     /* 0x2 */ u8 mStride;
     /* 0x3 */ u8 mAttr;
     /* 0x4 */ void *mBasePtr;
@@ -153,14 +153,40 @@ struct GSvertexFormat {
         fn_8023C8B4();
     }
 
+    // A format with direct positions, and optionally a normal, colors and texture coordinates
+    GSvertexFormat(GXCompCnt posCount,
+                   GXCompType posType,
+                   bool hasNormal,
+                   GXCompCnt normalCount,
+                   s32 colorCount,
+                   GXCompType colorType,
+                   s32 texCoordCount,
+                   GXCompCnt texCoordCompCount,
+                   GXCompType texCoordType);
+
     ~GSvertexFormat() {
         fn_8023CA6C();
     }
 
+    // TODO Names
+    void fn_8023C3C0();
+    void fn_8023C47C();
+    void fn_8023C534(GXCompCnt posCount,
+                     GXCompType posType,
+                     bool hasNormal,
+                     GXCompCnt normalCount,
+                     s32 colorCount,
+                     GXCompType colorType,
+                     s32 texCoordCount,
+                     GXCompCnt texCoordCompCount,
+                     GXCompType texCoordType);
     void fn_8023C8B4();
+    void fn_8023C908();
     void fn_8023CA6C();
     void fn_8023CAD8(u8 attr, u8 compCount, u8 compType, u8 frac);
-    void fn_8023CC30(u8 attr, u8 arg1, s32 arg2, u8 stride, u32 size);
+    void fn_8023CB74(u8 attr);
+    void fn_8023CC30(u8 attr, u8 type, void *data, u8 stride, u32 size);
+    u16 fn_8023CCFC();
 };
 
 // Size: 0x18
@@ -483,6 +509,20 @@ public:
         return mState;
     }
 
+    // TODO Name; saves the current viewport
+    void pushViewport() {
+        u16 index = mState->_14a8++;
+        GSviewport *viewport = &mState->_14ac[index + 1];
+        *viewport = mState->_14ac[index];
+    }
+
+    // TODO Name; restores the saved viewport
+    void popViewport() {
+        u16 index = --mState->_14a8;
+        GSviewport *viewport = &mState->_14ac[index];
+        fn_80235204(1, viewport->mOrigX, viewport->mOrigY, viewport->mWidth, viewport->mHeight);
+    }
+
     // TODO Name; saves the current scissor
     void pushScissor() {
         u16 index = mState->_14aa++;
@@ -515,6 +555,10 @@ public:
 
     void set_16f4(u32 value) {
         _16f4 = value;
+    }
+
+    void set_16fb(u8 value) {
+        _16fb = value;
     }
 
     void set_16f8(bool value) {
@@ -555,6 +599,11 @@ public:
         mState->_0 |= (1 << 0);
     }
 
+    // TODO Name; without the update of setVertexFormat
+    void setCurrentVertexFormat(GSvertexFormat *format) {
+        mVertexFormat = format;
+    }
+
     void setPrimitiveType(u32 type) {
         mPrimitiveType = type;
     }
@@ -569,6 +618,32 @@ public:
         mState->mCurr.mClipMode = mode;
         mState->_10 |= (1 << 2);
         mState->_0 |= (1 << 1);
+    }
+
+    void setCoPlanar(bool enable) {
+        mState->mCurr.mCoPlanar = enable;
+        mState->_10 |= (1 << 3);
+        mState->_0 |= (1 << 1);
+    }
+
+    void setPointSize(u8 size, GXTexOffset texOffsets) {
+        mState->mCurr.mPointSize = size;
+        mState->mCurr.mPointTexOffsets = texOffsets;
+        mState->_4 |= (1 << 3);
+        mState->_0 |= (1 << 0);
+    }
+
+    void setLineWidth(u8 width, GXTexOffset texOffsets) {
+        mState->mCurr.mLineWidth = width;
+        mState->mCurr.mLineTexOffsets = texOffsets;
+        mState->_4 |= (1 << 2);
+        mState->_0 |= (1 << 0);
+    }
+
+    void setDither(bool enable) {
+        mState->mCurr.mDitherEnable = enable;
+        mState->_64 |= (1 << 5);
+        mState->_0 |= (1 << 6);
     }
 
     void setNumChannels(u8 nChans) {
@@ -757,6 +832,30 @@ public:
         mState->_0 |= (1 << 6);
     }
 
+    // TODO Name; sets the range of the projection that the fog is computed for
+    void setFogProjection(f32 nearZ, f32 farZ) {
+        mState->mCurr.mFogNearZ = abs(nearZ);
+        mState->mCurr.mFogFarZ = abs(farZ);
+
+        if (mState->mCurr.mFogEnable) {
+            if (mState->mCurr.mFogRangeAdjEnable) {
+                mState->_64 |= (1 << 8);
+            }
+            mState->_64 |= (1 << 6);
+            mState->_0 |= (1 << 6);
+        }
+    }
+
+    // TODO Name; the projection has changed, and no longer belongs to a camera
+    void setProjectionDirty() {
+        mState->_4 |= (1 << 5);
+        mState->_0 |= (1 << 0);
+        _16ec = NULL;
+    }
+
+    void setOrtho(GSrenderState *state, const GSmtx44 &mtx, f32 nearZ, f32 farZ);
+    void setProjection(const f32 *projection, f32 nearZ, f32 farZ);
+
     void setFog(GXFogType type, f32 startZ, f32 endZ, const GScolor<u8> *color) {
         mState->mCurr.mFogType = type;
         mState->mCurr.mFogStartZ = startZ;
@@ -772,6 +871,19 @@ public:
     void setFogRangeAdjEnabled(bool enable) {
         mState->mCurr.mFogRangeAdjEnable = enable;
         mState->mCurr.mFogRangeAdjCenter = 0;
+
+        if (mState->mCurr.mFogEnable) {
+            mState->_64 |= (1 << 9);
+            if (enable) {
+                mState->_64 |= (1 << 8);
+            }
+            mState->_0 |= (1 << 6);
+        }
+    }
+
+    void setFogRangeAdj(bool enable, u16 center) {
+        mState->mCurr.mFogRangeAdjEnable = enable;
+        mState->mCurr.mFogRangeAdjCenter = center;
 
         if (mState->mCurr.mFogEnable) {
             mState->_64 |= (1 << 9);
@@ -809,7 +921,7 @@ public:
         }
     }
 
-    void setFlag(u16 flag) {
+    void setFlag(u32 flag) {
         mFlags |= flag;
     }
 
@@ -836,6 +948,34 @@ public:
         }
         mState->mIndTexStageFlags |= (1 << stage);
         mState->_0 |= (1 << 3);
+    }
+
+    void setIndTexStageWarp(
+        u8 stage, GXIndTexStageID indStage, GXBool signedOffsets, GXBool replaceMode, GXIndTexMtxID mtx) {
+        GSindTexStage *indTexStage = &mState->mCurr.mIndTexStages[stage];
+        indTexStage->mType = GS_TEV_IND_WARP;
+        indTexStage->mIndStage = indStage;
+        indTexStage->warp.mSignedOffsets = signedOffsets;
+        indTexStage->warp.mReplaceMode = replaceMode;
+        indTexStage->warp.mMatrixSel = mtx;
+        mState->mIndTexStageFlags |= (1 << stage);
+        mState->_0 |= (1 << 3);
+    }
+
+    void setIndTexOrder(u8 stage, GXTexCoordID texCoord, GXTexMapID texMap) {
+        GSindTexOrder *indTexOrder = &mState->mCurr.mIndTexOrders[stage];
+        indTexOrder->mTexCoord = texCoord;
+        indTexOrder->mTexMap = texMap;
+        mState->mIndTexOrderFlags |= (1 << stage);
+        mState->_0 |= (1 << 7);
+    }
+
+    void setIndTexScale(u8 stage, GXIndTexScale scaleS, GXIndTexScale scaleT) {
+        GSindTexScale *indTexScale = &mState->mCurr.mIndTexScales[stage];
+        indTexScale->mScaleS = scaleS;
+        indTexScale->mScaleT = scaleT;
+        mState->mIndTexScaleFlags |= (1 << stage);
+        mState->_0 |= (1 << 7);
     }
 
     void setTevStage(u8 stage, u8 texCoord, u8 texMap, u8 channel) {
@@ -942,12 +1082,21 @@ public:
     u32 fn_80232404(_UnkRenderFunc_1 arg0, void *arg1);
     GSrenderStruct2 *fn_802324F0();
     GSrenderStruct2 *fn_8023246C();
-    void fn_8023255C(u32, u32);
+    void fn_8023255C(u32 fifoSize, u32 count);
     void fn_80232770();
     void fn_802327E8();
 
-    void fn_8023352C(u32 nVerts);
+    void fn_8023352C(u16 nVerts);
     void fn_80233580();
+    // TODO Names; draw one of GX's shapes with the current settings
+    void fn_802335FC();
+    void fn_80233620(u8 sides);
+    void fn_80233654();
+    void fn_80233678();
+    void fn_8023369C();
+    void fn_802336C0(f32 radius, u8 ringCount, u8 tubeCount);
+    void fn_80233714(u8 sectors, u8 stacks);
+    void fn_80233758(u8 depth);
     void callDisplayList(GSdisplayList *displayList);
     void configureColorChannel(u32 channel,
                                u32 chanFlags,
@@ -958,17 +1107,22 @@ public:
                                GXAttnFn attnFn,
                                GXDiffuseFn diffFn);
     void configureTevStage(u8 stage, GStevMode mode);
-    void configureTexCoordGen(u8 texCoord, u8 type, u8 src, GSmtx *texMtx, GXBool normalize, GSmtx *postMtx);
+    void configureTexCoordGen(u8 texCoord, u8 type, GXTexGenSrc src, GSmtx *texMtx, GXBool normalize, GSmtx *postMtx);
     void loadMatrix(u32 id, GSmtx *mtx, bool loadNrm);
     void setTexCoordGen(u8 texCoord, u8 type, u8 src, u32 texMtx, bool normalize, u32 postMtx);
-    void fn_80234FE0(f32, f32, f32, f32, f32, f32);
+    void fn_80234BF8(f32 left, f32 top, f32 right, f32 bottom, f32 near, f32 far);
+    void fn_80234DF8(f32 left, f32 top, f32 right, f32 bottom, f32 near, f32 far);
+    void fn_80234FE0(f32 left, f32 top, f32 right, f32 bottom, f32 near, f32 far);
+    s32 fn_80232D24(GSvec *dst, const GSvec *points, u32 count);
     // TODO Names; viewport is GX's f32[6] (x, y, width, height, near, far)
-    s32 fn_80232FB8(const f32 *viewport, GScamera *camera, GSvec *dst, const GSvec *points, u32 count);
+    s32 fn_80232FB8(f32 *viewport, GScamera *camera, GSvec *dst, const GSvec *points, u32 count);
     s32 fn_80233220(const f32 *viewport, const GSvec *points, u32 count);
     void fn_802332DC(GScamera *camera);
+    void setIndTexMtx(GXIndTexMtxID id, const f32 mtx[2][3], s8 scaleExp);
     void fn_8023481C(bool clearColor, bool clearAlpha, bool clearZ);
     void fn_80235178(bool, u16 origX, u16 origY, u16 width, u16 height);
     void fn_80235204(u32, f32, f32, f32, f32);
+    f32 *fn_802352BC();
     void fn_80237794(u32);
     void fn_80237798(u32);
 
@@ -981,12 +1135,16 @@ public:
     void fn_80237FA8(u8 textureCount);
     void fn_80237FAC();
     void fn_80237FB0(u8 textureCount);
+    void fn_80237FB4(bool hasColor, u8 textureCount, bool hasNormal);
+    void fn_8023801C(GSvertexFormat *format);
+    void fn_802380BC(GSvertexFormat *format);
     void loadLights() NO_INLINE;
     void setVertexFormat(GSvertexFormat *format);
     void loadModelViewMatrix();
     void loadTextures();
     void syncRenderSettings();
     void fn_80239E58();
+    void fn_80239D84(GSvertexFormat *format);
     void fn_8023A95C();
     void sync();
 
@@ -1004,6 +1162,11 @@ public:
     static GSrender *sInstance;
 };
 
+// TODO Names
+extern GScolor<u8> gColorClear;
+extern GScolor<u8> gColorBlack;
+extern GScolor<u8> gColorWhite;
+
 // TODO(samm) Move these somewhere appropriate
 void fn_80231374(void *arg0);
 void fn_8023234C();
@@ -1011,6 +1174,34 @@ void fn_80232394();
 GSvertexFormat *fn_8023CF1C(u32 arg0);
 
 #include "gs/render/GSmodelViewStack.hpp"
+
+// TODO Name
+inline void GSrender::setOrtho(GSrenderState *state, const GSmtx44 &mtx, f32 nearZ, f32 farZ) {
+    mState->mCurr.mProjectionType = GX_ORTHOGRAPHIC;
+    state->mCurr.mProjectionParams[1] = mtx(0, 0);
+    state->mCurr.mProjectionParams[2] = mtx(0, 3);
+    state->mCurr.mProjectionParams[3] = mtx(1, 1);
+    state->mCurr.mProjectionParams[4] = mtx(1, 3);
+    state->mCurr.mProjectionParams[5] = mtx(2, 2);
+    state->mCurr.mProjectionParams[6] = mtx(2, 3);
+    mModelViewStack->_unkFunc_2();
+    setFogProjection(nearZ, farZ);
+    setProjectionDirty();
+}
+
+// TODO Name; projection has the layout that GXGetProjectionv uses
+inline void GSrender::setProjection(const f32 *projection, f32 nearZ, f32 farZ) {
+    GSrenderState *state = mState;
+    state->mCurr.mProjectionType = (GXProjectionType)projection[0];
+    state->mCurr.mProjectionParams[1] = projection[1];
+    state->mCurr.mProjectionParams[2] = projection[2];
+    state->mCurr.mProjectionParams[3] = projection[3];
+    state->mCurr.mProjectionParams[4] = projection[4];
+    state->mCurr.mProjectionParams[5] = projection[5];
+    state->mCurr.mProjectionParams[6] = projection[6];
+    setFogProjection(nearZ, farZ);
+    setProjectionDirty();
+}
 
 inline void GSrender::setNormalMtx(GSmtx *mtx) {
     GSmodelViewStack *modelViewStack = getModelViewStack();

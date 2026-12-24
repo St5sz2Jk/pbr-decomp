@@ -1,6 +1,5 @@
 #include "gs/GSfsys.hpp"
 
-#include "common.hpp"
 #include "gs/GSfile.hpp"
 #include "gs/GSmem.hpp"
 #include "gs/GStask.hpp"
@@ -9,6 +8,8 @@
 #include <cstdio>
 #include <cstring>
 #include <revolution/os.h>
+
+#include "common.hpp"
 
 extern void *fn_8025999C(u32, u32);
 extern void fn_802599D0(u32, u32);
@@ -388,9 +389,9 @@ bool GSfsys::doFsysEntryState(GSfsysHandle *fsysHandle, u32 entryIndex) {
                 if (fsysHandle->mCancelRequested == true) {
                     setFsysNextState(fsysHandle, FSYS_STATE_READ_COMPLETE);
                     setFsysEntryNextState(fsysEntry, FSYS_ENTRY_STATE_READY);
-                } else if (
-                    countActiveRequestsOfType(FSYS_REQUEST_LOAD) + countActiveRequestsOfType(FSYS_REQUEST_CACHE) == 0
-                ) {
+                } else if (countActiveRequestsOfType(FSYS_REQUEST_LOAD) +
+                               countActiveRequestsOfType(FSYS_REQUEST_CACHE) ==
+                           0) {
                     if (fsysEntry->mRingBufFill <= getHalfStreamBufferSize()) {
                         readNextFsysEntryChunk(fsysHandle, fsysEntry);
                     }
@@ -446,14 +447,18 @@ u32 GSfsys::getFsysEntryIndex(GSfsysHandle *fsysHandle, u32 fileId) {
 }
 
 bool GSfsys::checkAllFsysEntriesReady(GSfsysHandle *fsysHandle) {
-    GSfsysHeaderEx *fsys = getFsysData(fsysHandle);
+    u32 index;
+    bool finished;
+    u32 i;
+    u32 *nextId;
+    GSfsysHeaderEx *fsys;
+    fsys = getFsysData(fsysHandle);
     if (fsys == NULL) {
         return false;
     }
 
-    bool finished = true;
+    finished = true;
     if (getFsysEntryIndex(fsysHandle, fsysHandle->mNextFileId) != 0xffff) {
-        u32 index;
         if (fsysHandle->mRequestType == FSYS_REQUEST_STREAM) {
             index = getFsysEntryIndex(fsysHandle, fsysHandle->mNextFileId);
             if (!doFsysEntryState(fsysHandle, index)) {
@@ -464,10 +469,8 @@ bool GSfsys::checkAllFsysEntriesReady(GSfsysHandle *fsysHandle) {
             if (!doFsysEntryState(fsysHandle, index)) {
                 finished = false;
             }
-        }
-        // TODO fix regswap here
-        else if (fsysHandle->_40 != NULL) {
-            u32 *nextId = fsysHandle->_40;
+        } else if (fsysHandle->_40 != NULL) {
+            nextId = fsysHandle->_40;
             while (*nextId != 0) {
                 index = getFsysEntryIndex(fsysHandle, *nextId);
                 if (!doFsysEntryState(fsysHandle, index)) {
@@ -480,7 +483,7 @@ bool GSfsys::checkAllFsysEntriesReady(GSfsysHandle *fsysHandle) {
             return doFsysEntryState(fsysHandle, index);
         }
     } else {
-        for (u32 i = 0; i < fsys->mFileCount; i++) {
+        for (i = 0; i < fsys->mFileCount; i++) {
             if (!doFsysEntryState(fsysHandle, i)) {
                 finished = false;
             }
@@ -545,9 +548,11 @@ void GSfsys::doFsysState(GSfsysHandle *fsysHandle) {
 
                 setFsysNextState(fsysHandle, FSYS_STATE_READING);
 
-                bool success = GSfile::readFileAsync(
-                    fsysHandle->mFileHandle, sCurrentFsysHeader, sizeof(GSfsysHeader), 0, readFsysSizeCallback
-                );
+                bool success = GSfile::readFileAsync(fsysHandle->mFileHandle,
+                                                     sCurrentFsysHeader,
+                                                     sizeof(GSfsysHeader),
+                                                     0,
+                                                     readFsysSizeCallback);
                 if (!success) {
                     sCurrentFsysHeader = NULL;
                     setFsysNextState(fsysHandle, FSYS_STATE_READ_SIZE);
@@ -720,14 +725,6 @@ void GSfsys::fillAndFlushBuffer(void *buffer, u8 fillValue, u32 length) {
 }
 
 void GSfsys::decompressLzss(GSfsysEntryHandle *fsysEntryHandle) {
-    // TODO fix regswaps
-    u8 *writeBuf;
-    u8 *ringBuf;
-
-    u32 srcLen;
-    u32 bufLen;
-    u32 resumeFrom;
-
     GSfsysChunk *nextChunk;
 
     u32 copyPos;
@@ -777,6 +774,12 @@ void GSfsys::decompressLzss(GSfsysEntryHandle *fsysEntryHandle) {
         readIdx = 0;
     }
 
+    u8 *writeBuf;
+    u8 *ringBuf;
+    u32 srcLen;
+    u32 bufLen;
+    u32 resumeFrom;
+
     iterCount = fsysEntryHandle->mIterationCount;
     flags = fsysEntryHandle->mDataFlags;
     ringBufIdx = fsysEntryHandle->mRingBufferIndex;
@@ -805,7 +808,7 @@ void GSfsys::decompressLzss(GSfsysEntryHandle *fsysEntryHandle) {
         while (true) {
             flags >>= 1;
             if (!(flags & 0x100)) {
-            fsysEntry_read_flags:
+fsysEntry_read_flags:
                 srcPos++;
                 u8 c = readBuf[readIdx++];
 
@@ -823,7 +826,7 @@ void GSfsys::decompressLzss(GSfsysEntryHandle *fsysEntryHandle) {
             }
 
             if ((flags & 1)) {
-            fsysEntry_read_literal:
+fsysEntry_read_literal:
                 srcPos++;
                 u8 c = readBuf[readIdx++];
 
@@ -841,7 +844,7 @@ void GSfsys::decompressLzss(GSfsysEntryHandle *fsysEntryHandle) {
                 ringBuf[ringBufIdx++] = c;
                 ringBufIdx %= LZSS_RING_BUF_LEN;
             } else {
-            fsysEntry_read_lookup_1:
+fsysEntry_read_lookup_1:
                 srcPos++;
                 copyPos = readBuf[readIdx++];
 
@@ -854,7 +857,7 @@ void GSfsys::decompressLzss(GSfsysEntryHandle *fsysEntryHandle) {
                     srcPos--;
                     break;
                 }
-            fsysEntry_read_lookup_2:
+fsysEntry_read_lookup_2:
                 srcPos++;
                 u8 c = readBuf[readIdx++];
 
@@ -947,15 +950,13 @@ void GSfsys::backgroundTaskCallback(u32 taskId, void *userParam) {
             GSfsysFileTypeHandler *handler = getHandlerForFileType(fsysEntryHandle->mInfo->mFileType);
             void *outBuf;
             if (handler->_8 != NULL) {
-                outBuf = handler->_8(
-                    fsysEntryHandle->mFsysHandle->mFsysId, fsysEntryHandle->mInfo->mFileId,
-                    fsysEntryHandle->mInfo->mUnpackedSize
-                );
+                outBuf = handler->_8(fsysEntryHandle->mFsysHandle->mFsysId,
+                                     fsysEntryHandle->mInfo->mFileId,
+                                     fsysEntryHandle->mInfo->mUnpackedSize);
             } else {
-                outBuf = allocBufferInFileCache(
-                    (fsysEntryHandle->mInfo->mUnpackedSize + 0x1f) / 0x20 * 0x20, fsysEntryHandle->mFsysHandle->mFsysId,
-                    fsysEntryHandle->mInfo->mFileId
-                );
+                outBuf = allocBufferInFileCache((fsysEntryHandle->mInfo->mUnpackedSize + 0x1f) / 0x20 * 0x20,
+                                                fsysEntryHandle->mFsysHandle->mFsysId,
+                                                fsysEntryHandle->mInfo->mFileId);
             }
             fsysEntryHandle->mInfo->mOutputBuffer = outBuf;
         }
@@ -1092,10 +1093,14 @@ void GSfsys::invalidateFsysHandle(u32 fsysId) {
     }
 }
 
-bool GSfsys::beginLoadFsys(
-    u32 fsysId, u32 fileId, GSfsysRequestType requestType, bool persistent, GSfsysCallback userCallback, u32 userParam1,
-    u32 userParam2, u32 *fileIds
-) {
+bool GSfsys::beginLoadFsys(u32 fsysId,
+                           u32 fileId,
+                           GSfsysRequestType requestType,
+                           bool persistent,
+                           GSfsysCallback userCallback,
+                           u32 userParam1,
+                           u32 userParam2,
+                           u32 *fileIds) {
     GSfsysHandle *fsysHandle;
 
     BOOL intEnabled = OSDisableInterrupts();
@@ -1137,10 +1142,14 @@ bool GSfsys::beginLoadFsys(
     return true;
 }
 
-GSfsysRequest *GSfsys::createFsysRequest(
-    GSfsysRequestType requestType, u32 fsysId, u32 fileId, bool persistent, GSfsysCallback callback, u32 param6,
-    u32 param7, u32 *fileIds
-) {
+GSfsysRequest *GSfsys::createFsysRequest(GSfsysRequestType requestType,
+                                         u32 fsysId,
+                                         u32 fileId,
+                                         bool persistent,
+                                         GSfsysCallback callback,
+                                         u32 param6,
+                                         u32 param7,
+                                         u32 *fileIds) {
     GSfsysRequest *request = NULL;
     for (u32 i = 0; i < sLoadRequestPoolCount; i++) {
         if (sFsysRequestPool[i].mFsysId == 0) {
@@ -1220,18 +1229,22 @@ bool GSfsys::processFsysRequest(GSfsysRequest *request) {
     if (!request->mProcessed) {
         request->mProcessed = true;
         switch (request->mRequestType) {
-            case FSYS_REQUEST_CANCEL: cancelFsysLoad(request->mFsysId); return false;
+            case FSYS_REQUEST_CANCEL:     cancelFsysLoad(request->mFsysId); return false;
 
-            default:                  dequeueFsysRequest(request); return true;
+            default:                      dequeueFsysRequest(request); return true;
 
             case FSYS_REQUEST_LOAD:
             case FSYS_REQUEST_CACHE:
             case FSYS_REQUEST_SEEK_START:
             case FSYS_REQUEST_STREAM:
-                beginLoadFsys(
-                    request->mFsysId, request->mFileId, request->mRequestType, request->mPersistent, request->mCallback,
-                    request->_18, request->_1c, request->mFileIds
-                );
+                beginLoadFsys(request->mFsysId,
+                              request->mFileId,
+                              request->mRequestType,
+                              request->mPersistent,
+                              request->mCallback,
+                              request->_18,
+                              request->_1c,
+                              request->mFileIds);
                 return false;
         }
     } else if (getFsysLoadStatus(request->mFsysId) <= 0) {
@@ -1264,10 +1277,15 @@ void GSfsys::processNextFsysRequest() {
     }
 }
 
-bool GSfsys::submitFsysRequest(
-    GSfsysRequestType requestType, u32 fsysId, u32 fileId, bool persistent, GSfsysCallback callback, u32 param6,
-    u32 param7, s32 priority, u32 *fileIds
-) {
+bool GSfsys::submitFsysRequest(GSfsysRequestType requestType,
+                               u32 fsysId,
+                               u32 fileId,
+                               bool persistent,
+                               GSfsysCallback callback,
+                               u32 param6,
+                               u32 param7,
+                               s32 priority,
+                               u32 *fileIds) {
     if (!sInitialized) {
         return false;
     }
@@ -1504,10 +1522,14 @@ u32 GSfsys::fn_80249AA8() {
     return gFsysChunkSize;
 }
 
-bool GSfsys::readFsysStream(
-    u32 fsysId, u32 fileId, void *buffer, u32 length, u32 offset, GSfsysCallback userCallback, u32 userParam1,
-    u32 userParam2
-) {
+bool GSfsys::readFsysStream(u32 fsysId,
+                            u32 fileId,
+                            void *buffer,
+                            u32 length,
+                            u32 offset,
+                            GSfsysCallback userCallback,
+                            u32 userParam1,
+                            u32 userParam2) {
     if (!sInitialized) {
         return false;
     }

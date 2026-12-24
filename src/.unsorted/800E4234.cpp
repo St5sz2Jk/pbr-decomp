@@ -37,12 +37,6 @@
 
 #include "common.hpp"
 
-extern "C" {
-// TODO Replace with proper imports: two methods of GSrender, which belong in its header
-void fn_80234BF8(GSrender *render, f32 left, f32 top, f32 right, f32 bottom, f32 near, f32 far);
-void fn_802380BC(GSrender *render, GSvertexFormat *format);
-}
-
 /* 0x8047D604 */ Unk8047D604 lbl_8047D604;
 
 // TODO Sets up the first 0x2B records of a save: 0x25 with _545_7_6 at 0, then 6 with 1.
@@ -1187,9 +1181,9 @@ void fn_800E69A4(u32 id, BOOL arg1, BOOL arg2, BOOL arg3) {
     DCFlushRange(texture, size);
     fn_800E6984(GSrender::sInstance, enable);
     if (arg2) {
-        GStexture *work = fn_8023D974(0x130, 0xE4, 0x90, 0, 0, 0);
+        GStexture *work = fn_8023D974(0x130, 0xE4, GS_TF_RG5A3, 0, 0, false);
         freeTexture(slot);
-        lbl_8047D604._18[slot] = fn_8023D974(0x98, 0xE4, 0x90, 0, 0, 0);
+        lbl_8047D604._18[slot] = fn_8023D974(0x98, 0xE4, GS_TF_RG5A3, 0, 0, false);
         GStexture *target = lbl_8047D604._18[slot];
         model = fn_8003E1BC(fn_8003E15C());
         if (!model) {
@@ -1450,8 +1444,8 @@ void fn_800E7604(s16 handle, Unk802540F8 *element) {
             fn_80253EDC(handle, element, 6, &quad);
             if (!record->_544_0 && texture) {
                 fn_800D642C(GSrender::sInstance, true, true, false);
-                fn_80234BF8(GSrender::sInstance, 0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 100000.0f);
-                fn_802380BC(GSrender::sInstance, fn_8023CF1C(7));
+                GSrender::sInstance->fn_80234BF8(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 100000.0f);
+                GSrender::sInstance->fn_802380BC(fn_8023CF1C(7));
                 GSrender::sInstance->setTexture(0, texture);
                 GSrender::sInstance->setPrimitiveType(GX_QUADS);
                 GScolor<u8> shadow(0, 0, 0, 0.5f * element->_0c._5);
@@ -1592,8 +1586,8 @@ void fn_800E7604(s16 handle, Unk802540F8 *element) {
                 coords._0[0][1] = 0.7894737f;
                 if (texture) {
                     fn_800D642C(GSrender::sInstance, true, true, false);
-                    fn_80234BF8(GSrender::sInstance, 0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 100000.0f);
-                    fn_802380BC(GSrender::sInstance, fn_8023CF1C(7));
+                    GSrender::sInstance->fn_80234BF8(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 100000.0f);
+                    GSrender::sInstance->fn_802380BC(fn_8023CF1C(7));
                     GSrender::sInstance->setTexture(0, texture);
                     GSrender::sInstance->setPrimitiveType(GX_QUADS);
                     GScolor<u8> shadow(0, 0, 0, 0.5f * element->_0c._5);

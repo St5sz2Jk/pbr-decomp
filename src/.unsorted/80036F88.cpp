@@ -19,6 +19,7 @@
 #include "gs/GShierarchyModule.hpp"
 #include "gs/GSmath.hpp"
 #include "gs/GSmem.hpp"
+#include "gs/GSmenuModule.hpp"
 #include "gs/GSobject.hpp"
 #include "gs/GSscene.hpp"
 #include "gs/GSsceneData.hpp"
@@ -33,16 +34,7 @@
 
 #include "common.hpp"
 
-// TODO Defined by gs units that have no declaration for them yet.
-extern "C" {
-void fn_80203810(GSobject *object);
-void fn_8023E36C(GStexture *texture, GXTexWrapMode wrapS, GXTexWrapMode wrapT);
-}
-
 extern GSvec lbl_8049362C;
-// TODO The color white of GSrender.cpp. GSmaterial::fn_801E6F78 reads its first three bytes as flags: red, green and
-// blue keep the darker texel.
-extern const bool lbl_8063F6A4[4];
 
 // One bit for each of the first 9 animations of Unk80036F88::_004: position, rotation and scale. The code also reads it
 // for the 6 others, past its end.
@@ -555,7 +547,7 @@ void fn_800379A8(Unk80036F88 *object) {
             object->_C00 = new GSscene(object->_BFC);
             object->_C04 = object->_C00->getObject(0);
             if (object->_00 & 0x800) {
-                fn_80203810(object->_C04);
+                GSmenuModule::fn_80203810(object->_C04);
                 GShierarchyModule::fn_80200858(object->_C04);
             }
             GSvec rotation(0.f, 0.f, 0.f);
@@ -582,12 +574,12 @@ void fn_800379A8(Unk80036F88 *object) {
                         if (material == NULL) {
                             break;
                         }
-                        material->fn_801E6F78(baseTexture, spotTexture, object->_518, lbl_8063F6A4);
+                        material->fn_801E6F78(baseTexture, spotTexture, object->_518, (const bool *)&gColorWhite);
                         material = getMeshMaterial(object->_C04, 8);
                         if (material == NULL) {
                             break;
                         }
-                        material->fn_801E6F78(baseTexture, spotTexture, object->_518, lbl_8063F6A4);
+                        material->fn_801E6F78(baseTexture, spotTexture, object->_518, (const bool *)&gColorWhite);
                         break;
                     }
                     case 0x13C: object->_D89 = true; break;

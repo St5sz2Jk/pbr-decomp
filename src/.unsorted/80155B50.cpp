@@ -6,6 +6,7 @@
 #include ".unsorted/80250F18.hpp"
 #include "gs/GScache.hpp"
 #include "gs/GShierarchyModule.hpp"
+#include "gs/GSmenuModule.hpp"
 #include "gs/GSobject.hpp"
 #include "gs/GSrender.hpp"
 #include "gs/GSscene.hpp"
@@ -21,17 +22,6 @@
 #include <string.h>
 
 #include "common.hpp"
-
-// TODO Defined by GSmenuModule.cpp, which has no declaration for them yet.
-extern "C" {
-void fn_80203810(GSobject *object);
-GStexture *fn_80203A68(const u16 *text, u32 fontId, const GScolor<u8> *color, const GScolor<u8> *background);
-void fn_80203BFC(GStexture *texture);
-}
-
-// TODO The colors CLEAR and WHITE of GSrender.cpp.
-extern GScolor<u8> lbl_8063F69C;
-extern GScolor<u8> lbl_8063F6A4;
 
 // Number of frames in which the gauge moves, by Unk80155B50_014::_65.
 /* 0x8041E818 */ static f32 lbl_8041E818[] = {10.0f, 55.0f, 10.0f, 35.0f, 15.0f, 0.0f};
@@ -364,7 +354,7 @@ BOOL Unk80155B50::fn_801564E4(Unk80155B50_014 *gauge, s32 index) {
         return FALSE;
     }
     gauge->_08[index]->clearAnimation();
-    fn_80203810(gauge->_08[index]);
+    GSmenuModule::fn_80203810(gauge->_08[index]);
     GShierarchyModule::fn_80200858(gauge->_08[index]);
     return TRUE;
 }
@@ -372,11 +362,11 @@ BOOL Unk80155B50::fn_801564E4(Unk80155B50_014 *gauge, s32 index) {
 // TODO Name: draws the nickname of the Pokemon in a texture and puts it on the panel, in the frame that fits its size
 void Unk80155B50::fn_801565E4(Unk80155B50_014 *gauge, u32 arg1, const GScolor<u8> &color, BOOL outline) {
     if (gauge->_18) {
-        fn_80203BFC(gauge->_18);
+        GSmenuModule::fn_80203BFC(gauge->_18);
         gauge->_18 = NULL;
     }
     if (gauge->_14) {
-        fn_80203BFC(gauge->_14);
+        GSmenuModule::fn_80203BFC(gauge->_14);
         gauge->_14 = NULL;
     }
     GSnull *firstFrame = gauge->_08[0]->getNode(2);
@@ -401,7 +391,7 @@ void Unk80155B50::fn_801565E4(Unk80155B50_014 *gauge, u32 arg1, const GScolor<u8
     gauge->_1c[21] = 0;
     gauge->_1c[22] = 0;
     gauge->_1c[23] = 0;
-    GStexture *texture = fn_80203A68(gauge->_1c, 7, &color, &lbl_8063F69C);
+    GStexture *texture = GSmenuModule::fn_80203A68(gauge->_1c, 7, &color, &gColorClear);
     if (!texture) {
         return;
     }
@@ -448,8 +438,8 @@ void Unk80155B50::fn_801565E4(Unk80155B50_014 *gauge, u32 arg1, const GScolor<u8
         gauge->_08[0]->fn_801F8B40(gauge->_6c, &offset);
     }
     if (outline) {
-        if (color != lbl_8063F6A4) {
-            texture = fn_80203A68(gauge->_1c, 7, &lbl_8063F6A4, &lbl_8063F69C);
+        if (color != gColorWhite) {
+            texture = GSmenuModule::fn_80203A68(gauge->_1c, 7, &gColorWhite, &gColorClear);
             gauge->_18 = texture;
         }
         if (texture) {
@@ -485,7 +475,7 @@ void Unk80155B50::fn_801565E4(Unk80155B50_014 *gauge, u32 arg1, const GScolor<u8
 BOOL Unk80155B50::fn_80156B60() {
     GSvec position(10.f, 10.f, 10.f);
     if (!_010) {
-        _010 = new GSlight(GS_LIGHT_NODE_POINT, TRUE, TRUE, reinterpret_cast<const GXColor &>(lbl_8063F6A4));
+        _010 = new GSlight(GS_LIGHT_NODE_POINT, TRUE, TRUE, reinterpret_cast<const GXColor &>(gColorWhite));
         if (!_010) {
             return FALSE;
         }
@@ -663,11 +653,11 @@ void Unk80155B50::fn_80157524(Unk80155B50_014 *gauge) {
         }
     }
     if (gauge->_18) {
-        fn_80203BFC(gauge->_18);
+        GSmenuModule::fn_80203BFC(gauge->_18);
         gauge->_18 = NULL;
     }
     if (gauge->_14) {
-        fn_80203BFC(gauge->_14);
+        GSmenuModule::fn_80203BFC(gauge->_14);
         gauge->_14 = NULL;
     }
     if (gauge->_10) {

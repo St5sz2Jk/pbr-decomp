@@ -3665,7 +3665,7 @@ void fn_80101E88() {
         lbl_8063D530->_d8 = new GScamera();
     }
     GScamera *camera = lbl_8063D530->_d8;
-    lbl_8063D530->_dc = reinterpret_cast<GScamera *>(target->_c);
+    lbl_8063D530->_dc = target->_c;
     GSvec lookAt = lbl_8063D530->_dc->_1c4;
     GSvec eye = lbl_8063D530->_dc->_1ac;
     eye.x = 0.f;
@@ -3674,7 +3674,7 @@ void fn_80101E88() {
     lookAt.x = 0.f;
     lookAt.y = 0.f;
     lookAt.z = 0.f;
-    target->_c = reinterpret_cast<u32>(camera);
+    target->_c = camera;
     camera->setLookAt(eye, GSmath::sYAxis, lookAt);
     if ((camera->_104 & CAMERA_PROJECTION_MASK) == GS_CAMERA_PERSPECTIVE) {
         camera->_168 = 60.f;
@@ -3685,7 +3685,7 @@ void fn_80101E88() {
 // TODO Puts back the camera that fn_80101E88 replaced.
 void fn_80101FC4() {
     Unk80242A00 *target = static_cast<Unk80242A00 *>(GSrenderTarget::findTarget(4));
-    target->_c = reinterpret_cast<u32>(lbl_8063D530->_dc);
+    target->_c = lbl_8063D530->_dc;
     delete lbl_8063D530->_d8;
     lbl_8063D530->_d8 = NULL;
 }

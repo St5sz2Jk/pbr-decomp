@@ -13,13 +13,6 @@
 
 #include "common.hpp"
 
-extern "C" {
-// TODO Replace with proper imports: the constructor of GSvertexFormat, and a method of GSrender
-void *
-fn_8023C814(void *format, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9);
-void fn_802380BC(GSrender *render, GSvertexFormat *format);
-}
-
 // size: 0x8
 struct Unk8041E9B8 {
     /* 0x0 */ s16 _0;
@@ -1893,14 +1886,10 @@ u32 fn_8015C35C(s32 id) {
     return lbl_8041EA88[id];
 }
 
-// TODO Resets the drawing state; fn_8023C814 is the constructor of GSvertexFormat, not declared in gs yet.
+// TODO Resets the drawing state
 void Unk8048773C::fn_8015C46C() {
     _1A4 = NULL;
-    void *format = operator new(sizeof(GSvertexFormat));
-    if (format != NULL) {
-        format = fn_8023C814(format, 0, 3, 0, 0, 1, 5, 1, 1, 4);
-    }
-    _1A8 = (GSvertexFormat *)format;
+    _1A8 = new GSvertexFormat(GX_POS_XY, GX_S16, false, GX_NRM_XYZ, 1, GX_RGBA8, 1, GX_TEX_ST, GX_F32);
     _1AC = NULL;
     _1B0 = NULL;
     _1B4 = NULL;
@@ -2149,7 +2138,7 @@ void Unk8048773C::fn_8015D038(Unk8015AAF0 *track) {
     GSrender::sInstance->setTexture(0, texture);
     GSrender::sInstance->setCullMode(GX_CULL_BACK);
     GSrender::sInstance->setBlend(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
-    fn_802380BC(GSrender::sInstance, _1A8);
+    GSrender::sInstance->fn_802380BC(_1A8);
     GSrender::sInstance->setEfbUpdate(true, true, false);
     GSrender::sInstance->setAlphaCompare(true, GX_ALWAYS, 0);
     GSrender::sInstance->setZCompare(false, GX_LEQUAL);

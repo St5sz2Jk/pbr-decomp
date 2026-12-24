@@ -660,7 +660,7 @@ void fn_80105298() {
                     NodeAccess::setLocalTranslation(lbl_8063EF58, GSvec(0.f, 0.f, 0.f));
                     Unk80242A00 *target = static_cast<Unk80242A00 *>(GSrenderTarget::findTarget(2));
                     if (target) {
-                        GScamera *camera = reinterpret_cast<GScamera *>(target->_c);
+                        GScamera *camera = target->_c;
                         GSvec center(11.49f, 8.79f, 7.62f);
                         GSvec eye(9.48f, 8.04f, 75.85f);
                         camera->setLookAt(eye, GSmath::sYAxis, center);
@@ -6415,7 +6415,7 @@ void menuRootMenu::fn_80114B5C() {
     _0e8 = true;
     fn_80114A70(false);
     Unk80242A00 *target = static_cast<Unk80242A00 *>(GSrenderTarget::findTarget(2));
-    lbl_8063D540->_0fc = reinterpret_cast<GScamera *>(target->_c);
+    lbl_8063D540->_0fc = target->_c;
     lbl_8063D540->_100 = 0xFF;
     lbl_8063D540->_108 = 0xFF;
     fn_80114A70(true);
@@ -6427,7 +6427,7 @@ void menuRootMenu::fn_80114B5C() {
 void menuRootMenu::fn_80114CDC() {
     Unk80242A00 *target = static_cast<Unk80242A00 *>(GSrenderTarget::findTarget(2));
     if (lbl_8063D540->_0fc) {
-        target->_c = reinterpret_cast<u32>(lbl_8063D540->_0fc);
+        target->_c = lbl_8063D540->_0fc;
     }
     if (_0f4) {
         delete _0f4;
@@ -6471,11 +6471,11 @@ void menuRootMenu::fn_80114D94() {
         fn_80114B34(_0f0->getObject(i), visible);
     }
     Unk80242A00 *target = static_cast<Unk80242A00 *>(GSrenderTarget::findTarget(2));
-    lbl_8063D540->_0fc = reinterpret_cast<GScamera *>(target->_c);
+    lbl_8063D540->_0fc = target->_c;
     GSobject *object = _0f0->getObject(0);
     GScamera *camera = object->getCamera(0);
     if (camera) {
-        target->_c = reinterpret_cast<u32>(camera);
+        target->_c = camera;
     }
     object->startAnimation(1, 0, 0.f, 1.f, false, false, false);
     _0e8 = false;
@@ -6485,7 +6485,7 @@ void menuRootMenu::fn_80114D94() {
 void menuRootMenu::fn_80114F50() {
     Unk80242A00 *target = static_cast<Unk80242A00 *>(GSrenderTarget::findTarget(2));
     if (lbl_8063D540->_0fc) {
-        target->_c = reinterpret_cast<u32>(lbl_8063D540->_0fc);
+        target->_c = lbl_8063D540->_0fc;
     }
     if (_0f0) {
         delete _0f0;
@@ -6805,7 +6805,7 @@ void menuRootMenu::fn_80115ECC(s8 animId) {
     GSobject *object = _0f0->getObject(0);
     GScamera *camera = object->getCamera(0);
     if (camera) {
-        target->_c = reinterpret_cast<u32>(camera);
+        target->_c = camera;
     }
     object->startAnimation(animId, 0, 0.f, 1.f, false, false, false);
 }

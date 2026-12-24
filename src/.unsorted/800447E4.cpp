@@ -3,22 +3,17 @@
 #include ".unsorted/80158E50.hpp"
 #include ".unsorted/80249D38.hpp"
 #include "decomp.h"
+#include "gs/render/8023EA44.hpp"
 #include "main.hpp"
 
 #include <string.h>
 
 #include "common.hpp"
 
-extern "C" {
-// TODO Defined by a gs unit that has no header for it yet.
-void fn_8023EB58(void *arg0, void (*arg1)(), void (*arg2)(), s32 arg3, s32 arg4);
-}
-extern void *lbl_8063F778;
-
 /* 0x8063EAA8 */ static Unk8063EAA8 *lbl_8063EAA8;
 
-static void fn_80044850();
-static void fn_80044884();
+static void fn_80044850(f32 deltaTime);
+static void fn_80044884(GScamera *camera);
 
 // TODO Name: creates the manager and registers its callbacks
 void fn_800447E4() {
@@ -26,7 +21,7 @@ void fn_800447E4() {
         delete lbl_8063EAA8;
     }
     lbl_8063EAA8 = new Unk8063EAA8;
-    fn_8023EB58(lbl_8063F778, fn_80044850, fn_80044884, 3, 0xc);
+    GSprocessModule::getInstance()->fn_8023EB58(fn_80044850, fn_80044884, 3, 0xc);
 }
 
 // TODO Name: getter of the manager
@@ -35,14 +30,14 @@ Unk8063EAA8 *fn_80044848() {
 }
 
 // TODO Name: per-frame update callback
-static void fn_80044850() {
+static void fn_80044850(f32 deltaTime) {
     if (lbl_8063EAA8 != NULL) {
         lbl_8063EAA8->fn_80044908(fn_8000739C());
     }
 }
 
 // TODO Name: draw callback
-static void fn_80044884() {
+static void fn_80044884(GScamera *camera) {
     if (lbl_8063EAA8 != NULL) {
         lbl_8063EAA8->fn_80044990();
     }

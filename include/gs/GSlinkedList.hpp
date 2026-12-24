@@ -40,10 +40,18 @@ struct GSsinglyLinkedList {
         return mHead == NULL;
     }
 
+    GSlistNode *getHead() const {
+        return mHead;
+    }
+
+    static GSlistNode *getNext(GSlistNode *node) {
+        return node->sll.mNext;
+    }
+
     void clear() {
-        GSlistNode *curr = mHead;
+        GSlistNode *curr = getHead();
         while (curr) {
-            GSlistNode *next = curr->sll.mNext;
+            GSlistNode *next = getNext(curr);
             GSlinkedList::freeNode(curr);
             curr = next;
         }
@@ -169,6 +177,8 @@ struct GSdoublyLinkedList {
             return;
         }
 
+        GSlistNode *next;
+        GSlistNode *prev;
         GSlistNode *node = mHead;
 
         if (!node) {
@@ -186,8 +196,8 @@ struct GSdoublyLinkedList {
             return;
         }
 
-        GSlistNode *next = node->dll.mNext;
-        GSlistNode *prev = node->dll.mPrev;
+        next = node->dll.mNext;
+        prev = node->dll.mPrev;
 
         if (prev) {
             prev->dll.mNext = next;

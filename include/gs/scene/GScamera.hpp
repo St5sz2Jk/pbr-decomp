@@ -64,6 +64,13 @@ public: // TODO Make private
 
     static void fn_801DEEF8(GSanimationObject *animObj, GSchannelData *channel, f32 cursor, bool blend);
 
+    // TODO Name; whether the matrices have to be computed again
+    bool isDirty() const {
+        return ((_104 & CAMERA_FLAG_WIDESCREEN_APPLIED) != 0) != GSvideo::getInstance()->get_7a() ||
+               checkFlag(1 << 0) || _1d0 != NULL ||
+               (_104 & (CAMERA_FLAG_PROJECTION_DIRTY | CAMERA_FLAG_VIEW_DIRTY)) != 0;
+    }
+
     void setLookAt(const GSvec &eye, const GSvec &up, const GSvec &target) {
         _1ac = eye;
         _1b8 = up;

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "gs/GSmath.hpp"
+
 #include <revolution/gx.h>
 #include <revolution/os.h>
 #include <revolution/sc.h>
@@ -116,12 +118,21 @@ public:
     virtual ~GSvideo();
 
     void getRenderDimensions(u16 *width, u16 *height) const {
-        if (width) {
+        if (width != NULL) {
             *width = mRenderMode.fbWidth;
         }
-        if (height) {
+        if (height != NULL) {
             *height = mRenderMode.efbHeight;
         }
+    }
+
+    GSvec2 getRenderSize() const {
+        return GSvec2(mRenderMode.fbWidth, mRenderMode.efbHeight);
+    }
+
+    // GX's layout: x, y, width, height, near, far
+    const f32 *getViewport() const {
+        return &_a8.fval;
     }
 
     bool getHomeMenuActive() const {
@@ -172,6 +183,23 @@ public:
         mRetraceCallback = callback;
     }
 
+    // TODO Names
+    static f32 getScreenWidth() {
+        return sInstance ? (f32)sInstance->mRenderMode.fbWidth : 640.f;
+    }
+
+    static f32 getScreenHeight() {
+        return sInstance ? (f32)sInstance->mRenderMode.efbHeight : 480.f;
+    }
+
+    static u16 getScreenWidthU16() {
+        return sInstance ? __OSf32tou16(sInstance->mRenderMode.fbWidth) : 640;
+    }
+
+    static u16 getScreenHeightU16() {
+        return sInstance ? __OSf32tou16(sInstance->mRenderMode.efbHeight) : 480;
+    }
+
     static GSvideo *getInstance() {
         return sInstance;
     }
@@ -184,7 +212,7 @@ public:
     void fn_8023F4B8();
     void prepareCopyDisp();
     void copyDisp(GSxfbHandle *);
-    void fn_8023F5E8(GStexture *texture, u32 format, u32 arg2, u32 arg3);
+    void fn_8023F5E8(GStexture *texture, u32 format, u32 halfSize, u32 clear);
     void fn_8023F778();
     bool fn_8023F858(VideoFormat, u32, u32, u32);
     void fn_8023FB04(bool);

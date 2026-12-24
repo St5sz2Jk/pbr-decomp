@@ -44,11 +44,11 @@ public: // TODO(samm) Make private(?)
     /* 0x07 */ u8 mFlags;
     /* 0x08 */ GStextureFormat mTextureFormat;
     /* 0x0c */ GStextureFormat mPaletteFormat;
-    /* 0x10 */ u32 mWrapS;
-    /* 0x14 */ u32 mWrapT;
+    /* 0x10 */ GXTexWrapMode mWrapS;
+    /* 0x14 */ GXTexWrapMode mWrapT;
     /* 0x18 */ GXTexFilter mMinFilter;
     /* 0x1c */ GXTexFilter mMagFilter;
-    /* 0x20 */ u32 mFilterFlags;
+    /* 0x20 */ s32 mFilterFlags;
     /* 0x24 */ void *_24;
     /* 0x28 */ void *mMipmaps[GS_TEX_MAX_MIPMAPS];
     /* 0x48 */ void *mTlutData;
@@ -57,10 +57,7 @@ public: // TODO(samm) Make private(?)
     /* 0x54 */ GXTexObj mTexObj;
     /* 0x74 */ GXTlutObj mTlutObj;
 
-private:
     bool isCompatibleFormat(GStextureFormat format) const;
-
-public:
     void fn_8023E2D0();
     void *getMipmap(u8 index) const;
     void flush();
@@ -79,8 +76,11 @@ public:
 
 // TODO(samm) Move somewhere appropriate
 GStexture *fn_8023D6CC(void *arg0);
-GStexture *fn_8023D974(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5);
-void fn_8023E3C8(GStexture *texture, GXTexFilter minFilter, GXTexFilter magFilter, u32 flags);
+GStexture *fn_8023D974(u16 width, u16 height, GStextureFormat format, s32 paletteFormat, u8 levels, bool arg5);
+BOOL fn_8023DF24(
+    GStexture *texture, u16 width, u16 height, void *data, GStextureFormat format, s32 paletteFormat, u8 levels);
+void fn_8023E36C(GStexture *texture, GXTexWrapMode wrapS, GXTexWrapMode wrapT);
+void fn_8023E3C8(GStexture *texture, GXTexFilter minFilter, GXTexFilter magFilter, s32 flags);
 u8 *fn_8023E434(GStexture *texture, u32 arg1);
 void fn_8023E6F0(GStexture *texture);
 void fn_8023E88C(GStexture *texture);

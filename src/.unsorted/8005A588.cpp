@@ -18,13 +18,6 @@
 
 #include "common.hpp"
 
-extern "C" {
-// TODO Replace with proper imports: the constructor of GSvertexFormat, and a method of GSrender
-void *
-fn_8023C814(void *format, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9);
-void fn_802380BC(GSrender *render, GSvertexFormat *format);
-}
-
 // Number of common textures of a language.
 #define COMMON_TEXTURE_COUNT 79
 
@@ -205,11 +198,8 @@ void fn_8005A588() {
 
 // TODO Name: makes the vertex format of the quads that fn_8005AF78 draws.
 void fn_8005A994() {
-    void *format = operator new(sizeof(GSvertexFormat));
-    if (format != NULL) {
-        format = fn_8023C814(format, 0, 4, 0, 0, 1, 5, 1, 1, 4);
-    }
-    lbl_8063D4B0->mVertexFormat = static_cast<GSvertexFormat *>(format);
+    lbl_8063D4B0->mVertexFormat =
+        new GSvertexFormat(GX_POS_XY, GX_F32, false, GX_NRM_XYZ, 1, GX_RGBA8, 1, GX_TEX_ST, GX_F32);
 }
 
 // TODO Name: returns a common texture. Those of a button are for the control type of fn_8015F690.
@@ -370,7 +360,7 @@ void fn_8005AF78(GStexture *texture, Unk80058FD4 *quad, u32 color, Unk8005AF78 *
     GSrender::sInstance->setTexture(0, texture);
     GSrender::sInstance->setCullMode(GX_CULL_BACK);
     GSrender::sInstance->setBlend(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
-    fn_802380BC(GSrender::sInstance, lbl_8063D4B0->mVertexFormat);
+    GSrender::sInstance->fn_802380BC(lbl_8063D4B0->mVertexFormat);
     GSrender::sInstance->setEfbUpdate(true, true, false);
     GSrender::sInstance->setAlphaCompare(true, GX_ALWAYS, 0);
     GSrender::sInstance->setZCompare(false, GX_LEQUAL);
