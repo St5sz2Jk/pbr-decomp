@@ -114,6 +114,7 @@ u32 fn_80226868(gsapi::FloorManager *obj);
 AppScript *fn_80226910(gsapi::FloorManager *obj);
 }
 
+GSthreadHandle *fn_802275F8(void *(*func)(void *), void *userParam, u32 stackSize, OSPriority priority, u16 attributes);
 BOOL fn_80226700(gsapi::FloorManager *arg0, u32 arg1);
 BOOL fn_8022673C(gsapi::FloorManager *arg0);
 void fn_80226A68(gsapi::FloorManager *arg0);

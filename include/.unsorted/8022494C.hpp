@@ -31,8 +31,13 @@ private:
 public:
     /* 0x0C */ // vtable
     CChank();
-    virtual ~CChank();
+    virtual ~CChank() {}
 
     const Unk8022494CChunk *fn_80224964(const char *tag, s32 index);
+    // TODO Name; returns the size of the file
+    u32 getFileSize() const {
+        return mFile->mSize;
+    }
+
     bool fn_80224A00(const Unk8022494CHeader *file, const char *tag);
 };

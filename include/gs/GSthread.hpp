@@ -1,7 +1,15 @@
 #pragma once
 
-#include <revolution/types.h>
 #include <revolution/os.h>
+#include <revolution/types.h>
+#include <string.h>
+
+// TODO Name; a parameter of a thread
+union GSthreadParam {
+    void *asPointer;
+    s32 asInt;
+    u64 asU64;
+};
 
 // size: 0x370
 struct GSthreadHandle {
@@ -10,11 +18,17 @@ struct GSthreadHandle {
     /* 0x318 */ void *mStack;
     /* 0x31c */ vu32 mFlags;
     /* 0x320 */ u32 mID;
-    u8 unk1[0x24];
-    /* 0x348 */ bool _348;
-    u8 unk2[0x1f];
+    u8 unk1[0x4];
+    /* 0x328 */ GSthreadParam mParams[4];
+    /* 0x348 */ char mName[0x20];
     /* 0x368 */ GSthreadHandle *mNext;
     u8 unk3[0x4];
+
+    void setName(const char *name) {
+        if (name != NULL) {
+            strncpy(mName, name, sizeof(mName));
+        }
+    }
 
     void clearFlags();
     void sleepThread();
@@ -38,7 +52,8 @@ public:
     GSthreadManager(u32 poolCount);
 
     GSthreadHandle *getFreeThreadHandle();
-    GSthreadHandle *createThread(u32 threadID, void *(*func)(void *), void *userParam, u32 stackSize, OSPriority priority, u16 attributes);
+    GSthreadHandle *createThread(
+        u32 threadID, void *(*func)(void *), void *userParam, u32 stackSize, OSPriority priority, u16 attributes);
     void update();
     void suspendThread(u32 threadID);
     void resumeThread(u32 threadID);
@@ -51,6 +66,6 @@ public:
 };
 
 namespace GSthread {
-    void threadTaskCallback(u32 taskID, void *userParam);
-    void init(u32 poolCount);
-};
+void threadTaskCallback(u32 taskID, void *userParam);
+void init(u32 poolCount);
+}; // namespace GSthread

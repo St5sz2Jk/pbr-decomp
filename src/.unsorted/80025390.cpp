@@ -580,7 +580,7 @@ s32 AppScript::fn_80229E9C(s32 command, Unk8022DD34 *args, Unk8022DD34 *result) 
 }
 
 // TODO Name; gives the value of a variable that the engine defines: an object without data, or an array of the script.
-s32 AppScript::fn_80229EA4(Unk8022DD34 *result, s32 id) {
+s32 AppScript::fn_80229EA4(Unk8022DD34 *result, s32 id, s32 component) {
     switch (id) {
         case 0x84:
             result->_0 = 0x10;
@@ -616,7 +616,7 @@ s32 AppScript::fn_80229EA4(Unk8022DD34 *result, s32 id) {
 }
 
 // TODO Name
-s32 AppScript::fn_80229EAC() {
+s32 AppScript::fn_80229EAC(Unk8022DD34 *value, s32 id, s32 component) {
     return 0;
 }
 

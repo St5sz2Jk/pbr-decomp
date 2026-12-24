@@ -48,5 +48,3 @@ bool CChank::fn_80224A00(const Unk8022494CHeader *file, const char *tag) {
     }
     return true;
 }
-
-CChank::~CChank() {}

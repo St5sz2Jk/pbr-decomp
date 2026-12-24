@@ -1,11 +1,11 @@
 #include "gs/GSthread.hpp"
 
-#include "common.hpp"
 #include "gs/GSmem.hpp"
 #include "gs/GStask.hpp"
 
 #include <revolution/os.h>
 
+#include "common.hpp"
 
 /* lbl_8063F600 */ GSthreadManager *GSthreadManager::sInstance;
 
@@ -44,8 +44,7 @@ GSthreadHandle *GSthreadManager::getFreeThreadHandle() {
 }
 
 GSthreadHandle *GSthreadManager::createThread(
-    u32 threadID, void *(*func)(void *), void *param, u32 stackSize, OSPriority priority, u16 attributes
-) {
+    u32 threadID, void *(*func)(void *), void *param, u32 stackSize, OSPriority priority, u16 attributes) {
     GSthreadHandle *threadHandle = getFreeThreadHandle();
     if (threadHandle == NULL) {
         return NULL;
@@ -190,7 +189,7 @@ void GSthreadHandle::resetHandle() {
     }
     mFlags = 0;
     mID = 0;
-    _348 = false;
+    mName[0] = '\0';
 }
 
 void GSthreadHandle::resumeThread() {

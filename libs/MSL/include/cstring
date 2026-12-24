@@ -32,6 +32,7 @@ namespace std {
 
     using ::strcmpi;
     using ::stricmp;
+    using ::strcasecmp;
     using ::strnicmp;
 }  // namespace std
 

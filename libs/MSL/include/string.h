@@ -32,6 +32,7 @@ int strncmp(const char* s1, const char* s2, size_t length);
 size_t strcspn(const char* s1, const char* s2);
 
 int stricmp(const char* dst, const char* src);
+int strcasecmp(const char* s1, const char* s2);
 int strnicmp(const char* s1, const char* s2, size_t length);
 int strcmpi(const char* s1, const char* s2);
 

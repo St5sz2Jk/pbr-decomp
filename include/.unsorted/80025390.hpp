@@ -8,17 +8,6 @@
 
 #include <revolution/types.h>
 
-// State of the GSscript interpreter that runs a script.
-// size: >= 0x144
-struct Unk8002A3F4 {
-    /* 0x000 */ u8 _unk0[0x10];
-    // Value returned to the script by the current command
-    /* 0x010 */ Unk8022DD34 _10;
-    /* 0x018 */ u8 _unk18[0x120];
-    // The vector of _10, when it is one
-    /* 0x138 */ GSvec _138;
-};
-
 // Name known from RTTI; derives from GSscript::Tiga.
 // size: 0xAA0
 class AppScript : public GSscript::Tiga {
@@ -38,8 +27,8 @@ public:
     // vtable pointer: 0x988
     /* 0x08 */ virtual s32 fn_80229E94(s32 type, s32 command, Unk8022DD34 *args, Unk8022DD34 *result);
     /* 0x0C */ virtual s32 fn_80229E9C(s32 command, Unk8022DD34 *args, Unk8022DD34 *result);
-    /* 0x10 */ virtual s32 fn_80229EA4(Unk8022DD34 *result, s32 id);
-    /* 0x14 */ virtual s32 fn_80229EAC();
+    /* 0x10 */ virtual s32 fn_80229EA4(Unk8022DD34 *result, s32 id, s32 component);
+    /* 0x14 */ virtual s32 fn_80229EAC(Unk8022DD34 *value, s32 id, s32 component);
     /* 0x18 */ virtual void fn_8022D708(CChank *blocks);
     /* 0x1C */ virtual void fn_8022D704();
     /* 0x20 */ virtual ~AppScript();
@@ -47,8 +36,8 @@ public:
     // Out of line in unit 800284B0 as fn_8002A3F4.
     void setResult(const GSvec &value) {
         _914->_138 = value;
-        _914->_10._4.asVec = &_914->_138;
-        _914->_10._0 = 4;
+        _914->_10[0]._4.asVec = &_914->_138;
+        _914->_10[0]._0 = 4;
     }
 };
 

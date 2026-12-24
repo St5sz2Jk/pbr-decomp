@@ -21,6 +21,7 @@ namespace std {
     using ::strtol;
     using ::strtoull;
 
+    using ::atof;
     using ::atoi;
     using ::atol;
 

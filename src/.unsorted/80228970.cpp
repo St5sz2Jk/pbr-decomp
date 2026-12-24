@@ -15,7 +15,7 @@ s32 fn_80228970(u32 a) {
     return result;
 }
 
-// TODO role: builds four (1, value) pairs from the last four arguments and passes them to fn_8022A6A4
+// TODO role: builds four (1, value) pairs from the last four arguments and passes them to the function a of the script
 u32 fn_8022898C(u32 a, u32 b, u32 c, u32 d, u32 e) {
     GSscript::Tiga *p;
     if (fn_80228970(a) == 1) {
@@ -26,17 +26,17 @@ u32 fn_8022898C(u32 a, u32 b, u32 c, u32 d, u32 e) {
     if (p == NULL) {
         return 0;
     }
-    Unk8022898C x[4];
-    x[0]._00 = 1;
-    x[0]._04 = b;
-    x[1]._00 = 1;
-    x[1]._04 = c;
-    x[2]._00 = 1;
-    x[2]._04 = d;
-    x[3]._00 = 1;
-    x[3]._04 = e;
-    u32 result = fn_8022A6A4(p, a, x, 4, 0);
-    lbl_8063F658 = fn_8022CFB8(p, result);
+    Unk8022DD34 x[4];
+    x[0]._0 = 1;
+    x[0]._4.asInt = b;
+    x[1]._0 = 1;
+    x[1]._4.asInt = c;
+    x[2]._0 = 1;
+    x[2]._4.asInt = d;
+    x[3]._0 = 1;
+    x[3]._4.asInt = e;
+    u32 result = p->fn_8022A6A4(a, x, 4, NULL);
+    lbl_8063F658 = p->fn_8022CFB8(result);
     return result;
 }
 

@@ -27,6 +27,7 @@ unsigned long long int strtoull(const char* str, char** endptr, int base);
 double strtod(const char* str, char** endptr);
 
 int atoi(const char* str);
+double atof(const char *);
 long atol(const char* str);
 
 char* itoa(int val, char* buffer, int radix);
