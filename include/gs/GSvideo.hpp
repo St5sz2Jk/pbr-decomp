@@ -1,5 +1,7 @@
 #pragma once
 
+#include "gs/GSmath.hpp"
+
 #include <revolution/gx.h>
 #include <revolution/os.h>
 #include <revolution/sc.h>
@@ -122,6 +124,10 @@ public:
         if (height != NULL) {
             *height = mRenderMode.efbHeight;
         }
+    }
+
+    GSvec2 getRenderSize() const {
+        return GSvec2(mRenderMode.fbWidth, mRenderMode.efbHeight);
     }
 
     bool getHomeMenuActive() const {

@@ -45,6 +45,23 @@ public:
         }
     }
 
+    // TODO Name; the inverse of the top matrix
+    const GSmtx &getInverseMtx() {
+        if ((mHead->mFlags & (1 << 0))) {
+            mHead->_34 = mHead->mPosMtx.inverse();
+            mHead->mFlags &= ~(1 << 0);
+        }
+        return mHead->_34;
+    }
+
+    // TODO Name; sets the top matrix and the ones that are computed from it
+    void setMatrices(const GSmtx &posMtx, const GSmtx &invMtx, const GSmtx &nrmMtx) {
+        mHead->mPosMtx = posMtx;
+        mHead->_34 = invMtx;
+        mHead->mNrmMtx = nrmMtx;
+        mHead->mFlags |= (1 << 2);
+    }
+
     void _unkFunc_1();
 
     // TODO Name; sets the top matrix to identity

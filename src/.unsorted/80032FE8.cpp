@@ -15,9 +15,6 @@
 
 #include "common.hpp"
 
-// TODO Defined by a gs unit that has no header for it yet.
-extern "C" f32 *fn_802352BC(GSrender *render);
-
 /* 0x8063EA58 */ Unk80033090 *lbl_8063EA58;
 
 // Below, a script command is a function that fn_8002ABE8 calls for one of its command numbers,
@@ -165,7 +162,7 @@ void fn_800334A0(Unk80033090 *manager, f32 deltaTime) {
         f32 sx;
         f32 sy;
         f32 sz;
-        f32 *viewport = fn_802352BC(GSrender::sInstance);
+        f32 *viewport = GSrender::sInstance->fn_802352BC();
         GXProject(target.x, target.y, target.z, camera->_1d4, camera->_14c, viewport, &sx, &sy, &sz);
         lbl_8063F410->_444 = sz > 0.f ? sz : -sz;
     }

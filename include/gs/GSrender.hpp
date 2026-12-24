@@ -822,6 +822,30 @@ public:
         mState->_0 |= (1 << 6);
     }
 
+    // TODO Name; sets the range of the projection that the fog is computed for
+    void setFogProjection(f32 nearZ, f32 farZ) {
+        mState->mCurr.mFogNearZ = abs(nearZ);
+        mState->mCurr.mFogFarZ = abs(farZ);
+
+        if (mState->mCurr.mFogEnable) {
+            if (mState->mCurr.mFogRangeAdjEnable) {
+                mState->_64 |= (1 << 8);
+            }
+            mState->_64 |= (1 << 6);
+            mState->_0 |= (1 << 6);
+        }
+    }
+
+    // TODO Name; the projection has changed, and no longer belongs to a camera
+    void setProjectionDirty() {
+        mState->_4 |= (1 << 5);
+        mState->_0 |= (1 << 0);
+        _16ec = NULL;
+    }
+
+    void setOrtho(GSrenderState *state, const GSmtx44 &mtx, f32 nearZ, f32 farZ);
+    void setProjection(const f32 *projection, f32 nearZ, f32 farZ);
+
     void setFog(GXFogType type, f32 startZ, f32 endZ, const GScolor<u8> *color) {
         mState->mCurr.mFogType = type;
         mState->mCurr.mFogStartZ = startZ;
@@ -1052,8 +1076,17 @@ public:
     void fn_80232770();
     void fn_802327E8();
 
-    void fn_8023352C(u32 nVerts);
+    void fn_8023352C(u16 nVerts);
     void fn_80233580();
+    // TODO Names; draw one of GX's shapes with the current settings
+    void fn_802335FC();
+    void fn_80233620(u8 sides);
+    void fn_80233654();
+    void fn_80233678();
+    void fn_8023369C();
+    void fn_802336C0(f32 radius, u8 ringCount, u8 tubeCount);
+    void fn_80233714(u8 sectors, u8 stacks);
+    void fn_80233758(u8 depth);
     void callDisplayList(GSdisplayList *displayList);
     void configureColorChannel(u32 channel,
                                u32 chanFlags,
@@ -1068,15 +1101,18 @@ public:
     void loadMatrix(u32 id, GSmtx *mtx, bool loadNrm);
     void setTexCoordGen(u8 texCoord, u8 type, u8 src, u32 texMtx, bool normalize, u32 postMtx);
     void fn_80234BF8(f32 left, f32 top, f32 right, f32 bottom, f32 near, f32 far);
-    void fn_80234FE0(f32, f32, f32, f32, f32, f32);
+    void fn_80234DF8(f32 left, f32 top, f32 right, f32 bottom, f32 near, f32 far);
+    void fn_80234FE0(f32 left, f32 top, f32 right, f32 bottom, f32 near, f32 far);
+    s32 fn_80232D24(GSvec *dst, const GSvec *points, u32 count);
     // TODO Names; viewport is GX's f32[6] (x, y, width, height, near, far)
-    s32 fn_80232FB8(const f32 *viewport, GScamera *camera, GSvec *dst, const GSvec *points, u32 count);
+    s32 fn_80232FB8(f32 *viewport, GScamera *camera, GSvec *dst, const GSvec *points, u32 count);
     s32 fn_80233220(const f32 *viewport, const GSvec *points, u32 count);
     void fn_802332DC(GScamera *camera);
     void setIndTexMtx(GXIndTexMtxID id, const f32 mtx[2][3], s8 scaleExp);
     void fn_8023481C(bool clearColor, bool clearAlpha, bool clearZ);
     void fn_80235178(bool, u16 origX, u16 origY, u16 width, u16 height);
     void fn_80235204(u32, f32, f32, f32, f32);
+    f32 *fn_802352BC();
     void fn_80237794(u32);
     void fn_80237798(u32);
 
@@ -1128,6 +1164,34 @@ void fn_80232394();
 GSvertexFormat *fn_8023CF1C(u32 arg0);
 
 #include "gs/render/GSmodelViewStack.hpp"
+
+// TODO Name
+inline void GSrender::setOrtho(GSrenderState *state, const GSmtx44 &mtx, f32 nearZ, f32 farZ) {
+    mState->mCurr.mProjectionType = GX_ORTHOGRAPHIC;
+    state->mCurr.mProjectionParams[1] = mtx(0, 0);
+    state->mCurr.mProjectionParams[2] = mtx(0, 3);
+    state->mCurr.mProjectionParams[3] = mtx(1, 1);
+    state->mCurr.mProjectionParams[4] = mtx(1, 3);
+    state->mCurr.mProjectionParams[5] = mtx(2, 2);
+    state->mCurr.mProjectionParams[6] = mtx(2, 3);
+    mModelViewStack->_unkFunc_2();
+    setFogProjection(nearZ, farZ);
+    setProjectionDirty();
+}
+
+// TODO Name; projection has the layout that GXGetProjectionv uses
+inline void GSrender::setProjection(const f32 *projection, f32 nearZ, f32 farZ) {
+    GSrenderState *state = mState;
+    state->mCurr.mProjectionType = (GXProjectionType)projection[0];
+    state->mCurr.mProjectionParams[1] = projection[1];
+    state->mCurr.mProjectionParams[2] = projection[2];
+    state->mCurr.mProjectionParams[3] = projection[3];
+    state->mCurr.mProjectionParams[4] = projection[4];
+    state->mCurr.mProjectionParams[5] = projection[5];
+    state->mCurr.mProjectionParams[6] = projection[6];
+    setFogProjection(nearZ, farZ);
+    setProjectionDirty();
+}
 
 inline void GSrender::setNormalMtx(GSmtx *mtx) {
     GSmodelViewStack *modelViewStack = getModelViewStack();

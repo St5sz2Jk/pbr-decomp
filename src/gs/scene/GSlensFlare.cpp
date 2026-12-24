@@ -18,11 +18,6 @@
 #define MAX_LENS_FLARES 4
 #define OCCLUSION_SAMPLES 20
 
-extern "C" {
-f32 *fn_802352BC(GSrender *render);
-s32 fn_80232D24(GSrender *render, GSvec *screenPos, const GSvec *pos, s32 arg3);
-}
-
 /* 0x804918C0 */ static _UnkLensFlareStruct_1 *lbl_804918C0[MAX_LENS_FLARES];
 
 // TODO(samm) #define the start of logical memory somewhere
@@ -271,7 +266,7 @@ void GSlensFlare::fn_80236AE4(GScamera *camera) {
     GSrenderPass *pass = GSrenderPass::getActiveRenderPass();
     isPass9 = (pass ? pass->get_0() : 0) == 9;
 
-    viewport = fn_802352BC(GSrender::sInstance);
+    viewport = GSrender::sInstance->fn_802352BC();
 
     BOOL fogEnabled = GSrender::sInstance->isFogEnabled();
     if (fogEnabled) {
@@ -299,7 +294,7 @@ void GSlensFlare::fn_80236AE4(GScamera *camera) {
             center.z = 0.f;
         }
 
-        vis = fn_80232D24(GSrender::sInstance, &screenPos, &flare->mPosition, 1);
+        vis = GSrender::sInstance->fn_80232D24(&screenPos, &flare->mPosition, 1);
         if (vis == -1) {
             continue;
         }
@@ -507,7 +502,7 @@ void GSlensFlare::fn_80236AE4(GScamera *camera) {
             // The point mirrored through the camera
             delta = eye - flare->mPosition;
             delta += eye;
-            if (fn_80232D24(GSrender::sInstance, &screenPos, &delta, 1) != 2) {
+            if (GSrender::sInstance->fn_80232D24(&screenPos, &delta, 1) != 2) {
                 continue;
             }
 

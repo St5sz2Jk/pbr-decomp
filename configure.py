@@ -967,7 +967,7 @@ config.libs = [
             Object(Matching, "gs/render/GSrender.cpp"),
             Object(Matching, "gs/render/8023234C.cpp"),
             Object(Matching, "gs/render/8023283C.cpp"),
-            Object(NonMatching, "gs/render/80232D24.cpp"),
+            Object(Matching, "gs/render/80232D24.cpp"),
             Object(Matching, "gs/render/802353F8.cpp"),
             Object(Matching, "gs/render/GSrenderLight.cpp"),
             Object(Matching, "gs/render/80235A74.cpp"),
