@@ -167,6 +167,11 @@ public:
         _83 = value;
     }
 
+    // TODO Name; counts the retraces
+    u32 get_88() {
+        return _88;
+    }
+
     u8 getRefreshRate() {
         return mRefreshRate;
     }
