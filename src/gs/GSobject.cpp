@@ -1312,7 +1312,7 @@ bool GSobject::fn_801F6AFC(GScamera *camera, GSlight *light) {
         if (!child->checkFlag(1 << 0)) {
             continue;
         }
-        u16 childModelCount = child->getModelCount();
+        u16 childModelCount = child->mModelCount;
         for (i = 0; i < childModelCount; i++) {
             GSmodel *model = child->getModel(i);
             if (!model) {
