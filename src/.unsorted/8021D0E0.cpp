@@ -5,8 +5,6 @@
 
 #include "common.hpp"
 
-extern GSrenderTarget *lbl_8063F730; // the current render target
-
 /* 0x8063F550 */ static GSeffect *lbl_8063F550; // the first effect
 
 GSeffect::GSeffect() {
@@ -80,12 +78,7 @@ void fn_8021D294(GScamera *camera) {
 
     for (GSeffect *effect = lbl_8063F550; effect; effect = effect->_0) {
         if (effect->_8) {
-            u32 key;
-            if (!lbl_8063F730) {
-                key = 0;
-            } else {
-                key = lbl_8063F730->fn_getCurrentKey();
-            }
+            u32 key = GSrenderTarget::getActiveKey();
             if (effect->_4 == key) {
                 effect->_unkVirtual_4(camera);
             }

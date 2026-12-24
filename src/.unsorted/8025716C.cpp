@@ -19,8 +19,6 @@
 // number of samples in a voice buffer, which holds 40 ms of sound
 #define VOICE_BUFFER_LENGTH(frequency) OSRoundUp32B((u32)((frequency) * 40 / 1000.0f + 0.5f))
 
-extern GSrenderTarget *lbl_8063F730;
-
 static Unk8025716C *sPlayers;
 static u16 sNumPlayers;
 static bool sInitialized;
@@ -974,10 +972,10 @@ void GSmovieModule::fn_80236AE4(GScamera *camera) {
     bool first;
     bool viewportChanged;
     bool drawn;
-    if (!lbl_8063F730) {
+    if (!GSrenderTarget::getActiveTarget()) {
         pass = 0;
     } else {
-        pass = lbl_8063F730->fn_getCurrentKey();
+        pass = GSrenderTarget::getActiveTarget()->fn_getCurrentKey();
     }
 
     player = sPlayers;
