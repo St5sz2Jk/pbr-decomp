@@ -130,6 +130,11 @@ public:
         return GSvec2(mRenderMode.fbWidth, mRenderMode.efbHeight);
     }
 
+    // GX's layout: x, y, width, height, near, far
+    const f32 *getViewport() const {
+        return &_a8.fval;
+    }
+
     bool getHomeMenuActive() const {
         return mHomeMenuActive;
     }

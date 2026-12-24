@@ -939,14 +939,14 @@ config.libs = [
             Object(NonMatching, "gs/GSnand.cpp"),  # 801DCE6C
             Object(Matching, "gs/scene/GSanimationPlayer.cpp"),  # 801DD5C8
             Object(Matching, "gs/scene/GSanimationObject.cpp"),  # 801DD8C0
-            Object(NonMatching, "gs/scene/GScamera.cpp"),
+            Object(Matching, "gs/scene/GScamera.cpp"),
             Object(NonMatching, "gs/scene/GSvolume.cpp"),
             Object(NonMatching, "gs/GSsceneData.cpp"),  # 801E0A54
             Object(Matching, "gs/scene/GSjoint.cpp"),
             Object(NonMatching, "gs/scene/GSlensFlare.cpp"),
             Object(NonMatching, "gs/scene/GSlight.cpp"),
             Object(NonMatching, "gs/scene/GSmaterial.cpp"),
-            Object(NonMatching, "gs/scene/GSmesh.cpp"),
+            Object(Matching, "gs/scene/GSmesh.cpp"),
             Object(NonMatching, "gs/scene/GSmodel.cpp"),
             Object(NonMatching, "gs/scene/GSnull.cpp"),
             Object(NonMatching, "gs/GSobject.cpp"),  # 801F40E0
@@ -954,7 +954,7 @@ config.libs = [
             Object(Matching, "gs/GSscene.cpp"),  # 801FA094
             Object(NonMatching, "gs/GShierarchyModule.cpp"),  # 802000BC
             Object(NonMatching, "gs/GSmenuModule.cpp"),
-            Object(NonMatching, "gs/math/GSboundingBox.cpp"),
+            Object(Matching, "gs/math/GSboundingBox.cpp"),
             Object(Matching, "gs/math/GSmtx44.cpp"),  # 80223694
             Object(Matching, "gs/math/GSrand.cpp"),  # 80223830
             Object(Matching, "gs/math/GStrig.cpp"),
