@@ -391,7 +391,7 @@ bool fn_8023CAA8(GSvertexFormat *vtxFmt, GXAttr attr) {
 }
 
 // Adds an attribute, or replaces it
-void GSvertexFormat::fn_8023CAD8(u8 attr, u8 compCount, u8 compType, u8 frac) {
+void GSvertexFormat::fn_8023CAD8(s32 attr, u8 compCount, u8 compType, u8 frac) {
     fn_8023CB74(attr);
 
     GXVtxDescList *desc = fn_8023BD70(mVtxDescList, attr);
@@ -423,7 +423,7 @@ void GSvertexFormat::fn_8023CAD8(u8 attr, u8 compCount, u8 compType, u8 frac) {
 }
 
 // Removes an attribute
-void GSvertexFormat::fn_8023CB74(u8 attr) {
+void GSvertexFormat::fn_8023CB74(s32 attr) {
     bool changed = false;
 
     GXVtxDescList *desc = fn_8023BA34(mVtxDescList, attr);

@@ -183,8 +183,8 @@ struct GSvertexFormat {
     void fn_8023C8B4();
     void fn_8023C908();
     void fn_8023CA6C();
-    void fn_8023CAD8(u8 attr, u8 compCount, u8 compType, u8 frac);
-    void fn_8023CB74(u8 attr);
+    void fn_8023CAD8(s32 attr, u8 compCount, u8 compType, u8 frac);
+    void fn_8023CB74(s32 attr);
     void fn_8023CC30(s32 attr, u8 type, void *data, u8 stride, u32 size);
     u16 fn_8023CCFC();
 };
@@ -549,6 +549,14 @@ public:
 
     GSmodelViewStack *getModelViewStack() const {
         return mModelViewStack;
+    }
+
+    // TODO Name; for GXProject
+    void getProjection(f32 *projection) const {
+        const f32 *params = mState->mCurr.mProjectionParams;
+        for (s32 i = 0; i < GX_PROJECTION_SZ; i++) {
+            projection[i] = params[i];
+        }
     }
 
     // TODO(samm) Name these
