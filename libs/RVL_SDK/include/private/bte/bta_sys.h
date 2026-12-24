@@ -26,10 +26,10 @@
 
 /* Includes changes by muff1n1634 and for this repository (KoopTheKoopa) */
 
-#include "bt_types.h"
-#include "data_types.h"
+#include <private/bte/bt_types.h>
+#include <private/bte/data_types.h>
 
-#include "gki.h"
+#include <private/bte/gki.h>
 
 #define BTA_SYS_EVT_START(id)	((id) << 8)
 
@@ -109,6 +109,9 @@ void bta_sys_stop_timer(TIMER_LIST_ENT *p_tle);
 void bta_sys_init(void);
 void bta_sys_timer_update(void);
 void bta_sys_event(BT_HDR *p_msg);
+
+void bta_sys_disable_timers(void);
+void bta_sys_set_trace_level(UINT8 level);
 
 #ifdef __cplusplus
 	}

@@ -26,16 +26,16 @@
 
 /* Includes changes by muff1n1634 and for this repository (KoopTheKoopa) */
 
-#include "bt_target.h"
-#include "bt_types.h"
-#include "data_types.h"
+#include <private/bte/bt_target.h>
+#include <private/bte/bt_types.h>
+#include <private/bte/data_types.h>
 
-#include "gki.h"
-#include "hid_conn.h"
-#include "hiddefs.h"
-#include "hidh_api.h"
-#include "l2c_api.h"
-#include "sdp_api.h"
+#include <private/bte/gki.h>
+#include <private/bte/hid_conn.h>
+#include <private/bte/hiddefs.h>
+#include <private/bte/hidh_api.h>
+#include <private/bte/l2c_api.h>
+#include <private/bte/sdp_api.h>
 
 #define MAX_SERVICE_DB_SIZE	4000
 
@@ -86,6 +86,10 @@ tHID_STATUS hidh_conn_snd_data(UINT8 dhandle, UINT8 trans_type, UINT8 param,
                                UINT16 data, UINT8 rpt_id, BT_HDR *buf);
 tHID_STATUS hidh_conn_disconnect(UINT8 dhandle);
 void hidh_proc_repage_timeout(TIMER_LIST_ENT *p_tle);
+
+void hidh_get_str_attr(tSDP_DISC_REC *p_rec, UINT16 attr_id, UINT16 max_len, char *str);
+void hidh_sec_check_complete_term(BD_ADDR bd_addr, void *p_ref_data, UINT8 res);
+void hidh_sec_check_complete_orig(BD_ADDR bd_addr, void *p_ref_data, UINT8 res);
 
 #ifdef __cplusplus
 	}

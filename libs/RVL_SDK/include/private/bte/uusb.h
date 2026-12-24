@@ -1,7 +1,7 @@
 #ifndef BTE_UUSB_H
 #define BTE_UUSB_H
 
-#include "data_types.h"
+#include <private/bte/data_types.h>
 
 #ifdef __cplusplus
 	extern "C" {
@@ -40,6 +40,13 @@ void UUSB_Ioctl(tUUSB_IOCTL_OP op, void *p_data);
 void UUSB_Close(void);
 void UUSB_Unregister(void);
 int UUSB_Feature(void);
+
+void HCI_TRACE(char const *p_msg);
+void HCI_TRACE1(char const *p_msg, UINT32 arg1);
+void __ntd_set_ohci(UINT8 ohci);
+void __ntd_set_pid_vid(int pid, int vid);
+int __ntd_get_usb_file_descriptor(void);
+UINT32 __ntd_get_allocated_mem_size(void);
 
 #ifdef __cplusplus
 	}

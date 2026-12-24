@@ -28,15 +28,15 @@
 
 /* Includes changes by muff1n1634 and for this repository (KoopTheKoopa) */
 
-#include "bt_target.h"
-#include "bt_types.h"
-#include "data_types.h"
+#include <private/bte/bt_target.h>
+#include <private/bte/bt_types.h>
+#include <private/bte/data_types.h>
 
-#include "btm_api.h"
-#include "btm_int.h"
-#include "gap_api.h"
-#include "gki.h"
-#include "l2c_api.h"
+#include <private/bte/btm_api.h>
+#include <private/bte/btm_int.h>
+#include <private/bte/gap_api.h>
+#include <private/bte/gki.h>
+#include <private/bte/l2c_api.h>
 
 #define GAP_MAX_BLOCKS				2
 
@@ -135,6 +135,21 @@ void gap_inq_results_cb(tBTM_INQ_RESULTS *p_results);
 void gap_free_cb(tGAP_INFO *p_cb);
 UINT16 gap_find_local_addr_by_name(tBTM_BD_NAME const devname, BD_ADDR bd_addr);
 void gap_find_addr_inq_cb(tBTM_INQUIRY_CMPL *p);
+
+UINT16 GAP_ConnOpen(char *p_serv_name, UINT8 service_id, BOOLEAN is_server, BD_ADDR p_rem_bda,
+		UINT16 psm, tL2CAP_CFG_INFO *p_cfg, UINT8 security, tGAP_CONN_CALLBACK *p_cb);
+UINT16 GAP_ConnClose(UINT16 gap_handle);
+UINT16 GAP_ConnReadData(UINT16 gap_handle, UINT8 *p_data, UINT16 max_len, UINT16 *p_len);
+UINT16 GAP_ConnBTRead(UINT16 gap_handle, BT_HDR **pp_buf);
+UINT16 GAP_ConnBTWrite(UINT16 gap_handle, BT_HDR *p_buf);
+UINT16 GAP_ConnWriteData(UINT16 gap_handle, UINT8 *p_data, UINT16 max_len, UINT16 *p_len);
+UINT16 GAP_ConnReconfig(UINT16 gap_handle, tL2CAP_CFG_INFO *p_cfg);
+UINT16 GAP_ConnSetIdleTimeout(UINT16 gap_handle, UINT16 timeout);
+BD_ADDR_PTR GAP_ConnGetRemoteAddr(UINT16 gap_handle);
+UINT16 GAP_ConnGetRemMtuSize(UINT16 gap_handle);
+UINT16 GAP_ConnGetL2CAPCid(UINT16 gap_handle);
+void gap_find_addr_name_cb(tBTM_REMOTE_DEV_NAME *p);
+BOOLEAN gap_is_service_busy(UINT16 request);
 
 #ifdef __cplusplus
 	}

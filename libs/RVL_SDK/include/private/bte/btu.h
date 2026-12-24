@@ -26,10 +26,10 @@
 
 /* Includes changes by muff1n1634 and for this repository (KoopTheKoopa) */
 
-#include "bt_types.h"
-#include "data_types.h"
+#include <private/bte/bt_types.h>
+#include <private/bte/data_types.h>
 
-#include "gki.h"
+#include <private/bte/gki.h>
 
 #define BTU_HCI_RCV_MBOX				TASK_MBOX_0
 
@@ -110,6 +110,12 @@ void btu_hcif_cmd_timeout(void);
 void btu_init_core(void);
 void BTE_Init(void);
 UINT16 BTU_AclPktSize(void);
+
+void btu_register_timer(TIMER_LIST_ENT *p_tle, UINT16 type, UINT32 timeout, tBTU_TIMER_CALLBACK
+		*timer_cb);
+void btu_deregister_timer(TIMER_LIST_ENT *p_tle);
+void btu_register_event_range(UINT16 start, tBTU_EVENT_CALLBACK *event_cb);
+void btu_deregister_event_range(UINT16 range);
 
 #ifdef __cplusplus
 	}

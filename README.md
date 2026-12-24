@@ -110,4 +110,4 @@ Steps:
 
 ## License
 
-CC0, like the projects whose code it imports, except the Bluetooth stack headers in `libs/RVL_SDK/include/private/bte/`, which derive from bluedroid and are under the Apache License 2.0 (see `LICENSE` and `NOTICE` in that directory).
+CC0, like the projects whose code it imports, except the Bluetooth stack in `libs/RVL_SDK/src/bte/` and `libs/RVL_SDK/include/private/bte/`, which derives from bluedroid and is under the Apache License 2.0 (see `LICENSE` and `NOTICE` in the latter directory).

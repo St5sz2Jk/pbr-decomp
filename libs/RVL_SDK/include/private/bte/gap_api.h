@@ -28,11 +28,11 @@
 
 /* Includes changes by muff1n1634 and for this repository (KoopTheKoopa) */
 
-#include "bt_types.h"
-#include "data_types.h"
+#include <private/bte/bt_types.h>
+#include <private/bte/data_types.h>
 
-#include "btm_api.h"
-#include "profiles_api.h"
+#include <private/bte/btm_api.h>
+#include <private/bte/profiles_api.h>
 
 #define GAP_INVALID_HANDLE			0xffff
 
@@ -150,6 +150,36 @@ typedef struct
 } tGAP_LMP_FEATURES; // size 0x08
 
 void GAP_Init(void);
+
+UINT16 GAP_SetDiscoverableMode(UINT16 mode, UINT16 duration, UINT16 interval);
+UINT16 GAP_ReadDiscoverableMode (UINT16 *duration, UINT16 *interval);
+UINT16 GAP_SetConnectableMode(UINT16 mode, UINT16 duration, UINT16 interval);
+UINT16 GAP_FindAddrByName(BD_NAME devname, tGAP_INQ_PARMS *p_inq_parms, tGAP_CALLBACK
+		*p_addr_cb, BD_ADDR bd_addr);
+UINT16 GAP_ReadConnectableMode(UINT16 *duration, UINT16 *interval);
+void GAP_SetSecurityMode (UINT8 sec_mode);
+UINT8 GAP_Bond(BD_ADDR bd_addr, UINT8 pin_len, UINT8 *p_pin, UINT32 *trusted_mask);
+BOOLEAN GAP_SecRegister(tBTM_APPL_INFO *p_cb_info);
+void GAP_PinRsp(BD_ADDR bd_addr, UINT8 res, UINT8 pin_len, UINT8 *p_pin, UINT32 *trusted_mask);
+void GAP_AuthorizeRsp(BD_ADDR bd_addr, UINT8 res, UINT32 *trusted_mask);
+UINT16 GAP_SetPairableMode(UINT16 mode, BOOLEAN connect_only_paired);
+UINT16 GAP_StartInquiry(tGAP_INQ_PARMS *p_inq_parms, tGAP_CALLBACK *p_results_cb, tGAP_CALLBACK
+		*p_cmpl_cb);
+UINT16 GAP_StartPeriodicInquiry(tGAP_INQ_PARMS *p_inq_parms, UINT16 min_time, UINT16 max_time,
+		tGAP_CALLBACK *p_results_cb);
+UINT16 GAP_CancelInquiry(void);
+UINT16 GAP_CancelPeriodicInquiry(void);
+UINT16 GAP_GetFirstInquiryResult(tGAP_INQ_RESULTS *p_results);
+UINT16 GAP_GetNextInquiryResult(tGAP_INQ_RESULTS *p_results);
+UINT16 GAP_ReadLocalDeviceInfo(UINT8 *name, BD_ADDR *addr, tGAP_LMP_VERSION *verinfo,
+		tGAP_LMP_FEATURES *features);
+UINT16 GAP_GetRemoteDeviceName(BD_ADDR addr, tGAP_CALLBACK *callback);
+void GAP_SetDiscoveryParams(UINT16 num_uuid, tSDP_UUID *p_uuid_list, UINT16 num_attr, UINT16
+		*p_attr_list);
+UINT16 GAP_StartDiscovery(tGAP_CALLBACK *callback);
+UINT16 GAP_SetDeviceClass(tGAP_COD *p_cod, UINT8 cmd);
+UINT16 GAP_ReadDeviceClass(tGAP_COD *p_cod);
+UINT8 GAP_SetTraceLevel(UINT8 new_level);
 
 #ifdef __cplusplus
 	}

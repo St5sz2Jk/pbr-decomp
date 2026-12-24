@@ -1,14 +1,14 @@
 #ifndef BTE_HID_DEVICE_INT_H
 #define BTE_HID_DEVICE_INT_H
 
-#include "bt_types.h"
-#include "data_types.h"
+#include <private/bte/bt_types.h>
+#include <private/bte/data_types.h>
 
-#include "gki.h"
-#include "hiddefs.h"
-#include "hidd_api.h"
-#include "hid_conn.h"
-#include "l2c_api.h"
+#include <private/bte/gki.h>
+#include <private/bte/hiddefs.h>
+#include <private/bte/hidd_api.h>
+#include <private/bte/hid_conn.h>
+#include <private/bte/l2c_api.h>
 
 #ifdef __cplusplus
 	extern "C" {
@@ -68,6 +68,8 @@ UINT8 hidd_pm_suspend_evt(void);
 
 void hidd_pm_proc_mode_change(UINT8 hci_status, UINT8 mode, UINT16 interval);
 
+UINT8 hidd_pm_set_now(tHID_DEV_PWR_MD *p_req_mode);
+void hidd_pm_inact_timeout(void);
 
 #ifdef __cplusplus
 	}

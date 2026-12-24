@@ -26,9 +26,9 @@
 
 /* Includes changes by muff1n1634 and for this repository (KoopTheKoopa) */
 
-#include "data_types.h"
+#include <private/bte/data_types.h>
 
-#include "hci.h"
+#include <private/bte/hci.h>
 
 #ifdef __cplusplus
 	extern "C" {
@@ -60,6 +60,8 @@ void BTE_InitStack(void);
 
 void BTE_LoadStack(void);
 void BTE_UnloadStack(void);
+
+void bta_usb_close_evt(INT8 param_1);
 
 #ifdef __cplusplus
 	}
