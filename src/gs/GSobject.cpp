@@ -351,6 +351,21 @@ void GSobject::fn_801F4C98(bool arg0) {
     }
 }
 
+// TODO Name. The number of nodes the animation applies to (0: all).
+static inline u16 getNodeCount(GSanimationData *animData) {
+    return animData->_18;
+}
+
+static inline GSanimationData *findAnimation(GSobjectData *data, u16 animId) {
+    if (!data) {
+        return NULL;
+    }
+    if (animId >= data->mAnimCount) {
+        return NULL;
+    }
+    return &data->mAnimList[animId];
+}
+
 static inline GSparticle *asParticle(GSnull *node) {
     return (node->getNodeType() == GS_NODE_PARTICLE) ? static_cast<GSparticle *>(node) : NULL;
 }
@@ -543,14 +558,10 @@ void GSobject::fn_801F5364(u16 animId,
                            f32 blendFactor,
                            bool blendRotationModelSpace,
                            bool blendScaleLinear) {
-    GSanimationData *animData;
-    if (!mData) {
-        animData = NULL;
-    } else if (animId >= mData->mAnimCount) {
-        animData = NULL;
-    } else {
-        animData = &mData->mAnimList[animId];
-    }
+    _UnkAnimData_1 *_unk7;
+    u16 particleCount;
+    u16 particleIdx;
+    GSanimationData *animData = findAnimation(mData, animId);
 
     if (!animData) {
         return;
@@ -585,12 +596,14 @@ void GSobject::fn_801F5364(u16 animId,
         mTransitionLength = 0.f;
     }
 
-    u16 _unk1 = animData->_18;
+    GSnull *node;
+    u16 i;
+    u16 _unk1 = getNodeCount(animData);
     u16 *_unk2 = animData->_10;
 
     if (!_unk1 || !_unk2) {
-        for (u16 i = 0; i < mNodeCount; i++) {
-            GSnull *node = mNodes[i];
+        for (i = 0; i < mNodeCount; i++) {
+            node = mNodes[i];
             if (!node) {
                 continue;
             }
@@ -603,8 +616,8 @@ void GSobject::fn_801F5364(u16 animId,
             }
         }
     } else {
-        for (u16 i = 0; i < _unk1; i++) {
-            GSnull *node = mNodes[_unk2[i]];
+        for (i = 0; i < _unk1; i++) {
+            node = mNodes[_unk2[i]];
             if (!node) {
                 continue;
             }
@@ -620,9 +633,11 @@ void GSobject::fn_801F5364(u16 animId,
 
     _UnkAnimData_1 *_unk4 = animData->_1c;
     if (_unk4) {
+        GSnull *node;
+        u16 i;
         u16 _unk5 = animData->_24;
-        for (u16 i = 0; i < _unk5; i++, _unk4++) {
-            GSnull *node = mNodes[_unk4->_4];
+        for (i = 0; i < _unk5; i++, _unk4++) {
+            node = mNodes[_unk4->_4];
             if (!node) {
                 continue;
             }
@@ -643,10 +658,10 @@ void GSobject::fn_801F5364(u16 animId,
         }
     }
 
-    _UnkAnimData_1 *_unk7 = animData->_20;
+    _unk7 = animData->_20;
     if (_unk7) {
-        u16 _unk5 = animData->_26;
-        for (u16 i = 0; i < _unk5; i++, _unk7++) {
+        particleCount = animData->_26;
+        for (particleIdx = 0; particleIdx < particleCount; particleIdx++, _unk7++) {
             GSnull *node = mNodes[_unk7->_4];
             if (!node) {
                 continue;
