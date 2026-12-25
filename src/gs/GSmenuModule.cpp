@@ -240,7 +240,7 @@ void GSmenuModule::fn_80236AE4(GScamera *camera) {
             GSrender::sInstance->setEfbUpdate(true, false, false);
             GSrender::sInstance->setDstAlpha(false, 255);
             GSrender::sInstance->setAlphaCompare(false, GX_ALWAYS, 0);
-            GSrender::sInstance->setTevSwapModTable(0, 0, 1, 2, 3);
+            GSrender::sInstance->setTevSwapModTable(GX_TEV_SWAP0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
             GSrender::sInstance->setNumChannels(0);
             static_cast<GSobject *>(node->mData)->fn_801F8BE8(camera);
         }

@@ -72,7 +72,7 @@ void Decal::_unkVirtual_4(GScamera *camera) {
     u8 brightness = value;
     GScolor<u8> color(brightness, brightness, brightness, 255);
     GSrender::sInstance->setTevKColor(2, &color);
-    GSrender::sInstance->setTevSwapModTable(0, 0, 1, 2, 3);
+    GSrender::sInstance->setTevSwapModTable(GX_TEV_SWAP0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
     GSrender::sInstance->configureTexCoordGen(0, 1, GX_TG_TEX0, NULL, GX_FALSE, NULL);
     GSrender::sInstance->setDrawVertexFormat(fn_8023CF1C(4));
     GSrender::sInstance->setTexture(0, _10);

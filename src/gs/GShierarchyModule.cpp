@@ -425,7 +425,7 @@ void GShierarchyModule::fn_80201450(GScamera *camera) {
     GSrender::sInstance->setEfbUpdate(true, false, false);
     GSrender::sInstance->setDstAlpha(false, 0xff);
     GSrender::sInstance->setAlphaCompare(false, GX_ALWAYS, 0);
-    GSrender::sInstance->setTevSwapModTable(0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
+    GSrender::sInstance->setTevSwapModTable(GX_TEV_SWAP0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
     GSrender::sInstance->setNumChannels(1);
     GSrender::sInstance->configureColorChannel(0,
                                                (1 << 1) | (1 << 0),
@@ -455,7 +455,7 @@ void GShierarchyModule::fn_80201618(GScamera *camera) {
     GSrender::sInstance->setEfbUpdate(true, false, false);
     GSrender::sInstance->setDstAlpha(false, 0xff);
     GSrender::sInstance->setAlphaCompare(false, GX_ALWAYS, 0);
-    GSrender::sInstance->setTevSwapModTable(0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
+    GSrender::sInstance->setTevSwapModTable(GX_TEV_SWAP0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
     GScolor<u8> kColor;
     kColor.a = 0xff;
     GSrender::sInstance->setNumChannels(0);

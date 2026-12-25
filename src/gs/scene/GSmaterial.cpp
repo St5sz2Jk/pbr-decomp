@@ -1491,7 +1491,11 @@ void GSmaterial::fn_801EB668(bool inverted) {
 }
 
 static inline void setSwapTable(u8 index, const u8 *channels) {
-    GSrender::sInstance->setTevSwapModTable(index, channels[0], channels[1], channels[2], channels[3]);
+    GSrender::sInstance->setTevSwapModTable(index,
+                                            (GXTevColorChan)channels[0],
+                                            (GXTevColorChan)channels[1],
+                                            (GXTevColorChan)channels[2],
+                                            (GXTevColorChan)channels[3]);
 }
 
 // TODO role: full setup for drawing with layer TEV stages and a single register color channel

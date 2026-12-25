@@ -420,8 +420,8 @@ void GSfilterModule::fn_801FCEE4() {
     GScolor<u8> maxColor(254, 254, 254, 254);
     GSrender::sInstance->setTevKColor(1, &maxColor);
 
-    GSrender::sInstance->setTevSwapModTable(2, 3, 3, 3, 3);
-    GSrender::sInstance->setTevSwapModTable(3, 0, 0, 0, 0);
+    GSrender::sInstance->setTevSwapModTable(GX_TEV_SWAP2, GX_CH_ALPHA, GX_CH_ALPHA, GX_CH_ALPHA, GX_CH_ALPHA);
+    GSrender::sInstance->setTevSwapModTable(GX_TEV_SWAP3, GX_CH_RED, GX_CH_RED, GX_CH_RED, GX_CH_RED);
     GSrender::sInstance->setIndTexStageDirect(0);
     GSrender::sInstance->setTevStage(0, 0, 0, 0xff);
     GSrender::sInstance->setTevSwapMode(0, 2, 2);

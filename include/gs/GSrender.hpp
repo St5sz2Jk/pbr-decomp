@@ -739,7 +739,7 @@ public:
         mState->_0 |= (1 << 4);
     }
 
-    void setTevSwapModTable(u8 index, u8 r, u8 g, u8 b, u8 a) {
+    void setTevSwapModTable(u8 index, GXTevColorChan r, GXTevColorChan g, GXTevColorChan b, GXTevColorChan a) {
         GStevSwapModeTable *table = &mState->mCurr.mTevSwapModeTables[index];
         table->mRed = (GXTevColorChan)r;
         table->mGreen = (GXTevColorChan)g;
