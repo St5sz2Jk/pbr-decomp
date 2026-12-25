@@ -100,9 +100,13 @@ BOOL fn_80205954(Unk80206DF4File *file, Unk80206DF4Entry *entries, Unk802068D0No
     }
 
     void *nodeData;
-    Unk80206DF4Entry *resource = entries;
-    s32 entryCount = file->mCount;
-    s32 nodeCount = file->_08;
+    u32 count;
+    s32 entryCount;
+    Unk80206DF4Entry *resource;
+    s32 nodeCount;
+    resource = entries;
+    entryCount = file->mCount;
+    nodeCount = file->_08;
     while (entryCount != 0) {
         relocate(resource->mData, base);
         resource->mFlags &= ~0x40;
@@ -256,7 +260,7 @@ BOOL fn_80205954(Unk80206DF4File *file, Unk80206DF4Entry *entries, Unk802068D0No
             }
             case UNK_80206DF4_MODEL: {
                 Unk8020B4F8Data *data = (Unk8020B4F8Data *)nodeData;
-                u32 count = file->mCount;
+                count = file->mCount;
                 Unk80206DF4Entry *entry = entries;
                 while (count != 0) {
                     if (data->mEntryId == entry->_0) {
