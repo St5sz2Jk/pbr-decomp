@@ -28,7 +28,7 @@ void fn_8005018C(s32 arg0, f32 arg1) {
             object->_458._3c.g = 0;
             object->_458._3c.b = 0;
             object->_458._3c.a = 0xFF;
-            void *file = GScache::getCachedFile(10, 0x1B7A0C00);
+            GStexture *file = (GStexture *)GScache::getCachedFile(10, 0x1B7A0C00);
             object = GSfilterModule::sInstance;
             object->_458._44 = 0;
             object->_458._48 = file;
@@ -47,7 +47,7 @@ void fn_8005018C(s32 arg0, f32 arg1) {
             object->_458._3c.g = 0;
             object->_458._3c.b = 0;
             object->_458._3c.a = 0xFF;
-            void *file = GScache::getCachedFile(10, 0x1B7A0C00);
+            GStexture *file = (GStexture *)GScache::getCachedFile(10, 0x1B7A0C00);
             object = GSfilterModule::sInstance;
             object->_458._44 = 0;
             object->_458._48 = file;

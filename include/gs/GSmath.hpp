@@ -29,6 +29,13 @@ static inline void ensure_nonzero_inplace(f32 *ptr) {
     }
 }
 
+static inline f32 nonzero(const f32 &x) {
+    if (x < EPSILON && x > -EPSILON) {
+        return (x < 0.f) ? -EPSILON : EPSILON;
+    }
+    return x;
+}
+
 #define SAFE_SQRT(x) (((x) <= 0.f) ? 0.f : sqrtf((x)))
 
 static inline f32 safe_sqrt(f32 x) {
@@ -128,6 +135,24 @@ struct GSvec2 : Vec2 {
 
     GSvec2 operator*(f32 scale) const {
         return GSvec2(x * scale, y * scale);
+    }
+
+    // Returns the vector with the components close to zero moved away from it.
+    GSvec2 getNonzero() const {
+        return GSvec2(nonzero(x), nonzero(y));
+    }
+
+    GSvec2 &operator/=(const GSvec2 &other) {
+        GSvec2 divisor = other.getNonzero();
+        x /= divisor.x;
+        y /= divisor.y;
+        return *this;
+    }
+
+    void rotate(f32 cosine, f32 sine) {
+        GSvec2 old = *this;
+        x = old.x * cosine + old.y * sine;
+        y = old.y * cosine - old.x * sine;
     }
 };
 

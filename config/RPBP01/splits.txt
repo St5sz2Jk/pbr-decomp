@@ -1465,6 +1465,9 @@ src/.unsorted/801FB42C.cpp:
 src/.unsorted/801FF308.cpp:
 	.text       start:0x801FF308 end:0x802000BC
 	.ctors      start:0x803E20A4 end:0x803E20A8
+	.bss        start:0x80491AA0 end:0x80492090
+	.sbss       start:0x8063F418 end:0x8063F460
+	.sdata2     start:0x80641EA0 end:0x80641F00
 
 src/gs/GShierarchyModule.cpp:
 	.text       start:0x802000BC end:0x80202E54

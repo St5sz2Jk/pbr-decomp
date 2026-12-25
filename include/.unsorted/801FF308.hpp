@@ -38,8 +38,13 @@ struct Unk801FF308 {
     /* 0x3C */ GScolor<u8> _3c;
     /* 0x40 */ GStexture *_40; // the copy of the screen
     /* 0x44 */ u32 _44;
-    /* 0x48 */ void *_48;
+    /* 0x48 */ GStexture *_48; // the picture of the transition
 };
 
+struct GSvec2;
+
+u8 fn_801FF308(f32 first, f32 second);
+void fn_801FF33C(GStexture *texture);
+void fn_801FF50C(f32 angle, const GSvec2 *size, const GSvec2 *scale, const GSvec2 *center, u8 alpha);
 void fn_801FFBC0(Unk801FF308 *fade);
 void fn_801FFBE4(Unk801FF308 *fade);
