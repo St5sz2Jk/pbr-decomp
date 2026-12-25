@@ -46,9 +46,10 @@ f32 fn_80211AF8(f32 t, f32 p0, f32 p1, f32 p2, f32 p3) {
 // TODO Name: the value of a curve at a time
 f32 fn_80211B44(s32 count, const Unk80211A04Key *keys, f32 time) {
     s32 i;
+    int point;
     count = (count - 1) / 3 + 1;
     for (i = 0; i < count; i++) {
-        const s32 point = i * 3;
+        point = i * 3;
         if (time < keys[point].mTime) {
             break;
         }
@@ -57,15 +58,14 @@ f32 fn_80211B44(s32 count, const Unk80211A04Key *keys, f32 time) {
         return keys[0].mValue;
     }
     if (i == count) {
-        const s32 point = (count - 1) * 3;
+        point = (count - 1) * 3;
         return keys[point].mValue;
     }
-    const s32 point0 = (i - 1) * 3;
-    const s32 point1 = point0 + 1;
-    const s32 point2 = point0 + 2;
-    const s32 point3 = i * 3;
-    f32 t = (time - keys[point0].mTime) / (keys[point3].mTime - keys[point0].mTime);
-    return fn_80211AF8(t, keys[point0].mValue, keys[point1].mValue, keys[point2].mValue, keys[point3].mValue);
+    point = (i - 1) * 3;
+    int next = i * 3;
+    i = point + 1;
+    f32 t = (time - keys[point].mTime) / (keys[next].mTime - keys[point].mTime);
+    return fn_80211AF8(t, keys[point].mValue, keys[i].mValue, keys[point + 2].mValue, keys[next].mValue);
 }
 
 // TODO Name: the color of the surface

@@ -348,7 +348,14 @@ void fn_802EF150(Unk802EF150 *parent, Unk802EF150Callback callback, const wchar_
     }
 }
 
-// TODO: writes the next message about the transfers. Returns its size, or -1 without a transfer.
+static inline u32 getStart(const Unk802EFFCC *info) {
+    return info->mHeader._4_0 == 0 ? 0 : offsetof(Unk802EFFCC, mText);
+}
+
+static inline s32 getFirstBit(u32 bits) {
+    return 32 - __cntlzw((bits - 1) & ~bits);
+}
+
 s32 fn_802EF244(Unk802EF150 *parent, Unk802F433C *work) {
     s32 result = -1;
 
@@ -368,41 +375,43 @@ s32 fn_802EF244(Unk802EF150 *parent, Unk802F433C *work) {
     }
 
     if (parent->_10 != NULL || fn_802EEFA0(parent)) {
-        BOOL isPart;
-        Unk802EF244 *message;
-        u32 partCount;
-        u32 part;
-        u32 size;
-        u32 start;
-        Unk802EFFCC *info;
         Unk802EF9A0 *transfer;
+        u32 partCount;
+        Unk802EF244 *message;
+        Unk802EFFCC *info;
+        u32 remaining;
+        u16 isPart;
+        u32 start;
+        u32 size;
 
         transfer = parent->_10;
         message = &work->mMessage;
         info = &transfer->mInfo;
-        part = parent->_16;
-        start = info->mHeader._4_0 == 0 ? 0 : offsetof(Unk802EFFCC, mText);
+        start = getStart(info);
         size = offsetof(Unk802EFFCC, mHeader) - start;
         partCount = (size + PART_SIZE - 1) / PART_SIZE;
-        isPart = part < partCount;
-
+        isPart = parent->_16 < partCount;
         if (isPart) {
-            u32 offset = part * PART_SIZE;
-            const u8 *source = (const u8 *)&transfer->mInfo + start;
-            u8 *dest = message->mPart.mData;
-            u32 partSize = size - offset < PART_SIZE ? size - offset : PART_SIZE;
+            u8 *dest;
+            u32 partSize;
+            u32 offset;
+            const u8 *source;
 
-            fn_802F400C(source + offset, dest, partSize);
+            source = (const u8 *)&transfer->mInfo + start;
+            dest = message->mPart.mData;
+            offset = parent->_16 * PART_SIZE;
+            partSize = size - offset >= PART_SIZE ? PART_SIZE : size - offset;
+            fn_802F400C(offset + source, dest, partSize);
             fn_802F4008(message->mPart.mData + partSize, 0, PART_SIZE - partSize);
             message->mPart.mSize = partSize;
             message->mPart.mPart = parent->_16;
             message->mPart.mPartCount = partCount;
         } else {
             u16 count;
-            u16 entries;
             u16 newEntries;
-            Unk802EEB88 *text;
             s32 i;
+            u16 entries;
+            Unk802EEB88 *text;
 
             if (parent->_17 != info->mHeader._6) {
                 parent->_17 = info->mHeader._6;
@@ -422,13 +431,13 @@ s32 fn_802EF244(Unk802EF150 *parent, Unk802F433C *work) {
                 parent->mCallback(parent, 3, (u32)transfer);
             }
             text = message->mNames.mTexts;
-            u32 remaining = (parent->_14 ^ info->mEntries) & ~1;
+            remaining = (parent->_14 ^ info->mEntries) & ~1;
             for (i = 0; i < 4 && remaining != 0; i++) {
-                s32 index = 32 - __cntlzw((remaining - 1) & ~remaining);
+                s32 index = getFirstBit(remaining);
                 fn_802F400C(&info->mTexts[index], text, sizeof(*text));
+                parent->_14 |= 1 << index;
                 remaining &= ~(1 << index);
                 text++;
-                parent->_14 |= 1 << index;
             }
             fn_802F4008(&message->mNames.mTexts[i], 0, (4 - i) * sizeof(*text));
         }
@@ -678,38 +687,42 @@ void fn_802EFFCC(Unk802EF150 *parent,
                  const u8 *program,
                  Unk802EF9A0Read read,
                  const Unk802F428C *source) {
+    u32 address;
     Unk802EEDC8Header *header = &transfer->mBlocks.mHeader;
+    const u8 *regions[UNK802EEC4C_COUNT];
+    Unk802EEC4C i;
+    u32 size;
 
     lockParent(parent);
 
-    u32 entry9 = BSWAP32(*(const u32 *)(program + 0x24));
-    STORE_LE32(header->mEntry9, entry9);
-    u32 entry7 = BSWAP32(*(const u32 *)(program + 0x34));
-    STORE_LE32(header->mEntry7, entry7);
+    address = BSWAP32(*(const u32 *)(program + 0x24));
+    STORE_LE32(header->mEntry9, address);
+    size = BSWAP32(*(const u32 *)(program + 0x34));
+    STORE_LE32(header->mEntry7, size);
     fn_802F4008(header->_8, 0, sizeof(header->_8));
     fn_802F400C(signature, header->mSignature, sizeof(header->mSignature));
     fn_802F400C(arg10, header->_C4, sizeof(header->_C4));
 
-    const u8 *regions[UNK802EEC4C_COUNT];
     regions[UNK802EEC4C_0] = lbl_80642A98;
     regions[UNK802EEC4C_1] = program + 0x28;
     regions[UNK802EEC4C_2] = program + 0x38;
-    for (s32 i = 0; i < UNK802EEC4C_COUNT; i++) {
+    for (i = UNK802EEC4C_0; i < UNK802EEC4C_COUNT; i = (Unk802EEC4C)(i + 1)) {
         BOOL isElsewhere = FALSE;
-        u32 address = LOAD_LE32(regions[i]);
-        u32 size = LOAD_LE32(regions[i] + 4);
+        Unk802EEDC8Segment *segment = &header->mSegments[i];
+        address = LOAD_LE32(regions[i]);
+        size = LOAD_LE32(regions[i] + 4);
 
         if (!fn_802EEC4C(i, address, size, TRUE, &isElsewhere)) {
             fn_802F401C("wdp_parent.c", 922, "invalid segment region : %08X[%08X]\n", address, size);
         }
-        STORE_LE32(header->mSegments[i].mSize, size);
-        STORE_LE32(header->mSegments[i].mAddress, address);
-        STORE_LE32(header->mSegments[i].mLoadAddress, address);
-        fn_802F4008(header->mSegments[i]._D, 0, sizeof(header->mSegments[i]._D));
-        header->mSegments[i]._C_0 = lbl_803FE0F8[i];
-        header->mSegments[i]._C_1 = 0;
+        STORE_LE32(segment->mSize, size);
+        STORE_LE32(segment->mAddress, address);
+        STORE_LE32(segment->mLoadAddress, address);
+        fn_802F4008(segment->_D, 0, sizeof(segment->_D));
+        segment->_C_0 = lbl_803FE0F8[i];
+        segment->_C_1 = 0;
         if (isElsewhere) {
-            STORE_LE32(header->mSegments[i].mLoadAddress, 0x22C0000);
+            STORE_LE32(segment->mLoadAddress, 0x22C0000);
         }
     }
 
@@ -717,11 +730,10 @@ void fn_802EFFCC(Unk802EF150 *parent,
         fn_802F401C("wdp_parent.c", 941, "failed to create block-transfer information.\n");
     } else {
         Unk802EFFCC *info = &transfer->mInfo;
-
-        STORE_LE32(transfer->mInfo.mHeader.mId, id);
-        transfer->mInfo.mHeader.mNumber = number;
-        transfer->mInfo.mHeader._5 = 0;
-        transfer->mInfo.mHeader._6 = 0;
+        STORE_LE32(info->mHeader.mId, id);
+        info->mHeader.mNumber = number;
+        info->mHeader._5 = 0;
+        info->mHeader._6 = 0;
         info->mHeader._4_0 = icon == NULL || palette == NULL;
         if (info->mHeader._4_0 == 1) {
             fn_802F4008(info, 0, offsetof(Unk802EFFCC, mText));

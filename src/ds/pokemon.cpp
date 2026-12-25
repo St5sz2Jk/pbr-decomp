@@ -93,23 +93,7 @@ extern const u8 gGameLanguage;
 // BoxPokemon_SetDataInternal, Pokemon_IncreaseValue, BoxPokemon_IncreaseDataInternal, Pokemon_LoadExperienceTableOf and
 // Pokemon_GetExpRateBaseExpAt come earlier in the source, as in the DS games, although their code is at the end.
 
-// The original inlines these where they are used, so they exist both as functions and inline.
-static inline u8 BoxPokemon_InlineGetNature(BoxPokemon *boxMon) {
-    BOOL reencrypt = BoxPokemon_EnterDecryptionContext(boxMon);
-    u32 personality = BoxPokemon_GetValue(boxMon, MON_DATA_PERSONALITY, NULL);
-    BoxPokemon_ExitDecryptionContext(boxMon, reencrypt);
-    return personality % NUM_NATURES;
-}
-
-static inline u32 SpeciesData_InlineGetSpeciesValue(s32 species, u32 param) {
-    SpeciesData *speciesData = (SpeciesData *)fn_8016DF70(0, sizeof(SpeciesData));
-    u32 value;
-    SpeciesData_LoadSpecies(species, speciesData);
-    value = SpeciesData_GetValue(speciesData, param);
-    fn_8016E0A0(speciesData);
-    return value;
-}
-
+// The original inlines Pokemon_GetSpeciesBaseExpAt in Pokemon_GetPercentToNextLevel only.
 static inline u32 Pokemon_InlineGetSpeciesBaseExpAt(s32 species, s32 level) {
     SpeciesData *speciesData = (SpeciesData *)fn_8016DF70(0, sizeof(SpeciesData));
     u32 expRate;
@@ -209,7 +193,7 @@ void BoxPokemon_InitWith(BoxPokemon *boxMon,
     BoxPokemon_SetValue(boxMon, MON_DATA_SPECIES_NAME, NULL);
     value = Pokemon_GetSpeciesBaseExpAt(species, level);
     BoxPokemon_SetValue(boxMon, MON_DATA_EXPERIENCE, &value);
-    value = SpeciesData_InlineGetSpeciesValue(species, SPECIES_DATA_BASE_FRIENDSHIP);
+    value = SpeciesData_GetSpeciesValue(species, SPECIES_DATA_BASE_FRIENDSHIP);
     BoxPokemon_SetValue(boxMon, MON_DATA_FRIENDSHIP, &value);
     BoxPokemon_SetValue(boxMon, MON_DATA_MET_LEVEL, &level);
     tmp = gGameVersion;
@@ -239,8 +223,8 @@ void BoxPokemon_InitWith(BoxPokemon *boxMon,
         iv = (value & 0x7C00) >> 10;
         BoxPokemon_SetValue(boxMon, MON_DATA_SPDEF_IV, &iv);
     }
-    value = SpeciesData_InlineGetSpeciesValue(species, SPECIES_DATA_ABILITY_1);
-    iv = SpeciesData_InlineGetSpeciesValue(species, SPECIES_DATA_ABILITY_2);
+    value = SpeciesData_GetSpeciesValue(species, SPECIES_DATA_ABILITY_1);
+    iv = SpeciesData_GetSpeciesValue(species, SPECIES_DATA_ABILITY_2);
     if (iv != 0) {
         if (monPersonality & 1) {
             BoxPokemon_SetValue(boxMon, MON_DATA_ABILITY, &iv);
@@ -317,19 +301,19 @@ void Pokemon_CalcStats(Pokemon *mon) {
     }
     Pokemon_SetValue(mon, MON_DATA_MAX_HP, &newMaxHP);
     newAttack = ((2 * speciesData->baseAttack + atkIV + atkEV / 4) * level / 100) + 5;
-    newAttack = Pokemon_GetNatureStatValue(BoxPokemon_InlineGetNature(&mon->box), newAttack, 1);
+    newAttack = Pokemon_GetNatureStatValue(BoxPokemon_GetNature(&mon->box), newAttack, 1);
     Pokemon_SetValue(mon, MON_DATA_ATK, &newAttack);
     newDefense = ((2 * speciesData->baseDefense + defIV + defEV / 4) * level / 100) + 5;
-    newDefense = Pokemon_GetNatureStatValue(BoxPokemon_InlineGetNature(&mon->box), newDefense, 2);
+    newDefense = Pokemon_GetNatureStatValue(BoxPokemon_GetNature(&mon->box), newDefense, 2);
     Pokemon_SetValue(mon, MON_DATA_DEF, &newDefense);
     newSpeed = ((2 * speciesData->baseSpeed + speedIV + speedEV / 4) * level / 100) + 5;
-    newSpeed = Pokemon_GetNatureStatValue(BoxPokemon_InlineGetNature(&mon->box), newSpeed, 3);
+    newSpeed = Pokemon_GetNatureStatValue(BoxPokemon_GetNature(&mon->box), newSpeed, 3);
     Pokemon_SetValue(mon, MON_DATA_SPEED, &newSpeed);
     newSpAtk = ((2 * speciesData->baseSpAttack + spAtkIV + spAtkEV / 4) * level / 100) + 5;
-    newSpAtk = Pokemon_GetNatureStatValue(BoxPokemon_InlineGetNature(&mon->box), newSpAtk, 4);
+    newSpAtk = Pokemon_GetNatureStatValue(BoxPokemon_GetNature(&mon->box), newSpAtk, 4);
     Pokemon_SetValue(mon, MON_DATA_SP_ATK, &newSpAtk);
     newSpDef = ((2 * speciesData->baseSpDefense + spDefIV + spDefEV / 4) * level / 100) + 5;
-    newSpDef = Pokemon_GetNatureStatValue(BoxPokemon_InlineGetNature(&mon->box), newSpDef, 5);
+    newSpDef = Pokemon_GetNatureStatValue(BoxPokemon_GetNature(&mon->box), newSpDef, 5);
     Pokemon_SetValue(mon, MON_DATA_SP_DEF, &newSpDef);
     fn_8016E0A0(speciesData);
     if (hp != 0 || maxHP == 0) {
@@ -830,7 +814,10 @@ u32 SpeciesData_GetLevelAt(SpeciesData *speciesData, u16 species, u32 exp) {
 }
 
 u8 BoxPokemon_GetNature(BoxPokemon *boxMon) {
-    return BoxPokemon_InlineGetNature(boxMon);
+    BOOL reencrypt = BoxPokemon_EnterDecryptionContext(boxMon);
+    u32 personality = BoxPokemon_GetValue(boxMon, MON_DATA_PERSONALITY, NULL);
+    BoxPokemon_ExitDecryptionContext(boxMon, reencrypt);
+    return personality % NUM_NATURES;
 }
 
 u16 Pokemon_GetNatureStatValue(u8 nature, u16 statValue, u8 statType) {

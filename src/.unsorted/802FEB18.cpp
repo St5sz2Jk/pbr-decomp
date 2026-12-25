@@ -323,32 +323,34 @@ s32 fn_802FF514(void *object, const char *hostName, s32 port, const char *name, 
 
 // TODO: sets the proxy server of the network configuration for a request. Returns -1 when there is none.
 s32 fn_802FF654(void *object) {
+    const NCDProxyServerProfile *proxy;
     Unk8057AAE0 *system = NHTTPi_GetSystemInfoP();
     NHTTPRequest *request = NHTTPi_GetRequest(NHTTPi_GetMutexInfoP(system), object);
     NCDIpConfig *config = &NHTTPi_GetBgnEndInfoP(system)->mIpConfig;
-    const NCDProxyServerProfile *proxy = request->mIsHttps ? &config->proxy.ssl : &config->proxy.http;
+    if (request->mIsHttps) {
+        proxy = &config->proxy.ssl;
+    } else {
+        proxy = &config->proxy.http;
+    }
 
-    if (proxy->mode == 1) {
-        u16 port = proxy->port;
-        if (port != 0 && strlen(proxy->server) >= 6) {
-            const char *name = NULL;
-            const char *password = NULL;
-            if (proxy->authType == 1) {
-                name = proxy->username;
-                password = proxy->password;
-            }
-            OSReport("Using proxy server %s:%d (%s/%s).\n",
-                     proxy->server,
-                     port,
-                     name != NULL ? name : "[no-auth]",
-                     password != NULL ? password : "[no-auth]");
-            s32 result = fn_802FF514(request, proxy->server, proxy->port, name, password);
-            if (result < 0) {
-                OSReport("NHTTPSetProxy failed.(%d)\n", result);
-                OSPanic("d_nhttp.c", 838, "NHTTPSetProxy");
-            } else {
-                return 0;
-            }
+    if (proxy->mode == 1 && proxy->port != 0 && strlen(proxy->server) >= 6) {
+        const char *name = NULL;
+        const char *password = NULL;
+        if (proxy->authType == 1) {
+            name = proxy->username;
+            password = proxy->password;
+        }
+        OSReport("Using proxy server %s:%d (%s/%s).\n",
+                 proxy->server,
+                 proxy->port,
+                 name != NULL ? name : "[no-auth]",
+                 password != NULL ? password : "[no-auth]");
+        s32 result = fn_802FF514(request, proxy->server, proxy->port, name, password);
+        if (result < 0) {
+            OSReport("NHTTPSetProxy failed.(%d)\n", result);
+            OSPanic("d_nhttp.c", 838, "NHTTPSetProxy");
+        } else {
+            return 0;
         }
     }
     return -1;

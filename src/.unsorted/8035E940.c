@@ -822,10 +822,10 @@ static inline void setUpCipher(Unk8035F028 *list, const char *data, s32 length) 
 
 // TODO Name: reads the parts of the list. Stops where data is missing, and goes on there at the next call.
 Unk8035F028Result fn_80360A7C(Unk8035F028 *list) {
-    s32 size;
+    int size;
     s32 start;
     s32 count;
-    char *data = list->_07C;
+    const char *data = list->_07C;
     s32 length = list->_080;
     Unk8035F028Key key;
 

@@ -2230,11 +2230,8 @@ libs/RVL_SDK/src/os/OSError.c:
 	.bss        start:0x80503CF0 end:0x80503D40
 	.sdata      start:0x8063DA78 end:0x8063DA80
 
-src/.unsorted/8026BB40.cpp:
-	.text       start:0x8026BB40 end:0x8026BD08
-
 libs/RVL_SDK/src/os/OSExec.c:
-	.text       start:0x8026BD08 end:0x8026CE70
+	.text       start:0x8026BB40 end:0x8026CE70
 	.data       start:0x80427198 end:0x804271C8
 	.bss        start:0x80503D40 end:0x805144A0
 	.sdata      start:0x8063DA80 end:0x8063DA90
