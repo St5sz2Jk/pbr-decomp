@@ -19,8 +19,9 @@ extern "C" {
 
 #define PART_SIZE 98 // of the description of a transfer
 
-extern const s32 lbl_803FE0F8[UNK802EEC4C_COUNT]; // whether the segment has its flag
-extern const u8 lbl_80642A98[8];                  // address and size of the first segment, in memory of the DS
+extern const s32 lbl_803FE0F8[UNK802EEC4C_COUNT] = {0, 0, 1}; // whether the segment has its flag
+extern const u8 lbl_80642A98[8] = {
+    0x00, 0xFE, 0x7F, 0x02, 0x60, 0x01, 0x00, 0x00}; // address and size of the first segment, in memory of the DS
 
 // TODO: fills the table of a CRC-8, most significant bit first.
 void fn_802EE638(u8 *table, u32 polynomial) {
@@ -356,10 +357,6 @@ static inline s32 getFirstBit(u32 bits) {
     return 32 - __cntlzw((bits - 1) & ~bits);
 }
 
-static inline u32 getPartCount(u32 size) {
-    return (size + PART_SIZE - 1) / PART_SIZE;
-}
-
 s32 fn_802EF244(Unk802EF150 *parent, Unk802F433C *work) {
     s32 result = -1;
 
@@ -390,8 +387,8 @@ s32 fn_802EF244(Unk802EF150 *parent, Unk802F433C *work) {
         transfer = parent->_10;
         message = &work->mMessage;
         info = &transfer->mInfo;
-        size = offsetof(Unk802EFFCC, mHeader) - getStart(info);
-        partCount = getPartCount(size);
+        size = offsetof(Unk802EFFCC, mHeader) - getStart(&transfer->mInfo);
+        partCount = (size + PART_SIZE - 1) / PART_SIZE;
         isPart = parent->_16 < partCount;
         if (isPart) {
             u8 *dest;
@@ -399,7 +396,7 @@ s32 fn_802EF244(Unk802EF150 *parent, Unk802F433C *work) {
             u32 offset;
             const u8 *source;
 
-            source = (const u8 *)&transfer->mInfo + getStart(info);
+            source = (const u8 *)&transfer->mInfo + getStart(&transfer->mInfo);
             dest = message->mPart.mData;
             offset = parent->_16 * PART_SIZE;
             partSize = size - offset >= PART_SIZE ? PART_SIZE : size - offset;
@@ -709,11 +706,11 @@ void fn_802EFFCC(Unk802EF150 *parent,
     regions[UNK802EEC4C_1] = program + 0x28;
     regions[UNK802EEC4C_2] = program + 0x38;
     for (i = UNK802EEC4C_0; i < UNK802EEC4C_COUNT; i = (Unk802EEC4C)(i + 1)) {
-        BOOL isElsewhere = FALSE;
+        const u8 *region = regions[i];
         Unk802EEDC8Segment *segment = &header->mSegments[i];
-        address = LOAD_LE32(regions[i]);
-        size = LOAD_LE32(regions[i] + 4);
-
+        BOOL isElsewhere = FALSE;
+        address = LOAD_LE32(region);
+        size = LOAD_LE32(region + 4);
         if (!fn_802EEC4C(i, address, size, TRUE, &isElsewhere)) {
             fn_802F401C("wdp_parent.c", 922, "invalid segment region : %08X[%08X]\n", address, size);
         }
