@@ -7949,12 +7949,25 @@ void fn_8001FC94(Unk8063E970 *p) {
     }
 }
 
+#pragma push
+#pragma dont_inline off
+
+// TODO Name: sets found if entry is of client, did not change its HP and has the message 0x37A
+static inline void findMessage37a(const Unk8000EC58 *entry, u8 client, bool *found) {
+    if (entry->_00 == client && entry->_14 == entry->_16) {
+        for (int k = 0; k < 2; k++) {
+            switch (entry->_0c[k]) {
+                case 0:     break;
+                case 0x37a: *found = true; break;
+            }
+        }
+    }
+}
+
 // TODO Name: picks the message (0x1BB to 0x1D2) of the most important effect at the end of the turn and queues it, then
 // one about the HP left (0x1D3 or 0x1D4)
 // The test for 0x1CE (less than 20 and more than 30 percent) is never true in the game either, like two tests of
 // fn_800138FC.
-// TODO Does not match yet: the record table, slotNow, nextIndex, _04 and _14 take other volatile registers (r5, r6, r4,
-// r4 and r5 in the target), one subi is in another place, and the operands of one cmplw are swapped.
 void fn_8001FCAC(Unk8063E970 *arg0) {
     char *str = lbl_80405FC0;
     int out;
@@ -8068,22 +8081,14 @@ void fn_8001FCAC(Unk8063E970 *arg0) {
                 }
                 break;
             case 6: {
-                int nextIndex = i + 1;
-                for (int j = 0; j < 2; j++) {
+                int j;
+                for (j = 0; j < 2; j++) {
                     switch (record->_0c[j]) {
                         case 0: break;
                         case 0x152:
-                            if (nextIndex < count) {
+                            if (i + 1 < count) {
                                 bool found = false;
-                                if (turnEnd->_96c[nextIndex]._00 == newClient &&
-                                    turnEnd->_96c[nextIndex]._14 == turnEnd->_96c[nextIndex]._16) {
-                                    for (int k = 0; k < 2; k++) {
-                                        switch (turnEnd->_96c[nextIndex]._0c[k]) {
-                                            case 0:     break;
-                                            case 0x37a: found = true; break;
-                                        }
-                                    }
-                                }
+                                findMessage37a(&turnEnd->_96c[i + 1], newClient, &found);
                                 if (found == true) {
                                     break;
                                 }
@@ -8237,6 +8242,8 @@ void fn_8001FCAC(Unk8063E970 *arg0) {
         }
     }
 }
+
+#pragma pop
 
 // TODO Name: queues the message (0x9D to 0xB4) of a Pokemon that faints at the end of the turn ("Turn End FightInfo");
 // called by fn_8001FC94
