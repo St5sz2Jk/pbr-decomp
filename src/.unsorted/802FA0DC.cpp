@@ -43,12 +43,8 @@ s32 NHTTPi_strnicmp(const char *arg0, const char *arg1, s32 size) {
             size = 0;
             break;
         }
-        if ((right >= 'A') & (right <= 'Z')) {
-            right += 'a' - 'A';
-        }
-        if ((left >= 'A') & (left <= 'Z')) {
-            left += 'a' - 'A';
-        }
+        right = toLower(right);
+        left = toLower(left);
         if (left != right) {
             break;
         }
@@ -230,19 +226,20 @@ s32 fn_802FA7C8(const char *text, s32 size, const char *pattern, s32 patternSize
     return -1;
 }
 
+static char characters[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
 s32 NHTTPi_Base64Encode(char *dest, const char *source) {
-    static char characters[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    s32 i;
+    const char *table = characters;
     char *out = dest;
     s32 size = strlen(source);
-    s32 i;
 
     for (i = 0; i < size; i += 3) {
-        out[0] = characters[source[0] >> 2];
-        out[1] = characters[((source[0] & 0x3) << 4) + (source[1] >> 4)];
-        out[2] = characters[((source[1] & 0xF) << 2) + (source[2] >> 6)];
-        out[3] = characters[source[2] & 0x3F];
+        *out++ = table[source[0] >> 2];
+        *out++ = table[((source[0] & 0x3) << 4) + (source[1] >> 4)];
+        *out++ = table[((source[1] & 0xF) << 2) + (source[2] >> 6)];
+        *out++ = table[source[2] & 0x3F];
         source += 3;
-        out += 4;
     }
     if (i == size + 1) {
         out[-1] = '=';

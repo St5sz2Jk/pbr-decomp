@@ -248,7 +248,7 @@ s32 fn_802FAF78(Unk802FE914 *work) {
     Unk802FFEE4 *thread = NHTTPi_GetThreadInfoP(library);
     Unk802FFED0 *common = NHTTPi_GetBgnEndInfoP(library);
     char *buffer = thread->mBuffer;
-    char port[10];
+    char port[8];
     s32 result;
     s32 portSize = NHTTPi_intToStr(port, request->mPort);
     if ((result = NHTTPi_SendData(work, "CONNECT ", 8)) != UNK802FAD1C_SENT) {

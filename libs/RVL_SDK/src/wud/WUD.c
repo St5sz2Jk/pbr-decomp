@@ -1,30 +1,24 @@
-// Imported from doldecomp/ogws (CC0), src/revolution/WUD:
-// - 802B4CC0-802B9030: WUD.c
-// - 802B9030-802B957C: WUDHidHost.c
-// - 802B957C-802B95CC: debug_msg.c
+// Imported from doldecomp/ogws (CC0), src/revolution/WUD/WUD.c
 // StopSync, WUDStopSyncSimple and the call to ClearDiscoverResult in WUDSearchCallback come from SMGCommunity/Petari
 // (CC0), src/RVL_SDK/wud/WUD.c
 // The fields and types that follow the stack headers of this repository (WUDSecurityCallback, WUDiRegisterDevice,
-// WUDiStartSearch, WUDHidHostCallback and the patch callbacks) are as in koopthekoopa/wii-ipl (CC0),
-// libs/RVL_SDK/src/wud/WUD.c and WUDHidHost.c
-#include ".unsorted/802B4CC0.hpp"
-
+// WUDiStartSearch and the patch callbacks) are as in koopthekoopa/wii-ipl (CC0), libs/RVL_SDK/src/wud/WUD.c
 #include <private/bte/bt_trace.h>
 #include <private/bte/bta_api.h>
 #include <private/bte/bta_hh_api.h>
+#include <private/bte/bta_sys.h>
 #include <private/bte/btm_api.h>
 #include <private/bte/btm_int.h>
+#include <private/bte/l2c_api.h>
 #include <private/bte/sdp_api.h>
 
-#include <cstring>
 #include <private/os.h>
 #include <private/sc.h>
 #include <private/wpad.h>
 #include <private/wud.h>
 #include <revolution/os.h>
 #include <stddef.h>
-
-#include "common.hpp"
+#include <string.h>
 
 #define MIN(x, y) ((x) < (y) ? (x) : (y))
 
@@ -33,39 +27,35 @@
 #define BT_VSC_NINTENDO_INSTALL_PATCH 0xFC4F
 #define BT_VSC_NINTENDO_WRITE_PATCH 0xFC4C
 
-extern "C" {
-
-// The SDK is compiled with "-inline auto" and this file with "-inline on", so the functions that the game only has
-// inside their callers are marked inline here.
 
 static void InitCore(void);
 
-static inline void WUDiGetFirmwareVersion(void);
+static void WUDiGetFirmwareVersion(void);
 
-static inline void WUDiRemovePatch(void);
-static inline void WUDiWritePatch(void);
-static inline void WUDiInstallPatch(void);
+static void WUDiRemovePatch(void);
+static void WUDiWritePatch(void);
+static void WUDiInstallPatch(void);
 
-/* 0x8053A4E0 */ WUDCB _wcb;
-/* 0x8053AC28 */ SCBtDeviceInfoArray _scArray;
-/* 0x8053B090 */ static WUDDiscResp _discResp;
-/* 0x8053B198 */ static OSAlarm _arm;
-/* 0x8053B1C8 */ WUDDevInfo _work;
-/* 0x8053B228 */ BD_ADDR_PTR _dev_handle_to_bda[WUD_MAX_DEV_ENTRY];
-/* 0x8053B280 */ u8 __WUDHandlerStack[0x1000] ALIGN32;
-/* 0x8053C280 */ u16 _dev_handle_queue_size[WUD_MAX_DEV_ENTRY];
-/* 0x8053C2A0 */ u16 _dev_handle_notack_num[WUD_MAX_DEV_ENTRY];
+WUDCB _wcb;
+SCBtDeviceInfoArray _scArray;
+static WUDDiscResp _discResp;
+static OSAlarm _arm;
+WUDDevInfo _work;
+BD_ADDR_PTR _dev_handle_to_bda[WUD_MAX_DEV_ENTRY];
+u8 __WUDHandlerStack[0x1000] ALIGN32;
+u16 _dev_handle_queue_size[WUD_MAX_DEV_ENTRY];
+u16 _dev_handle_notack_num[WUD_MAX_DEV_ENTRY];
 
-/* 0x80640168 */ static BOOL _initialized = FALSE;
-/* 0x8064016C */ static u8 __bte_trace_level = BT_TRACE_LEVEL_NONE;
-/* 0x80640170 */ static u8 remove_patch[] = {0x00};
-/* 0x80640171 */ static u8 install_num = 0;
-/* 0x80640172 */ static u8 patch_num = 0;
-/* 0x80640174 */ static u32 addr = 0;
-/* 0x80640178 */ static s32 offset = 0;
-/* 0x8064017C */ static u32 size = 0;
-/* 0x80640180 */ static s8 _discRssi;
-/* 0x80640181 */ static u8 _discNumResps;
+static BOOL _initialized = FALSE;
+static u8 __bte_trace_level = BT_TRACE_LEVEL_NONE;
+static u8 remove_patch[] = {0x00};
+static u8 install_num = 0;
+static u8 patch_num = 0;
+static u32 addr = 0;
+static s32 offset = 0;
+static u32 size = 0;
+static u8 _discNumResps;
+static s8 _discRssi;
 
 // clang-format off
 static u8 descriptor[] = {
@@ -217,7 +207,7 @@ BOOL App_MEMfree(void *pBlock) {
     return _wcb.freeFunc(pBlock);
 }
 
-static inline void ReverseAddr(BD_ADDR_PTR pDst, BD_ADDR src) {
+static void ReverseAddr(BD_ADDR_PTR pDst, BD_ADDR src) {
     BOOL enabled;
     int i;
 
@@ -272,7 +262,7 @@ static void ShutFlushCallback(SCStatus status) {
     BTA_DisableBluetooth();
 }
 
-static inline void ClearDiscoverResult(void) {
+static void ClearDiscoverResult(void) {
     _discNumResps = 0;
     memset(&_discResp, 0, sizeof(WUDDiscResp));
 }
@@ -284,7 +274,7 @@ static void _resumeSmpSync(OSAlarm *pAlarm, OSContext *pContext) {
     _wcb.syncState = WUD_STATE_SYNC_PREPARE_SEARCH;
 }
 
-static inline void WUDiWaitForIncomingConnection(void) {
+static void WUDiWaitForIncomingConnection(void) {
     u32 waitSec = WUDiGetLinkNum() == WUD_MAX_CHANNELS - 1 ? 4 : 2;
 
     if (WUDiGetLinkNum() == WUD_MAX_CHANNELS && WUDiGetConnNumber() == WUD_MAX_CHANNELS) {
@@ -330,7 +320,7 @@ static u8 WUDiIsSyncDisabled(void) {
     return WUD_STATE_SYNC_START_SEARCH;
 }
 
-static inline u8 WUDiStartSearch(void) {
+static u8 WUDiStartSearch(void) {
     WUDCB *p = &_wcb;
     tBTA_DM_INQ dm_inq;
 
@@ -353,7 +343,7 @@ static inline u8 WUDiStartSearch(void) {
     return WUD_STATE_SYNC_WAIT_FOR_SEARCH_RESULT;
 }
 
-static inline u8 WUDiWaitForSearchResult(void) {
+static u8 WUDiWaitForSearchResult(void) {
     if (WUDiGetLinkNum() == WUD_MAX_CHANNELS && WUDiGetConnNumber() == WUD_MAX_CHANNELS) {
         DEBUGPrint("Cancel searching because 4 connections exist.\n");
         BTA_DmSearchCancel();
@@ -364,7 +354,7 @@ static inline u8 WUDiWaitForSearchResult(void) {
     return WUD_STATE_SYNC_WAIT_FOR_SEARCH_RESULT;
 }
 
-static inline u8 WUDiNextStepBySearchResult(void) {
+static u8 WUDiNextStepBySearchResult(void) {
     WUDCB *p = &_wcb;
     WUDSyncState nextState = WUD_STATE_SYNC_PREPARE_SEARCH;
 
@@ -382,7 +372,7 @@ static inline u8 WUDiNextStepBySearchResult(void) {
     return nextState;
 }
 
-static inline u8 WUDiCheckDeviceDataBase(void) {
+static u8 WUDiCheckDeviceDataBase(void) {
     WUDDevInfo *pInfo;
     WUDSyncState nextState = WUD_STATE_SYNC_PREPARE_FOR_UNKNOWN_DEVICE;
 
@@ -396,7 +386,7 @@ static inline u8 WUDiCheckDeviceDataBase(void) {
     return nextState;
 }
 
-static inline u8 WUDiExistedDevice(void) {
+static u8 WUDiExistedDevice(void) {
     WUDDevInfo *pWork = &_work;
 
     pWork->status = 1;
@@ -428,7 +418,7 @@ static inline u8 WUDiExistedDevice(void) {
     return WUD_STATE_SYNC_TRY_CONNECT;
 }
 
-static inline u8 WUDiUnknownDevice(void) {
+static u8 WUDiUnknownDevice(void) {
     WUDDevInfo *pWork = &_work;
 
     pWork->status = 1;
@@ -441,7 +431,7 @@ static inline u8 WUDiUnknownDevice(void) {
     return WUD_STATE_SYNC_TRY_CONNECT;
 }
 
-static inline u8 WUDiTryConnecting(void) {
+static u8 WUDiTryConnecting(void) {
     WUDSyncState nextState = WUD_STATE_SYNC_ERROR;
 
     if (WUD_DEV_NAME_IS_CNT(_discResp.devName)) {
@@ -453,7 +443,7 @@ static inline u8 WUDiTryConnecting(void) {
     return nextState;
 }
 
-static inline int WUDiSetPinCode(BD_ADDR addr) {
+static int WUDiSetPinCode(BD_ADDR addr) {
     BD_ADDR pin;
     BD_ADDR_PTR pAddr;
 
@@ -472,11 +462,11 @@ static inline int WUDiSetPinCode(BD_ADDR addr) {
     return 0;
 }
 
-static inline BOOL WUDiIsFinishLinkKeyCmd(void) {
+static BOOL WUDiIsFinishLinkKeyCmd(void) {
     return _wcb.linkKeyState == WUD_STATE_LINK_KEY_START ? TRUE : FALSE;
 }
 
-static inline BOOL WUDiIsFinishScCmd(void) {
+static BOOL WUDiIsFinishScCmd(void) {
     return SCCheckStatus() != SC_STATUS_BUSY ? TRUE : FALSE;
 }
 
@@ -510,7 +500,7 @@ static u8 WUDiSaveDeviceToNand(void) {
     return nextState;
 }
 
-static inline void WUDiSaveFlush(void) {
+static void WUDiSaveFlush(void) {
     WUDCB *p = &_wcb;
     BOOL enabled;
 
@@ -521,7 +511,7 @@ static inline void WUDiSaveFlush(void) {
     SCFlushAsync(SyncFlushCallback);
 }
 
-static inline u8 WUDiVirginSimpleSync(void) {
+static u8 WUDiVirginSimpleSync(void) {
     WUDDevInfo *pInfo;
 
     if (WUDiGetDevSmpNumber() == WUD_MAX_DEV_ENTRY_FOR_SMP) {
@@ -540,7 +530,7 @@ static inline u8 WUDiVirginSimpleSync(void) {
     return WUD_STATE_SYNC_COMPLETE;
 }
 
-static inline u8 WUDiVirginStandardSync(void) {
+static u8 WUDiVirginStandardSync(void) {
     WUDCB *p = &_wcb;
     WUDDevInfo *pInfo;
 
@@ -560,13 +550,13 @@ static inline u8 WUDiVirginStandardSync(void) {
     return WUD_STATE_SYNC_STORED_LINK_KEY_TO_EEPROM;
 }
 
-static inline u8 WUDiChangeSimpleToStandard(void) {
+static u8 WUDiChangeSimpleToStandard(void) {
     WUDiMoveBottomSmpDevInfoPtr(&_work);
     WUDiRemoveDevice(_wcb.smpListTail->devInfo->devAddr);
     return WUDiVirginStandardSync();
 }
 
-static inline u8 WUDiRegisterSyncDevice(void) {
+static u8 WUDiRegisterSyncDevice(void) {
     WUDSyncState nextState;
 
     switch (_work.UNK_0x5B) {
@@ -609,7 +599,7 @@ static inline u8 WUDiRegisterSyncDevice(void) {
     return nextState;
 }
 
-static inline u8 WUDiStoredLinkKey(void) {
+static u8 WUDiStoredLinkKey(void) {
     WUDCB *p = &_wcb;
     WUDDevInfo *pInfo;
 
@@ -640,11 +630,11 @@ static inline u8 WUDiStoredLinkKey(void) {
     return WUD_STATE_SYNC_WAIT_FOR_STORING;
 }
 
-static inline u8 WUDiWaitFinishStoring(void) {
+static u8 WUDiWaitFinishStoring(void) {
     return WUDiIsFinishLinkKeyCmd() ? WUD_STATE_SYNC_STORED_DEV_INFO_TO_NAND : WUD_STATE_SYNC_WAIT_FOR_STORING;
 }
 
-static inline u8 WUDiWaitFinishReading(void) {
+static u8 WUDiWaitFinishReading(void) {
     WUDSyncState nextState = WUD_STATE_SYNC_WAIT_FOR_READING;
 
     if (WUDiIsFinishLinkKeyCmd()) {
@@ -655,7 +645,7 @@ static inline u8 WUDiWaitFinishReading(void) {
     return nextState;
 }
 
-static inline u8 WUDiSyncComplete(void) {
+static u8 WUDiSyncComplete(void) {
     _wcb.syncedNum++;
 
     memset(&_work, 0, sizeof(WUDDevInfo));
@@ -663,7 +653,7 @@ static inline u8 WUDiSyncComplete(void) {
     return _wcb.syncType == WUD_SYNC_TYPE_STANDARD ? WUD_STATE_SYNC_DONE : WUD_STATE_SYNC_PREPARE_SEARCH;
 }
 
-static inline u8 WUDiSyncError(void) {
+static u8 WUDiSyncError(void) {
     memset(&_work, 0, sizeof(WUDDevInfo));
 
     return _wcb.syncType == WUD_SYNC_TYPE_STANDARD ? WUD_STATE_SYNC_DONE : WUD_STATE_SYNC_PREPARE_SEARCH;
@@ -824,7 +814,7 @@ static void SyncHandler0(OSAlarm *pAlarm, OSContext *pContext) {
     OSSwitchFiberEx((u32)pAlarm, (u32)pContext, 0, 0, SyncHandler, __WUDHandlerStack + sizeof(__WUDHandlerStack));
 }
 
-static inline WUDDeleteState WUDiDisallowIncoming(void) {
+static WUDDeleteState WUDiDisallowIncoming(void) {
     BTA_DmSetVisibility(FALSE, FALSE);
     return WUD_STATE_DELETE_DISCONNECT_ALL;
 }
@@ -881,7 +871,7 @@ static WUDDeleteState WUDiDeleteDevice(void) {
     return WUD_STATE_DELETE_CLEANUP_SETTING;
 }
 
-static inline void WUDiCleanUp(void) {
+static void WUDiCleanUp(void) {
     WUDCB *p = &_wcb;
     BOOL success = FALSE;
 
@@ -898,7 +888,7 @@ static inline void WUDiCleanUp(void) {
     }
 }
 
-static inline WUDDeleteState WUDiDeleteAllComplete(void) {
+static WUDDeleteState WUDiDeleteAllComplete(void) {
     WUDCB *p = &_wcb;
 
     WUDSetVisibility(FALSE, WUDGetConnectable());
@@ -954,7 +944,7 @@ static void DeleteAllHandler0(OSAlarm *pAlarm, OSContext *pContext) {
     OSSwitchFiberEx((u32)pAlarm, (u32)pContext, 0, 0, DeleteAllHandler, __WUDHandlerStack + sizeof(__WUDHandlerStack));
 }
 
-static inline WUDStackState WUDiCheckRegisteredDeviceInfo(void) {
+static WUDStackState WUDiCheckRegisteredDeviceInfo(void) {
     WUDCB *p = &_wcb;
 
     // Set by BTA_HH_ENABLE_EVT
@@ -997,7 +987,7 @@ static WUDStackState WUDiClearUnregisteredDevice(void) {
     return WUD_STATE_STACK_CHECK_DEVICE_INFO;
 }
 
-static inline WUDStackState WUDiStackSetupComplete(void) {
+static WUDStackState WUDiStackSetupComplete(void) {
     WUDCB *p = &_wcb;
 
     if (p->linkKeyState == WUD_STATE_LINK_KEY_START) {
@@ -1039,7 +1029,7 @@ static void EnableStackHandler0(OSAlarm *pAlarm, OSContext *pContext) {
                     __WUDHandlerStack + sizeof(__WUDHandlerStack));
 }
 
-static inline WUDInitState WUDiWaitSCSetup(void) {
+static WUDInitState WUDiWaitSCSetup(void) {
     s32 diff = 0;
     WUDInitState nextState = WUD_STATE_INIT_WAIT_FOR_INITIALIZATION;
     s64 time = __OSGetSystemTime();
@@ -1095,7 +1085,7 @@ static WUDInitState WUDiGetRegisteredDevice(void) {
     return WUD_STATE_INIT_DONE;
 }
 
-static inline WUDInitState WUDiInitComplete(void) {
+static WUDInitState WUDiInitComplete(void) {
     WUDCB *p = &_wcb;
 
     OSCancelAlarm(&p->alarm);
@@ -1130,7 +1120,7 @@ static void InitHandler0(OSAlarm *pAlarm, OSContext *pContext) {
     OSSwitchFiberEx((u32)pAlarm, (u32)pContext, 0, 0, InitHandler, __WUDHandlerStack + sizeof(__WUDHandlerStack));
 }
 
-static inline void WUDiContMapTableFlush(void) {
+static void WUDiContMapTableFlush(void) {
     WUDCB *p = &_wcb;
     u8 nextState;
 
@@ -1321,8 +1311,7 @@ u8 WUDGetBufferStatus(void) {
     return status;
 }
 
-// TODO The game also has a separate copy, which the compiler does not emit for an inline function.
-inline void WUDSetSniffMode(BD_ADDR addr, s32 interval) {
+void WUDSetSniffMode(BD_ADDR addr, s32 interval) {
     WUDCB *p = &_wcb;
     tBTM_PM_PWR_MD block;
 
@@ -1351,6 +1340,22 @@ WUDSyncDeviceCallback WUDSetSyncSimpleCallback(WUDSyncDeviceCallback pCallback) 
 
     pOldCallback = p->syncSmpCB;
     p->syncSmpCB = pCallback;
+
+    OSRestoreInterrupts(enabled);
+    return pOldCallback;
+}
+
+WUDClearDeviceCallback WUDSetClearDeviceCallback(WUDClearDeviceCallback pCallback) {
+    WUDCB *p = &_wcb;
+    BOOL enabled;
+    WUDClearDeviceCallback pOldCallback;
+
+    DEBUGPrint("WUDSetClearDeviceCallback\n");
+
+    enabled = OSDisableInterrupts();
+
+    pOldCallback = p->clearDevCB;
+    p->clearDevCB = pCallback;
 
     OSRestoreInterrupts(enabled);
     return pOldCallback;
@@ -1386,11 +1391,11 @@ static BOOL StartSyncDevice(u8 syncType, s8 syncLoopNum, BOOL syncSkipChecks) {
     return success;
 }
 
-static inline BOOL StartSyncStandard(BOOL syncSkipChecks) {
+static BOOL StartSyncStandard(BOOL syncSkipChecks) {
     return StartSyncDevice(WUD_SYNC_TYPE_STANDARD, 3, syncSkipChecks);
 }
 
-inline BOOL WUDStartSyncDevice(void) {
+BOOL WUDStartSyncDevice(void) {
     WUDCB *p = &_wcb;
     BOOL success;
     BOOL enabled;
@@ -1410,7 +1415,7 @@ inline BOOL WUDStartSyncDevice(void) {
     return success;
 }
 
-static inline BOOL StartSyncSimple(BOOL syncSkipChecks) {
+static BOOL StartSyncSimple(BOOL syncSkipChecks) {
     return StartSyncDevice(WUD_SYNC_TYPE_SIMPLE, -1, syncSkipChecks);
 }
 
@@ -1434,7 +1439,7 @@ BOOL WUDStartFastSyncSimple(void) {
     return success;
 }
 
-static inline BOOL StopSync(void) {
+static BOOL StopSync(void) {
     WUDCB *p;
     BOOL success;
     BOOL enabled;
@@ -1459,12 +1464,17 @@ static inline BOOL StopSync(void) {
     return success;
 }
 
+BOOL WUDCancelSyncDevice(void) {
+    DEBUGPrint("WUDCancelSyncDevice()\n");
+    return StopSync();
+}
+
 BOOL WUDStopSyncSimple(void) {
     DEBUGPrint("WUDStopSyncSimple()\n");
     return StopSync();
 }
 
-inline BOOL WUDStartClearDevice(void) {
+BOOL WUDStartClearDevice(void) {
     WUDCB *p = &_wcb;
     BOOL success;
     BOOL enabled;
@@ -1571,8 +1581,7 @@ WUDHidConnCallback WUDSetHidConnCallback(WUDHidConnCallback pCallback) {
     return pOldCallback;
 }
 
-// TODO The game also has a separate copy, which the compiler does not emit for an inline function.
-inline void WUDSetVisibility(u8 disc, u8 conn) {
+void WUDSetVisibility(u8 disc, u8 conn) {
     WUDCB *p = &_wcb;
     BOOL enabled = OSDisableInterrupts();
 
@@ -1583,7 +1592,7 @@ inline void WUDSetVisibility(u8 disc, u8 conn) {
     BTA_DmSetVisibility(disc, conn);
 }
 
-inline u8 WUDGetConnectable(void) {
+u8 WUDGetConnectable(void) {
     WUDCB *p = &_wcb;
     u8 connectable;
     BOOL enabled = OSDisableInterrupts();
@@ -1600,7 +1609,7 @@ void reset_again_cb(void *p1) {
     WUDiInitSub();
 }
 
-inline void reset_again(void) {
+void reset_again(void) {
     BTM_DeviceReset(reset_again_cb);
 }
 
@@ -1682,7 +1691,7 @@ static void remove_patch_cb(void *p1) {
     }
 }
 
-static inline void WUDiRemovePatch(void) {
+static void WUDiRemovePatch(void) {
     BTM_VendorSpecificCommand(BT_VSC_NINTENDO_INSTALL_PATCH, sizeof(remove_patch), remove_patch, remove_patch_cb);
 }
 
@@ -1700,7 +1709,7 @@ static void write_patch_cb(void *p1) {
     }
 }
 
-static inline void WUDiWritePatch(void) {
+static void WUDiWritePatch(void) {
     u8 buf[WUD_PATCH_BUFFER_SIZE];
     u8 length;
     int i;
@@ -1731,7 +1740,7 @@ static void install_patch_cb(void *p1) {
     }
 }
 
-static inline void WUDiInstallPatch(void) {
+static void WUDiInstallPatch(void) {
     u8 buf[WUD_PATCH_BUFFER_SIZE];
     u8 num;
 
@@ -1747,7 +1756,7 @@ static inline void WUDiInstallPatch(void) {
                               install_patch_cb);
 }
 
-static inline void WUDiAppendRuntimePatch(void) {
+static void WUDiAppendRuntimePatch(void) {
     int i;
 
     DEBUGPrint("WUDiAppendRuntimePatch()\n");
@@ -1766,7 +1775,7 @@ static inline void WUDiAppendRuntimePatch(void) {
     WUDiRemovePatch();
 }
 
-static inline void WUDiGetFirmwareVersion(void) {
+static void WUDiGetFirmwareVersion(void) {
     tBTM_VERSION_INFO version;
     BTM_ReadLocalVersion(&version);
 
@@ -1825,7 +1834,7 @@ void WUDiInitSub(void) {
     WUDSetVisibility(FALSE, TRUE);
 }
 
-inline void WUDiEnableStack(void) {
+void WUDiEnableStack(void) {
     WUDCB *p = &_wcb;
 
     BTA_HhEnable(BTA_SEC_AUTHENTICATE, WUDHidHostCallback);
@@ -1836,7 +1845,7 @@ inline void WUDiEnableStack(void) {
     OSSetPeriodicAlarm(&p->alarm, OSGetTime(), OSMillisecondsToTicks(10), EnableStackHandler0);
 }
 
-inline void WUDiAutoSync(void) {
+void WUDiAutoSync(void) {
     WUDCB *p = &_wcb;
     WUDSyncDeviceCallback pSyncCallback;
     s32 result;
@@ -1859,7 +1868,13 @@ inline void WUDiAutoSync(void) {
     }
 }
 
-inline void WUDiDeleteAllLinkKeys(void) {
+// The linker stripped it. Only its message is known.
+void WUDiCancelSync(void) {
+    DEBUGPrint("WUDiCancelSync()\n");
+    StopSync();
+}
+
+void WUDiDeleteAllLinkKeys(void) {
     WUDCB *p = &_wcb;
     WUDClearDeviceCallback pClearCallback;
     s32 result;
@@ -1882,7 +1897,6 @@ inline void WUDiDeleteAllLinkKeys(void) {
     }
 }
 
-// TODO Does not match yet: the offsets of its strings, which in the game follow those of unused functions.
 void WUDiRegisterDevice(BD_ADDR addr) {
     WUDCB *p = &_wcb;
     WUDDevInfo *pInfo;
@@ -1914,7 +1928,6 @@ void WUDiRegisterDevice(BD_ADDR addr) {
     OSRestoreInterrupts(enabled);
 }
 
-// TODO Does not match yet: the offsets of its strings, which in the game follow those of unused functions.
 void WUDiRemoveDevice(BD_ADDR addr) {
     WUDCB *p = &_wcb;
     WUDDevInfo *pInfo;
@@ -1987,7 +2000,7 @@ WUDDevInfo *WUDiGetDevInfo(BD_ADDR addr) {
     return pInfo;
 }
 
-inline WUDDevInfo *WUDiGetDevInfoIndex(int idx) {
+WUDDevInfo *WUDiGetDevInfoIndex(int idx) {
     WUDCB *p = &_wcb;
     WUDDevInfo *pInfo;
     BOOL enabled;
@@ -2029,7 +2042,7 @@ WUDDevInfo *WUDiGetNewDevInfo(void) {
     return pInfo;
 }
 
-inline void WUDiRemoveDevInfo(BD_ADDR addr) {
+void WUDiRemoveDevInfo(BD_ADDR addr) {
     WUDDevInfo *pInfo;
     BOOL enabled;
 
@@ -2043,7 +2056,7 @@ inline void WUDiRemoveDevInfo(BD_ADDR addr) {
     OSRestoreInterrupts(enabled);
 }
 
-inline void WUDiClearDevice(void) {
+void WUDiClearDevice(void) {
     WUDCB *p = &_wcb;
     BOOL enabled;
 
@@ -2062,7 +2075,7 @@ inline void WUDiClearDevice(void) {
     OSRestoreInterrupts(enabled);
 }
 
-inline u8 WUDiGetDevNumber(void) {
+u8 WUDiGetDevNumber(void) {
     WUDCB *p = &_wcb;
     BOOL enabled = OSDisableInterrupts();
 
@@ -2072,7 +2085,7 @@ inline u8 WUDiGetDevNumber(void) {
     return num;
 }
 
-inline u8 WUDiGetDevSmpNumber(void) {
+u8 WUDiGetDevSmpNumber(void) {
     WUDCB *p = &_wcb;
     BOOL enabled = OSDisableInterrupts();
 
@@ -2082,7 +2095,7 @@ inline u8 WUDiGetDevSmpNumber(void) {
     return num;
 }
 
-inline u8 WUDiGetConnNumber(void) {
+u8 WUDiGetConnNumber(void) {
     WUDCB *p = &_wcb;
     BOOL enabled = OSDisableInterrupts();
 
@@ -2092,7 +2105,7 @@ inline u8 WUDiGetConnNumber(void) {
     return num;
 }
 
-inline u8 WUDiGetLinkNum(void) {
+u8 WUDiGetLinkNum(void) {
     WUDCB *p = &_wcb;
     BOOL enabled = OSDisableInterrupts();
 
@@ -2174,7 +2187,7 @@ void WUDiMoveBottomSmpDevInfoPtr(WUDDevInfo *pInfo) {
     OSRestoreInterrupts(enabled);
 }
 
-inline WUDDevInfo *WUDiGetRemoveSmpDevice(void) {
+WUDDevInfo *WUDiGetRemoveSmpDevice(void) {
     return _wcb.smpListTail->devInfo;
 }
 
@@ -2305,7 +2318,7 @@ void WUDiMoveBottomStdDevInfoPtr(WUDDevInfo *pInfo) {
     OSRestoreInterrupts(enabled);
 }
 
-inline WUDDevInfo *WUDiGetRemoveStdDevice(void) {
+WUDDevInfo *WUDiGetRemoveStdDevice(void) {
     return _wcb.stdListTail->devInfo;
 }
 
@@ -2364,7 +2377,7 @@ void WUDiMoveTopOfDisconnectedStdDevice(WUDDevInfo *pInfo) {
     OSRestoreInterrupts(enabled);
 }
 
-inline BOOL WUDIsBusy(void) {
+BOOL WUDIsBusy(void) {
     WUDCB *p = &_wcb;
     BOOL enabled;
 
@@ -2392,7 +2405,6 @@ static void CleanupCallback(tBTA_STATUS status) {
     DEBUGPrint("WARNING: USB_CLOSE_FAILURE!\n");
 }
 
-// TODO Does not match yet: the offsets of its strings, which in the game follow those of unused functions.
 void WUDSecurityCallback(tBTA_DM_SEC_EVT event, tBTA_DM_SEC *pData) {
     WUDCB *p = &_wcb;
     WUDDevInfo *pInfo;
@@ -2583,7 +2595,6 @@ void WUDSecurityCallback(tBTA_DM_SEC_EVT event, tBTA_DM_SEC *pData) {
     }
 }
 
-// TODO Does not match yet: the offsets of its strings, which in the game follow those of unused functions.
 void WUDSearchCallback(tBTA_DM_SEARCH_EVT event, tBTA_DM_SEARCH *pData) {
     s32 timeout;
 
@@ -2658,8 +2669,6 @@ void WUDSearchCallback(tBTA_DM_SEARCH_EVT event, tBTA_DM_SEARCH *pData) {
     }
 }
 
-// TODO Does not match yet: the offsets of its strings, and those of the functions inside it are not reached from the
-// start of .data (0x348 bytes instead of 0x338).
 void WUDVendorSpecificCallback(UINT8 len, UINT8 *pData) {
 #pragma unused(len)
 
@@ -2702,7 +2711,6 @@ void WUDDeviceStatusCallback(tBTM_DEV_STATUS status) {
     }
 }
 
-// TODO Does not match yet: the offsets of its strings, which in the game follow those of unused functions.
 void WUDStoredLinkKeyCallback(void *p1) {
     tBTM_BD_ADDR_LINK_KEY_PAIR *pPair;
     WUDCB *p = &_wcb;
@@ -2829,7 +2837,6 @@ void WUDStoredLinkKeyCallback(void *p1) {
     }
 }
 
-// TODO Does not match yet: the offsets of its strings, which in the game follow those of unused functions.
 void WUDPowerManagerCallback(BD_ADDR addr, tBTM_PM_STATUS status, UINT16 value, UINT8 hciStatus) {
 #pragma unused(value)
 
@@ -2921,267 +2928,17 @@ u8 _WUDGetLinkNumber(void) {
     return num;
 }
 
-// TODO Does not match yet: its strings are reached from the start of the .data of WUD.c instead of that of
-// WUDHidHost.c, and WUDSetSniffMode is inline instead of called (0x4F0 bytes instead of 0x4E8).
-void WUDHidHostCallback(tBTA_HH_EVT event, tBTA_HH *pData) {
-    WUDCB *p = &_wcb;
-    WUDDevInfo *pInfo;
-    tBTA_HH_CONN *pConn;
-    tBTA_HH_CBDATA *pCbData;
-    tBTA_HH_ACL_QUEUE_INFO *pEvt15;
-    int i;
-
-    switch (event) {
-        case BTA_HH_ENABLE_EVT: {
-            DEBUGPrint("BTA_HH_ENABLE_EVT\n");
-
-            p->hhFlags |= 1;
-            break;
-        }
-
-        case BTA_HH_DISABLE_EVT: {
-            DEBUGPrint("BTA_HH_DISABLE_EVT\n");
-            break;
-        }
-
-        case BTA_HH_OPEN_EVT: {
-            pConn = &pData->conn;
-
-            DEBUGPrint("BTA_HH_OPEN_EVT\n");
-
-            DEBUGPrint("handle: %d, addr: %02x:%02x:%02x:%02x:%02x:%02x\n",
-                       pConn->handle,
-                       pConn->bda[0],
-                       pConn->bda[1],
-                       pConn->bda[2],
-                       pConn->bda[3],
-                       pConn->bda[4],
-                       pConn->bda[5]);
-
-            if (pConn->status == BTA_HH_OK) {
-                pInfo = &_work;
-
-                if (WUD_BDCMP(pInfo->devAddr, pConn->bda) != 0) {
-                    pInfo = WUDiGetDevInfo(pConn->bda);
-                }
-
-                switch (pInfo->status) {
-                    case 12: {
-                        p->syncState = WUD_STATE_SYNC_REGISTER_DEVICE;
-                        break;
-                    }
-
-                    case 2: {
-                        p->syncState = WUD_STATE_SYNC_COMPLETE;
-                        break;
-                    }
-                }
-
-                pInfo->status = 8;
-                pInfo->devHandle = pConn->handle;
-                p->connectedNum++;
-
-                pInfo = WUDiGetDevInfo(pConn->bda);
-                if (pInfo == NULL) {
-                    pInfo = &_work;
-                }
-
-                _dev_handle_to_bda[pConn->handle] = pInfo->devAddr;
-                _dev_handle_queue_size[pConn->handle] = 0;
-                _dev_handle_notack_num[pConn->handle] = 0;
-
-                if (pInfo->UNK_0x5B == 3 || pInfo->UNK_0x5B == 1) {
-                    WUDiMoveTopSmpDevInfoPtr(pInfo);
-                } else {
-                    WUDiMoveTopStdDevInfoPtr(pInfo);
-                }
-
-                WUDSetSniffMode(pInfo->devAddr, 8);
-
-                if (p->hidConnCB != NULL) {
-                    p->hidConnCB(pConn->handle, TRUE);
-                }
-            } else {
-                DEBUGPrint("error code: %d\n", pConn->status);
-
-                pInfo = &_work;
-
-                if (WUD_BDCMP(pConn->bda, pInfo->devAddr) == 0 && p->syncState != WUD_STATE_SYNC_START &&
-                    pInfo->status == 2) {
-                    if (WUDiGetDevInfo(pConn->bda) && pConn->status == BTA_HH_ERR_AUTH_FAILED) {
-                        WUDiRemoveDevice(pConn->bda);
-                        p->linkedNum--;
-                    }
-
-                    p->syncState = WUD_STATE_SYNC_ERROR;
-                }
-            }
-
-            break;
-        }
-
-        case BTA_HH_CLOSE_EVT: {
-            pCbData = &pData->dev_status;
-
-            DEBUGPrint("BTA_HH_CLOSE_EVT\n");
-
-            p->connectedNum--;
-
-            DEBUGPrint("device handle : %d   status = %d\n", pCbData->handle, pCbData->status);
-
-            pInfo = WUDiGetDevInfo(_dev_handle_to_bda[pCbData->handle]);
-            if (pInfo != NULL) {
-                if (pInfo->UNK_0x5B == 3 || pInfo->UNK_0x5B == 1) {
-                    WUDiMoveTopOfDisconnectedSmpDevice(pInfo);
-                } else {
-                    WUDiMoveTopOfDisconnectedStdDevice(pInfo);
-                }
-            }
-
-            _dev_handle_to_bda[pCbData->handle] = NULL;
-            _dev_handle_queue_size[pCbData->handle] = 0;
-            _dev_handle_notack_num[pCbData->handle] = 0;
-
-            if (p->hidConnCB != NULL) {
-                p->hidConnCB(pCbData->handle, FALSE);
-            }
-            break;
-        }
-
-        case BTA_HH_SET_RPT_EVT: {
-            DEBUGPrint("BTA_HH_SET_RPT_EVT\n");
-            break;
-        }
-        case BTA_HH_GET_RPT_EVT: {
-            DEBUGPrint("BTA_HH_GET_RPT_EVT\n");
-            break;
-        }
-
-        case BTA_HH_SET_PROTO_EVT: {
-            DEBUGPrint("BTA_HH_SET_PROTO_EVT\n");
-            break;
-        }
-        case BTA_HH_GET_PROTO_EVT: {
-            DEBUGPrint("BTA_HH_GET_PROTO_EVT\n");
-            break;
-        }
-
-        case BTA_HH_SET_IDLE_EVT: {
-            DEBUGPrint("BTA_HH_SET_IDLE_EVT\n");
-            break;
-        }
-        case BTA_HH_GET_IDLE_EVT: {
-            DEBUGPrint("BTA_HH_GET_IDLE_EVT\n");
-            break;
-        }
-
-        case BTA_HH_GET_DSCP_EVT: {
-            DEBUGPrint("BTA_HH_GET_DCSP_EVT\n");
-            break;
-        }
-
-        case BTA_HH_ADD_DEV_EVT: {
-            pConn = &pData->dev_info;
-
-            DEBUGPrint("BTA_HH_ADD_DEV_EVT\n");
-
-            // clang-format off
-        DEBUGPrint("result: %d, handle: %d, addr: %02x:%02x:%02x:%02x:%02x:%02x\n",
-                   pConn->status, pConn->handle,
-                   pConn->bda[0], pConn->bda[1], pConn->bda[2],
-                   pConn->bda[3], pConn->bda[4], pConn->bda[5]);
-            // clang-format on
-
-            pInfo = WUDiGetDevInfo(pConn->bda);
-            pInfo->devHandle = pConn->handle;
-            break;
-        }
-
-        case BTA_HH_RMV_DEV_EVT: {
-            pConn = &pData->dev_info;
-
-            DEBUGPrint("BTA_HH_RMV_DEV_EVT\n");
-
-            // clang-format off
-        DEBUGPrint("result: %d, handle: %d, addr: %02x:%02x:%02x:%02x:%02x:%02x\n",
-            pConn->status, pConn->handle,
-            pConn->bda[0], pConn->bda[1], pConn->bda[2],
-            pConn->bda[3], pConn->bda[4], pConn->bda[5]);
-            // clang-format on
-            break;
-        }
-
-        case BTA_HH_VC_UNPLUG_EVT: {
-            DEBUGPrint("BTA_HH_VS_UNPLUG_EVT\n");
-            break;
-        }
-
-        case BTA_HH_GET_ACL_Q_EVT: {
-            pEvt15 = &pData->acl_queue_info;
-
-            p->bufferStatus0 = pEvt15->num_avail_buffs;
-            p->bufferStatus1 = pEvt15->num_buffs;
-
-            if (p->linkedNum < pEvt15->num_links) {
-                OSReport("WARNING: link num count is modified.\n");
-                p->linkedNum = pEvt15->num_links;
-            }
-
-            for (i = 0; i < pEvt15->num_links; i++) {
-                if (pEvt15->queue_info[i].handle < WUD_MAX_DEV_ENTRY) {
-                    _dev_handle_queue_size[pEvt15->queue_info[i].handle] = pEvt15->queue_info[i].num_queued;
-
-                    _dev_handle_notack_num[pEvt15->queue_info[i].handle] = pEvt15->queue_info[i].num_not_acked;
-                }
-            }
-
-            break;
-        }
-    }
+// The linker stripped the functions below. Only their messages are known.
+void _WUDEnableTestMode(void) {
+    DEBUGPrint("_WUDEnableTestMode\n");
 }
 
-void bta_hh_co_data(UINT8 handle, UINT8 *pReport, UINT16 len, tBTA_HH_PROTO_MODE mode, UINT8 subClass, UINT8 appId) {
-#pragma unused(mode)
-#pragma unused(subClass)
-
-    WUDCB *p = &_wcb;
-
-    if (appId == 3) {
-        if (p->hidRecvCB != NULL) {
-            p->hidRecvCB(handle, pReport, len);
-        }
-    } else {
-        DEBUGPrint("Invalid app_id [%d]\n", appId);
-    }
+void _WUDStartSyncDevice(void) {
+    DEBUGPrint("_WUDStartSyncDevice()\n");
+    WUDStartSyncDevice();
 }
 
-void bta_hh_co_open(UINT8 handle, UINT8 subClass, UINT16 attrMask, UINT8 appId) {
-#pragma unused(handle)
-#pragma unused(subClass)
-#pragma unused(attrMask)
-#pragma unused(appId)
-
-    DEBUGPrint("bta_hh_co_open()\n");
-}
-
-void bta_hh_co_close(UINT8 handle, UINT8 appId) {
-#pragma unused(handle)
-#pragma unused(appId)
-
-    DEBUGPrint("bta_hh_co_close()\n");
-}
-
-BOOLEAN bta_dm_co_get_compress_memory(UINT8 id, UINT8 **ppMemory, UINT32 *memorySize) {
-#pragma unused(id)
-#pragma unused(ppMemory)
-#pragma unused(memorySize)
-
-    return FALSE;
-}
-
-void WUD_DEBUGPrint(const char *pFmt, ...) {
-#pragma unused(pFmt)
-
-    // Stubbed for release
-}
+void _WUDDeleteStoreDevice(void) {
+    DEBUGPrint("_WUDDeleteStoreDevice()\n");
+    DEBUGPrint("dev number = %d\n", WUDiGetDevNumber());
 }

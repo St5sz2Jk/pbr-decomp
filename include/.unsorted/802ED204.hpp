@@ -1190,7 +1190,7 @@ enum {
 static const s32 HTTP_SIZE = sizeof("http://") - 1;
 static const s32 HTTPS_SIZE = sizeof("https://") - 1;
 
-static inline int toLower(char c) {
+static inline int toLower(const char c) {
     return (c >= 'A') & (c <= 'Z') ? c + ('a' - 'A') : c;
 }
 

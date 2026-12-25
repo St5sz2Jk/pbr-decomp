@@ -26,6 +26,7 @@ WUDSyncDeviceCallback WUDSetSyncSimpleCallback(WUDSyncDeviceCallback pCallback);
 WUDClearDeviceCallback WUDSetClearDeviceCallback(WUDClearDeviceCallback pCallback);
 
 BOOL WUDStartSyncDevice();
+BOOL WUDCancelSyncDevice();
 BOOL WUDStartFastSyncSimple();
 BOOL WUDStartSyncSimple();
 BOOL WUDStopSyncSimple();
@@ -43,6 +44,7 @@ void WUDiInitSub();
 
 void WUDiEnableStack();
 void WUDiAutoSync();
+void WUDiCancelSync();
 void WUDiDeleteAllLinkKeys();
 
 void WUDiRegisterDevice(BD_ADDR addr);
@@ -73,6 +75,9 @@ BD_ADDR_PTR _WUDGetDevAddr(UINT8 handle);
 u16 _WUDGetQueuedSize(s8 handle);
 u16 _WUDGetNotAckedSize(s8 handle);
 u8 _WUDGetLinkNumber();
+void _WUDEnableTestMode();
+void _WUDStartSyncDevice();
+void _WUDDeleteStoreDevice();
 
 #ifdef __cplusplus
 }
