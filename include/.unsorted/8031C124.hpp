@@ -97,9 +97,9 @@ struct Unk80640324 {
     /* 0x01 */ u8 _01;
     /* 0x02 */ u8 _02;
     /* 0x03 */ u8 _03;
-    /* 0x04 */ s32 _04;
-    /* 0x08 */ s32 _08;
-    /* 0x0C */ s32 _0C;
+    /* 0x04 */ u32 _04;
+    /* 0x08 */ u32 _08;
+    /* 0x0C */ u32 _0C;
     /* 0x10 */ OSTime _10;
     /* 0x18 */ OSTime _18;
 };
@@ -117,6 +117,7 @@ struct Unk8064032C {
 struct Unk80324440 {
     /* 0x0 */ u8 _0;
     /* 0x1 */ u8 _1; // set when _8 is a text, which fn_8032FBE8 tests
+    /* 0x2 */ u16 _2;
     /* 0x4 */ char *_4;
     /* 0x8 */ const void *_8;
 };
@@ -380,7 +381,8 @@ struct Unk80320E98 {
 struct Unk803231FC {
     /* 0x0 */ u8 _0;
     /* 0x1 */ u8 _1;
-    /* 0x2 */ u8 _unk2[0x6];
+    /* 0x2 */ u16 _2;
+    /* 0x4 */ s32 _4;
 };
 
 // Last command 2, 6, 8 or 9 that fn_80328944 sent, which it keeps in lbl_80640328.
@@ -421,7 +423,7 @@ struct Unk8032708C {
     // use. A plain member is read once for two uses in a row.
     /* 0x014 */ volatile u8 _014;
     /* 0x015 */ volatile u8 _015;
-    /* 0x016 */ u8 _016;
+    /* 0x016 */ volatile u8 _016;
     /* 0x017 */ u8 _017;
     /* 0x018 */ u8 _018;
     /* 0x019 */ u8 _019;
@@ -432,7 +434,7 @@ struct Unk8032708C {
     /* 0x0A4 */ u16 _0A4[32];
     /* 0x0E4 */ Unk8035E8B0 *_0E4;
     /* 0x0E8 */ s32 _0E8;
-    /* 0x0EC */ u8 _unkEC[0xC];
+    /* 0x0F0 */ OSTime _0F0;
     /* 0x0F8 */ s32 _0F8[32];
     /* 0x178 */ OSTime _178;
     /* 0x180 */ u8 _180;
@@ -466,17 +468,17 @@ struct Unk8032708C {
     /* 0x1D8 */ OSTime _1D8;
     /* 0x1E0 */ u32 _1E0;
     /* 0x1E4 */ u32 _1E4;
-    /* 0x1E8 */ s32 _1E8;
+    /* 0x1E8 */ u32 _1E8;
     /* 0x1F0 */ OSTime _1F0;
     /* 0x1F8 */ OSTime _1F8;
     /* 0x200 */ OSTime _200;
     /* 0x208 */ OSTime _208;
-    /* 0x210 */ s32 _210;
+    /* 0x210 */ volatile s32 _210;
     /* 0x214 */ s32 _214;
     /* 0x218 */ s32 _218;
     /* 0x21C */ s32 _21C;
-    /* 0x220 */ u8 _220[0x80];
-    /* 0x2A0 */ u8 _2A0[0x40];
+    /* 0x220 */ u32 _220[32];
+    /* 0x2A0 */ u16 _2A0[32];
     /* 0x2E0 */ u8 _2E0[32];
     /* 0x300 */ u32 _300;
     /* 0x304 */ const char *_304;
@@ -485,7 +487,7 @@ struct Unk8032708C {
     /* 0x310 */ s32 _310;
     /* 0x314 */ u8 _314[64];
     /* 0x354 */ s32 _354;
-    /* 0x358 */ u8 _358[0x84];
+    /* 0x358 */ u32 _358[33]; // number of profile IDs, then the IDs
     /* 0x3DC */ u8 _unk3DC[0x4];
     /* 0x3E0 */ Unk80327F64 _3E0;
     /* 0x478 */ Unk803225B8Callback _478;
@@ -847,7 +849,7 @@ void fn_80327E8C();
 BOOL fn_80327F54();
 void fn_80327F64(s32 level);
 s32 fn_80328240(s32 profileId);
-s32 fn_8032854C(s32 arg0, s32 cookie, s32 arg2);
+s32 fn_8032854C(s32 arg0, s32 cookie, Unk8035D660 *server);
 s32 fn_80328944(u8 command, s32 profileId, u32 address, u16 port, const u32 *values, s32 count);
 s32 fn_80328B6C(u8 command, u32 address, u16 port, const void *data, s32 count);
 s32 fn_80328CAC(char *dst, const char *text, s32 idx);
@@ -856,18 +858,27 @@ u8 fn_8032A7A8(s32 profileId, u32 address, u16 port, u32 type, BOOL arg4);
 s32 fn_8032AAFC(s32 profileId, u32 address, u16 port);
 s32 fn_8032AE08(s32 profileId, s32 arg1);
 s32 fn_8032AFF4(s32 arg0, s32 arg1, s32 arg2);
-void fn_8032B4BC(s32 arg0);
+s32 fn_8032B278(s32 arg0);
+s32 fn_8032B4BC(s32 profileId);
+s32 fn_8032B854(s32 profileId);
 void fn_8032BB1C(s32 step);
 void fn_8032C540();
 void fn_8032CB70(s32 level);
 s32 fn_8032CDC0();
 s32 fn_8032CEA4(u32 aidMask);
 void fn_8032D05C(u8 aid, u16 type);
+BOOL fn_8032D160();
+BOOL fn_8032D420(s32 profileId, s32 command, s32 arg2);
 s32 fn_8032D888();
+void fn_8032DBAC();
 s32 fn_8032E290(s32 result);
 s32 fn_8032E498(s32 result);
 s32 fn_8032E6C4(s32 error);
 s32 fn_8032E940(s32 result);
+s32 fn_8032EB38(s32 result);
+s32 fn_8032ED48(s32 error);
+void fn_8032EF68(Unk8035E8B0 *browser, Unk8035E3B8Event event, Unk8035D660 *server, void *param);
+void fn_8032F5D0(Unk8035D660 *server);
 BOOL fn_8032F848(BOOL isSorted);
 void fn_8032FA30();
 void fn_8031E1CC(s32, Unk8034E714 *, void *);
@@ -886,6 +897,7 @@ void fn_8032FF84(u32 address, u16 port, void *);
 void fn_8032FFE4(s32 cookie, void *);
 void fn_803300D0(char *data, s32 length, void *);
 void fn_80330288(s32 state);
+void fn_803302A0(s32 result, s32 socket, SOSockAddrIn *address, void *param);
 void fn_80330B0C(u16 type, u8 aid, const void *data, s32 size);
 s32 fn_80330D88(u8 aid, void *data, s32 size);
 s32 fn_80330E7C(u8 aid, void *buffer, u32 size);
@@ -958,4 +970,16 @@ void fn_803392F8(void *(*allocate)(u32 size),
                  void *(*allocateAligned)(u32 align, u32 size));
 s32 fn_8035858C();
 s32 fn_803585A4();
+
+// Reverses the bytes of a value.
+static inline u16 swap16(u16 v) {
+    return v >> 8 | v << 8;
+}
+
+// Reverses the bytes of a value.
+static inline u32 swap32(u32 v) {
+    u32 w = v >> 8 & 0x00FF00FF | v << 8 & 0xFF00FF00;
+
+    return w >> 16 | w << 16;
+}
 }

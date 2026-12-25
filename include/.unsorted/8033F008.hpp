@@ -536,6 +536,8 @@ typedef void (*Unk80359C10GetpdrCallback)(
 typedef void (*Unk80359C10SetpdrCallback)(
     s32 localId, s32 profileId, s32 arg2, s32 arg3, s32 success, s64 time, void *param);
 typedef void (*Unk80359C10GetpidrCallback)(s32 localId, s32 profileId, s32 success, void *param);
+typedef void (*Unk8035B22CStateCallback)(s32 state);
+typedef void (*Unk8035B22CCallback)(s32 result, s32 socket, SOSockAddrIn *address, void *param);
 typedef void (*Unk8035B128Callback)(BOOL success, Unk8035A8F4 result);
 typedef void (*Unk8035CC1CCallback)(Unk8035CC1C *query, Unk8035CC1CEvent event, Unk8035D660 *server, void *param);
 typedef void (*Unk8035E3B8Callback)(Unk8035E8B0 *browser, Unk8035E3B8Event event, Unk8035D660 *server, void *param);
@@ -1981,9 +1983,16 @@ BOOL fn_8035A8F4(Unk8035A8F4 *result);
 void fn_8035ABB4();
 u32 fn_8035ABE8();
 BOOL fn_8035B128(s32 socket);
+s32 fn_8035B22C(s32 socket,
+                s32 cookie,
+                u8 isChild,
+                Unk8035B22CStateCallback stateCallback,
+                Unk8035B22CCallback callback,
+                void *param);
 void fn_8035B548(s32 id);
 void fn_8035B5F4(Unk8035B548 *negotiation);
 void fn_8035BADC();
+void fn_8035C33C(char *message, s32 length, const SOSockAddrIn *address);
 u8 fn_8035C4F4(const u8 *table, u32 limit, const u8 *key, u32 keyLength, u8 *sum, u32 *position);
 void fn_8035C59C(Unk8035C848 *cipher, const u8 *key, u32 keyLength);
 void fn_8035C848(Unk8035C848 *cipher, u8 *data, s32 length);

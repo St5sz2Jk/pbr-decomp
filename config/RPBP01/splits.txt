@@ -3489,7 +3489,15 @@ src/.unsorted/80321BFC.cpp:
 	.sbss       start:0x80640318 end:0x80640320
 
 src/.unsorted/8032432C.cpp:
-	.text       start:0x8032432C end:0x803629D8
+	.text       start:0x8032432C end:0x80330B0C
+	.rodata     start:0x80402538 end:0x80402550
+	.data       start:0x80447FE0 end:0x804498B8
+	.bss        start:0x8060FD88 end:0x806104E0
+	.sdata      start:0x8063E068 end:0x8063E0D8
+	.sbss       start:0x80640320 end:0x80640330
+
+src/.unsorted/80330B0C.cpp:
+	.text       start:0x80330B0C end:0x803629D8
 
 libs/nw4r/src/ut/ut_list.cpp:
 	.text       start:0x803629D8 end:0x80362B38
