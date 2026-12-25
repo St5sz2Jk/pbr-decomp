@@ -22,6 +22,10 @@ src/main.cpp:
 	.sbss       start:0x8063E8E0 end:0x8063E910
 	.sdata2     start:0x80640600 end:0x80640620
 
+src/.unsorted/80405D88.cpp:
+	.data       start:0x80405D88 end:0x80405DA0
+	.sdata      start:0x8063D2D0 end:0x8063D2D8
+
 src/.unsorted/8000748C.cpp:
 	.text       start:0x8000748C end:0x80007940
 	.ctors      start:0x803E1E68 end:0x803E1E6C
@@ -595,6 +599,7 @@ src/.unsorted/8011C954.cpp:
 src/.unsorted/8011C974.cpp:
 	.text       start:0x8011C974 end:0x8011E1FC
 	.ctors      start:0x803E1F88 end:0x803E1F8C
+	.data       start:0x8041C028 end:0x8041C088
 	.sbss       start:0x8063EF78 end:0x8063EF80
 
 src/.unsorted/8011E1FC.cpp:
@@ -824,8 +829,8 @@ src/.unsorted/8016A25C.cpp:
 	.text       start:0x8016A25C end:0x8016E2B8
 	.ctors      start:0x803E2004 end:0x803E2008
 	.data       start:0x8041F7F8 end:0x8041F868
-	.bss        start:0x8048CD90 end:0x8048CDD8
-	.sbss       start:0x8063F160 end:0x8063F1C8
+	.bss        start:0x8048CD90 end:0x8048CDE8
+	.sbss       start:0x8063F160 end:0x8063F1D0
 	.sdata2     start:0x80641668 end:0x80641678
 
 src/.unsorted/8016E2B8.cpp:
@@ -2381,6 +2386,7 @@ libs/RVL_SDK/src/exi/EXIBios.c:
 	.bss        start:0x805154C0 end:0x80515580
 	.sdata      start:0x8063DAB8 end:0x8063DAC0
 	.sbss       start:0x8063FB48 end:0x8063FB50
+	.sdata2     start:0x80642668 end:0x80642670
 
 libs/RVL_SDK/src/exi/EXIUart.c:
 	.text       start:0x80275DEC end:0x80276120
@@ -4461,6 +4467,7 @@ src/ds/battle/battle_main.cpp:
 	.text       start:0x803AB534 end:0x803AC820
 	.rodata     start:0x80405158 end:0x80405168
 	.data       start:0x804730A8 end:0x804730E8
+	.sbss       start:0x806405C0 end:0x806405C8
 	.sdata2     start:0x80642FD0 end:0x80642FE8
 
 src/ds/battle/battle_system.cpp:
@@ -4490,6 +4497,15 @@ src/ds/battle/battle_script.cpp:
 	.data       start:0x80473E60 end:0x804743B8
 	.sbss       start:0x806405D0 end:0x806405D8
 	.sdata2     start:0x80642FF8 end:0x80643008
+
+src/ds/80643008.cpp:
+	.sdata2     start:0x80643008 end:0x8064300C
+
+src/ds/806405D8.cpp:
+	.sbss       start:0x806405D8 end:0x806405E0
+
+src/ds/806405E0.cpp:
+	.sbss       start:0x806405E0 end:0x806405E8
 
 src/ds/DSbridge.cpp:
 	.text       start:0x803D9208 end:0x803D9EB4

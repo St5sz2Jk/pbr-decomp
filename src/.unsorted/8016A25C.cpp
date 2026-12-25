@@ -58,6 +58,7 @@ struct Unk8016A25C {
 
 /* 0x8048CD90 */ Unk8048CD90 lbl_8048CD90;
 /* 0x8048CDB4 */ static Unk80170EE8 lbl_8048CDB4;
+/* 0x8048CDD8 */ s32 lbl_8048CDD8[4]; // Events that wait, for 8016E2B8
 
 /* 0x8063F168 */ static s32 lbl_8063F168;
 /* 0x8063F16C */ static Unk80176B1C *lbl_8063F16C;
@@ -83,6 +84,8 @@ struct Unk8016A25C {
 /* 0x8063F1BC */ static BOOL lbl_8063F1BC;
 /* 0x8063F1C0 */ static u8 lbl_8063F1C0;
 /* 0x8063F1C4 */ static u8 lbl_8063F1C4[MAX_BATTLERS];
+/* 0x8063F1C8 */ Unk8016E2B8 *lbl_8063F1C8;
+/* 0x8063F1CC */ s32 lbl_8063F1CC; // Number of events in lbl_8048CDD8
 
 // TODO Name: prepares a battle and starts the DS battle application (called by fn_801698C0).
 void fn_8016A25C() {

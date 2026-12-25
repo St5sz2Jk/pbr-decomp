@@ -15,6 +15,8 @@ DefineVersion(RVL_SDK, EXI, "Nov 30 2006", "03:26:56");
 
 #define EXI_CHAN_REG(chan, idx) (__EXIRegs[((chan) * (EXI_REG_SIZE >> 2)) + (idx >> 2)])
 
+const u32 __EXIFreq = EXI_FREQ_16MHZ;
+
 static EXIControl Ecb[EXI_CHAN_MAX];
 static u32 IDSerialPort1;
 

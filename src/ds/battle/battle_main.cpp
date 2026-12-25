@@ -23,6 +23,8 @@
 
 #include <string.h>
 
+BattleSystem *lbl_806405C0;
+
 static const u8 sSingleBattleBattlerTypes[MAX_BATTLERS / 2] = {
     BATTLER_TYPE_SOLO_PLAYER,
     BATTLER_TYPE_SOLO_ENEMY,

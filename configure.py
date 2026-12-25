@@ -1063,6 +1063,7 @@ config.libs = [
         "progress_category": "game",
         "objects": [
             Object(Matching, "main.cpp"),
+            Object(Matching, ".unsorted/80405D88.cpp"),
             Object(Matching, "ds/battle/battle_io_command.cpp", extra_cflags=["-O4,s", "-inline noauto"]),
             Object(Matching, "ds/battle/battle_display.cpp", extra_cflags=["-O4,s", "-inline noauto"]),
             Object(Matching, "ds/battle/battle_main.cpp", extra_cflags=["-O4,s", "-inline noauto"]),
@@ -1071,6 +1072,9 @@ config.libs = [
             Object(Matching, "ds/battle/battle_controller_player.cpp", extra_cflags=["-O4,s", "-inline noauto"]),
             Object(Matching, "ds/battle/battle_lib.cpp", extra_cflags=["-O4,s", "-inline noauto"]),
             Object(Matching, "ds/battle/battle_script.cpp", extra_cflags=["-O4,s", "-inline noauto"]),
+            Object(Matching, "ds/806405D8.cpp", extra_cflags=["-O4,s", "-inline noauto"]),
+            Object(Matching, "ds/806405E0.cpp", extra_cflags=["-O4,s", "-inline noauto"]),
+            Object(Matching, "ds/80643008.cpp", extra_cflags=["-O4,s", "-inline noauto"]),
             Object(Matching, "ds/DSbridge.cpp", extra_cflags=["-O4,s", "-inline noauto"]),
             Object(Matching, ".unsorted/800559D4.cpp"),
             Object(Matching, ".unsorted/8005B4A4.cpp"),
