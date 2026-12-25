@@ -936,6 +936,12 @@ src/.unsorted/801BF200.cpp:
 	.data       start:0x80421858 end:0x804218D8
 	.sdata2     start:0x806416F0 end:0x806416F8
 
+src/.unsorted/804218D8.cpp:
+	.data       start:0x804218D8 end:0x804225D8
+
+src/.unsorted/804225D8.cpp:
+	.data       start:0x804225D8 end:0x804228F0
+
 libs/Runtime/src/__mem.c:
 	.init       start:0x80004000 end:0x80004134
 	.text       start:0x801C6B64 end:0x801C6B80

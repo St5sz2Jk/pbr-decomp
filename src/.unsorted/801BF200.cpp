@@ -73,7 +73,7 @@ extern Unk8048DFA8 *lbl_8048DFA8[4];
 extern Unk8048DFB8 *lbl_8048DFB8[4];
 extern Unk801C67D8 lbl_804218D8[277];
 extern Unk801C6798 lbl_80421D2C[277];
-extern Unk801C6858 lbl_80422180[278];
+extern Unk801C6858 lbl_80422180[277];
 extern Unk801C6798 lbl_804225D8[198];
 
 // Advances the random seed and returns its high half.
