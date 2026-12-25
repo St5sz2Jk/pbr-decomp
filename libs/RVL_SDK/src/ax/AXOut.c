@@ -55,7 +55,7 @@ static s16 __AXRmtOutBuffer[AX_RMT_MAX]
 static u8 __AXOutSBuffer[768] ALIGN32;
 static u32 __AXOutBuffer[OUT_RING_MAX][AX_SAMPLES_PER_FRAME] ALIGN32;
 
-// DSP microcode: part of the game data, not imported
+// DSP microcode, DSPCode.c
 extern u16 axDspInitVector;
 extern u16 axDspResumeVector;
 extern u8 axDspSlave[];

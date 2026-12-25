@@ -116,3 +116,6 @@ extract:
   - symbol: lbl_80471F30
     header: .unsorted/lbl_80471F30.inc
     header_type: raw
+  - symbol: axDspSlave
+    header: revolution/ax/axDspSlave.inc
+    header_type: raw

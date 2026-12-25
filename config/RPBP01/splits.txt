@@ -947,6 +947,9 @@ src/.unsorted/801C6B80.cpp:
 	.rodata     start:0x803FC6C0 end:0x803FC6D8
 	.sbss       start:0x8063F280 end:0x8063F288
 
+libs/MSL_C/src/errno.c:
+	.sbss       start:0x8063F288 end:0x8063F290
+
 libs/Runtime/src/__init_cpp_exceptions.cpp:
 	.text       start:0x801C77C0 end:0x801C7830
 	.ctors      start:0x803E1E60 end:0x803E1E64 rename:.ctors$10
@@ -972,6 +975,14 @@ libs/MSL_C/src/ansi_fp.c:
 	.rodata     start:0x803FC6D8 end:0x803FC7B8
 	.data       start:0x80422A30 end:0x80422B98
 	.sdata2     start:0x806416F8 end:0x80641730
+
+libs/MSL_C/src/ctype.c:
+	.rodata     start:0x803FC7B8 end:0x803FCBB8
+
+libs/MSL_C/src/locale.c:
+	.rodata     start:0x803FCBB8 end:0x803FCCC0
+	.data       start:0x80422B98 end:0x80422D90
+	.sdata2     start:0x80641730 end:0x80641748
 
 libs/MSL_C/src/arith.c:
 	.text       start:0x801C9398 end:0x801C93A8
@@ -1056,12 +1067,18 @@ libs/MSL_C/src/string.c:
 	.sdata      start:0x8063D6B0 end:0x8063D6B8
 	.sdata2     start:0x80641750 end:0x80641758
 
+libs/MSL_C/src/float.c:
+	.sdata      start:0x8063D6B8 end:0x8063D6C8
+
 libs/MSL_C/src/strtold.c:
 	extab       start:0x80006668 end:0x80006670
 	extabindex  start:0x800068DC end:0x800068E8
 	.text       start:0x801CE80C end:0x801CFC00
 	.rodata     start:0x803FCD18 end:0x803FCD28
 	.sdata2     start:0x80641758 end:0x80641778
+
+libs/MSL_C/src/wctype.c:
+	.rodata     start:0x803FCD28 end:0x803FD328
 
 src/.unsorted/801CFC00.cpp:
 	extab       start:0x80006670 end:0x80006678
@@ -1086,6 +1103,9 @@ libs/MSL_C/src/uart_console_io_gcn.c:
 	extabindex  start:0x80006930 end:0x8000693C
 	.text       start:0x801D08E8 end:0x801D09C0
 	.sbss       start:0x8063F290 end:0x8063F298
+
+libs/MSL_C/src/abort_exit_ppc_eabi.c:
+	.sbss       start:0x8063F298 end:0x8063F2A0
 
 libs/MSL_C/src/math_sun.c:
 	extab       start:0x800066A8 end:0x800066B0
@@ -2579,6 +2599,10 @@ libs/RVL_SDK/src/ax/AXVPB.c:
 
 libs/RVL_SDK/src/ax/AXComp.c:
 	.data       start:0x804373C0 end:0x80438380
+
+libs/RVL_SDK/src/ax/DSPCode.c:
+	.data       start:0x80438380 end:0x8043A380
+	.sdata      start:0x8063DBB0 end:0x8063DBB8
 
 libs/RVL_SDK/src/ax/AXProf.c:
 	.text       start:0x80292324 end:0x80292364
