@@ -14,6 +14,39 @@ using namespace gsapi;
 
 extern f32 lbl_8063D988;
 
+// TODO Name: returns the name of a run state
+char *WiFiMPDL::fn_80263DB8(u32 runState) {
+    switch (runState) {
+        case WIFIMPDL_RUNSTATE_INIT:     return "WIFIMPDL_RUNSTATE_INIT";
+        case WIFIMPDL_RUNSTATE_START:    return "WIFIMPDL_RUNSTATE_START";
+        case WIFIMPDL_RUNSTATE_ONLINE:   return "WIFIMPDL_RUNSTATE_ONLINE";
+        case WIFIMPDL_RUNSTATE_DOWNLOAD: return "WIFIMPDL_RUNSTATE_DOWNLOAD";
+        case WIFIMPDL_RUNSTATE_END:      return "WIFIMPDL_RUNSTATE_END";
+        case WIFIMPDL_RUNSTATE_ERROR:    return "WIFIMPDL_RUNSTATE_ERROR";
+    }
+    char *buffer = fn_8025E4E8();
+    sprintf(buffer, "WIFIMPDL_RUNSTATE_%d", runState);
+    return buffer;
+}
+
+WiFiMPDL::WiFiMPDL() {
+    mPrevRunState = WIFIMPDL_RUNSTATE_INIT;
+    mRunState = WIFIMPDL_RUNSTATE_INIT;
+    _F08 = 0;
+    _F0C = 0;
+    _F10 = 0;
+    _F14 = 0;
+    _F18 = 0;
+    _F30 = 0;
+    _F20 = 0;
+    _F24 = 0;
+    _F28 = 0;
+    _F2C = 0;
+    fn_8026321C(0x3FFF14);
+    fn_8025E86C(reinterpret_cast<const u16 *>(L"Wii"), 3);
+    fn_802631C4();
+}
+
 // TODO Does not match yet: in .data and .sdata, the strings of fn_80263DB8 and of the constructor come before this
 // variable and its strings, although both functions are the last ones of .text.
 /* 0x80425B80 */ static Unk802F4650 lbl_80425B80 ATTRIBUTE_ALIGN(32) = {
@@ -479,37 +512,4 @@ s32 WiFiMPDL::fn_80263A70() {
     }
     _F10 = 1;
     return 0;
-}
-
-// TODO Name: returns the name of a run state
-char *WiFiMPDL::fn_80263DB8(u32 runState) {
-    switch (runState) {
-        case WIFIMPDL_RUNSTATE_INIT:     return "WIFIMPDL_RUNSTATE_INIT";
-        case WIFIMPDL_RUNSTATE_START:    return "WIFIMPDL_RUNSTATE_START";
-        case WIFIMPDL_RUNSTATE_ONLINE:   return "WIFIMPDL_RUNSTATE_ONLINE";
-        case WIFIMPDL_RUNSTATE_DOWNLOAD: return "WIFIMPDL_RUNSTATE_DOWNLOAD";
-        case WIFIMPDL_RUNSTATE_END:      return "WIFIMPDL_RUNSTATE_END";
-        case WIFIMPDL_RUNSTATE_ERROR:    return "WIFIMPDL_RUNSTATE_ERROR";
-    }
-    char *buffer = fn_8025E4E8();
-    sprintf(buffer, "WIFIMPDL_RUNSTATE_%d", runState);
-    return buffer;
-}
-
-WiFiMPDL::WiFiMPDL() {
-    mPrevRunState = WIFIMPDL_RUNSTATE_INIT;
-    mRunState = WIFIMPDL_RUNSTATE_INIT;
-    _F08 = 0;
-    _F0C = 0;
-    _F10 = 0;
-    _F14 = 0;
-    _F18 = 0;
-    _F30 = 0;
-    _F20 = 0;
-    _F24 = 0;
-    _F28 = 0;
-    _F2C = 0;
-    fn_8026321C(0x3FFF14);
-    fn_8025E86C(reinterpret_cast<const u16 *>(L"Wii"), 3);
-    fn_802631C4();
 }

@@ -16,6 +16,23 @@ using namespace gsapi;
 
 extern f32 lbl_8063D988;
 
+// TODO Name: returns the name of a run state
+char *WiFiMP::fn_80263DB8(u32 runState) {
+    switch (runState) {
+        case WIFIMP_RUNSTATE_INIT:        return "WIFIMP_RUNSTATE_INIT";
+        case WIFIMP_RUNSTATE_START:       return "WIFIMP_RUNSTATE_START";
+        case WIFIMP_RUNSTATE_END:         return "WIFIMP_RUNSTATE_END";
+        case WIFIMP_RUNSTATE_ONLINE_HOOK: return "WIFIMP_RUNSTATE_ONLINE_HOOK";
+        case WIFIMP_RUNSTATE_ONLINE:      return "WIFIMP_RUNSTATE_ONLINE";
+        case WIFIMP_RUNSTATE_LISTEN:      return "WIFIMP_RUNSTATE_LISTEN";
+        case WIFIMP_RUNSTATE_PARENT:      return "WIFIMP_RUNSTATE_PARENT";
+        case WIFIMP_RUNSTATE_ERROR:       return "WIFIMP_RUNSTATE_ERROR";
+    }
+    char *buffer = fn_8025E4E8();
+    sprintf(buffer, "WIFIMP_RUNSTATE_%d", runState);
+    return buffer;
+}
+
 /* 0x8063F9F0 */ static u32 lbl_8063F9F0; // time of fn_80264414 in seconds, never read
 
 // TODO Name
@@ -719,20 +736,3 @@ s32 WiFiMP::fn_802671E4(u16 idx) {
 }
 
 // TODO Name: returns the name of a run state
-// TODO Does not match yet: its strings and its jump table come first in .data, although it is the last function of
-// .text.
-char *WiFiMP::fn_80263DB8(u32 runState) {
-    switch (runState) {
-        case WIFIMP_RUNSTATE_INIT:        return "WIFIMP_RUNSTATE_INIT";
-        case WIFIMP_RUNSTATE_START:       return "WIFIMP_RUNSTATE_START";
-        case WIFIMP_RUNSTATE_END:         return "WIFIMP_RUNSTATE_END";
-        case WIFIMP_RUNSTATE_ONLINE_HOOK: return "WIFIMP_RUNSTATE_ONLINE_HOOK";
-        case WIFIMP_RUNSTATE_ONLINE:      return "WIFIMP_RUNSTATE_ONLINE";
-        case WIFIMP_RUNSTATE_LISTEN:      return "WIFIMP_RUNSTATE_LISTEN";
-        case WIFIMP_RUNSTATE_PARENT:      return "WIFIMP_RUNSTATE_PARENT";
-        case WIFIMP_RUNSTATE_ERROR:       return "WIFIMP_RUNSTATE_ERROR";
-    }
-    char *buffer = fn_8025E4E8();
-    sprintf(buffer, "WIFIMP_RUNSTATE_%d", runState);
-    return buffer;
-}

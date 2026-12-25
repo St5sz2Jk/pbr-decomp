@@ -172,28 +172,6 @@ struct Unk802F361C {
     } _18;
 };
 
-// Configuration for sending a DS program, kept by fn_802F4650.
-// size: 0x184
-struct Unk802F4650 {
-    /* 0x00 */ void *(*_00)(u32 size);
-    /* 0x04 */ void (*_04)(void *block);
-    /* 0x08 */ s32 _08;
-    /* 0x0C */ u32 _0C;
-    /* 0x10 */ s32 _10;
-    /* 0x14 */ u32 _14;
-    /* 0x18 */ u8 _18;
-    /* 0x1C */ const wchar_t *_1C;
-    /* 0x20 */ const wchar_t *_20;
-    /* 0x24 */ const wchar_t *_24;
-    /* 0x28 */ s32 _28;
-    /* 0x2C */ void *_2C; // program
-    /* 0x30 */ void *_30;
-    /* 0x34 */ void *_34;
-    /* 0x38 */ s32 _38;
-    /* 0x3C */ s32 _3C;
-    /* 0x40 */ u8 _unk40[0x144];
-};
-
 // Station that receives the program.
 // size: 0x28
 struct Unk802F4B30 {
@@ -241,45 +219,54 @@ struct Unk80424F60 {
 
 // Data of fn_802EDEEC.
 // size: 0x180
-struct Unk802EDEEC {
-    /* 0x000 */ u8 _unk0[0xAC];
-    /* 0x0AC */ u16 _AC;
-    /* 0x0AE */ u16 _AE;
-    /* 0x0B0 */ u8 _B0;
-    /* 0x0B1 */ u8 _B1;
-    /* 0x0B2 */ u16 _B2;
-    /* 0x0B4 */ u8 _B4;
-    /* 0x0B5 */ u8 _unkB5[0x83];
-    /* 0x138 */ u16 _138;
-    /* 0x13A */ u8 _unk13A[0x46];
-};
+union Unk802EDEEC {
+    struct {
+        /* 0x000 */ u8 _unk0[0xAC];
+        /* 0x0AC */ u16 _AC;
+        /* 0x0AE */ u16 _AE;
+        /* 0x0B0 */ u8 _B0;
+        /* 0x0B1 */ u8 _B1;
+        /* 0x0B2 */ u16 _B2;
+        /* 0x0B4 */ u8 _B4;
+        /* 0x0B5 */ u8 _unkB5[0x83];
+        /* 0x138 */ u16 _138;
+        /* 0x13A */ u8 _unk13A[0x46];
+    };
+    u8 mBytes[0x180];
+} __attribute__((packed));
 
 // Data of fn_802EE180.
 // size: 0x10
-struct Unk802EE180 {
-    /* 0x0 */ u16 _0;
-    /* 0x2 */ u16 _2;
-    /* 0x4 */ u16 _4;
-    /* 0x6 */ u16 _6;
-    /* 0x8 */ u16 mStations;
-    /* 0xA */ u16 _A;
-    /* 0xC */ u16 _C;
-    /* 0xE */ u8 _unkE[0x2];
-};
+union Unk802EE180 {
+    struct {
+        /* 0x0 */ u16 _0;
+        /* 0x2 */ u16 _2;
+        /* 0x4 */ u16 _4;
+        /* 0x6 */ u16 _6;
+        /* 0x8 */ u16 mStations;
+        /* 0xA */ u16 _A;
+        /* 0xC */ u16 _C;
+        /* 0xE */ u8 _unkE[0x2];
+    };
+    u8 mBytes[0x10];
+} __attribute__((packed));
 
 // Imported from koopthekoopa/wii-ipl (CC0), libs/RevoEX/include/revolution/wd.h
 #define WD_BSSID_LENGTH 6
 
 // size: 0x90
-typedef struct WD_Info_ {
-    u8 MAC[6];             // 0x00
-    u16 enableChannel;     // 0x06
-    u16 NTRallowedChannel; // 0x08
-    u8 countryCode[4];     // 0x0A
-    u8 channel;            // 0x0E
-    u8 initialized;        // 0x0F
-    u8 version[80];        // 0x10
-    u8 _unk60[0x30];       // 0x60
+typedef union WD_Info_ {
+    struct {
+        u8 MAC[6];             // 0x00
+        u16 enableChannel;     // 0x06
+        u16 NTRallowedChannel; // 0x08
+        u8 countryCode[4];     // 0x0A
+        u8 channel;            // 0x0E
+        u8 initialized;        // 0x0F
+        u8 version[80];        // 0x10
+        u8 _unk60[0x30];       // 0x60
+    };
+    u8 mBytes[0x90];
 } __attribute__((packed)) WD_Info;
 
 // Imported from koopthekoopa/wii-ipl (CC0), libs/RevoEX/include/private/wd.h
@@ -313,11 +300,14 @@ struct Unk802EE38CStation {
 
 // Data of fn_802EE38C.
 // size: 0x94
-struct Unk802EE38C {
-    /* 0x00 */ u32 mType;
-    /* 0x04 */ u8 _unk4[0x4];
-    /* 0x08 */ Unk802EE38CStation _8;
-};
+union Unk802EE38C {
+    struct {
+        /* 0x00 */ u32 mType;
+        /* 0x04 */ u8 _unk4[0x4];
+        /* 0x08 */ Unk802EE38CStation _8;
+    };
+    u8 mBytes[0x94];
+} __attribute__((packed));
 
 // Header of a block that MP receives, before the entries of the stations.
 // size: >= 0xA
@@ -462,11 +452,14 @@ enum Unk802EEC4C {
 
 // Text of at most 10 characters. The characters have 16 bits, the least significant byte first.
 // size: 0x16
-struct Unk802EEB88 {
-    /* 0x0 */ u8 _0_4 : 4;
-    /* 0x0 */ u8 _0_0 : 4;
-    /* 0x1 */ u8 mLength;
-    /* 0x2 */ u8 mText[20];
+union Unk802EEB88 {
+    struct {
+        /* 0x0 */ u8 _0_4 : 4;
+        /* 0x0 */ u8 _0_0 : 4;
+        /* 0x1 */ u8 mLength;
+        /* 0x2 */ u8 mText[20];
+    };
+    u16 mHalfwords[11];
 };
 
 // size: 0x20
@@ -517,17 +510,22 @@ struct Unk802EF150 {
 
 // size: 0x10
 struct Unk802EEDC8Segment {
-    /* 0x0 */ u8 _unk0[0x4];
+    /* 0x0 */ u8 mLoadAddress[4];
     /* 0x4 */ u8 mAddress[4];
     /* 0x8 */ u8 mSize[4];
-    /* 0xC */ u8 _unkC[0x4];
+    /* 0xC */ u8 _C_1 : 7;
+    /* 0xC */ u8 _C_0 : 1;
+    /* 0xD */ u8 _D[0x3];
 };
 
 // size: 0xE4
 struct Unk802EEDC8Header {
-    /* 0x00 */ u8 _unk0[0xC];
+    /* 0x00 */ u8 mEntry9[4]; // entry points of the two processors
+    /* 0x04 */ u8 mEntry7[4];
+    /* 0x08 */ u8 _8[4];
     /* 0x0C */ Unk802EEDC8Segment mSegments[UNK802EEC4C_COUNT];
-    /* 0x3C */ u8 _unk3C[0xA8];
+    /* 0x3C */ u8 mSignature[0x88];
+    /* 0xC4 */ u8 _C4[0x20];
 };
 
 // Block-transfer information: three segments cut into blocks of one size.
@@ -558,23 +556,46 @@ struct Unk802F428C {
     /* 0x30 */ u8 _30[4]; // offset of segment 2
 };
 
+// Start of the description of a transfer that every message repeats.
+// size: 0x8
+union Unk802EF244Header {
+    struct {
+        /* 0x0 */ u8 mId[4];
+        /* 0x4 */ u8 mNumber : 6;
+        /* 0x4 */ u8 _4_0 : 2; // 1 without an icon, 2 in a message with the names
+        /* 0x5 */ u8 _5;
+        /* 0x6 */ u8 _6; // changes with mEntries
+        /* 0x7 */ u8 _7;
+    };
+    u8 mBytes[8];
+};
+
+// Description of a transfer, sent in parts of 98 bytes.
+// size: 0x4CC
+struct Unk802EFFCC {
+    /* 0x000 */ u8 mPalette[0x20];
+    /* 0x020 */ u8 mIcon[0x200];
+    /* 0x220 */ Unk802EEB88 mText;
+    /* 0x236 */ u8 mMaxEntries;
+    /* 0x237 */ u8 _unk237;
+    /* 0x238 */ u8 mName[96];
+    /* 0x298 */ u8 mDescription[192];
+    /* 0x358 */ Unk802EF244Header mHeader;
+    /* 0x360 */ u16 mEntries;
+    /* 0x362 */ u16 mNewEntries;
+    /* 0x364 */ Unk802EEB88 mTexts[16]; // of the entries
+    /* 0x4C4 */ u8 _4C4[8];
+};
+
 // Something that the parent sends, in a list.
 // size: 0x5D8
 struct Unk802EF9A0 {
     /* 0x000 */ Unk802EF9A0 *mNext;
     /* 0x004 */ const Unk802F428C *mSource;
     /* 0x008 */ Unk802EF9A0Read mRead;
-    /* 0x00C */ u8 _unkC[0x236];
-    /* 0x242 */ u8 mMaxEntries;
-    /* 0x243 */ u8 _unk243[0x121];
-    /* 0x364 */ u8 _364[4];
-    /* 0x368 */ u8 _368_2 : 6;
-    /* 0x368 */ u8 _368_0 : 2;
-    /* 0x369 */ u8 _unk369;
-    /* 0x36A */ u8 _36A;
-    /* 0x36B */ u8 _unk36B[0x16D];
+    /* 0x00C */ Unk802EFFCC mInfo;
     /* 0x4D8 */ u16 mEntries;
-    /* 0x4DA */ u16 _4DA;
+    /* 0x4DA */ u16 mNewEntries; // since the last message about it
     /* 0x4DC */ Unk802EEDC8 mBlocks;
     /* 0x5CC */ u16 mBlock;
     /* 0x5CE */ u16 mLastBlock;
@@ -599,24 +620,63 @@ struct Unk802F0418 {
     /* 0x4 */ s32 _4;
 };
 
+// Message about a transfer: a part of its description, or the names of its entries.
+// size: 0x70
+struct Unk802EF244 {
+    /* 0x00 */ Unk802EF244Header mHeader; // _7 is the number of the message
+    /* 0x08 */ u8 mChecksum[2];
+    /* 0x0A */ union {
+        struct {
+            u8 mPart;
+            u8 mPartCount;
+            u8 mSize;
+            u8 _3;
+            u8 mData[98];
+        } mPart;
+        struct {
+            u8 mCount[2];
+            u8 mEntries[2];
+            u8 mNewEntries[2];
+            Unk802EEB88 mTexts[4];
+            u8 _5E[8];
+        } mNames;
+    };
+};
+
 // size: 0xC0
 struct Unk802F433C {
     /* 0x00 */ u8 _unk0[0x50];
-    /* 0x50 */ u8 _50[0x70];
+    /* 0x50 */ Unk802EF244 mMessage;
 };
 
-// Configuration and work of MPDL.
-// size: >= 0x108
-struct Unk802F4910 {
-    /* 0x00 */ u8 _unk0[0x4];
+// Configuration and work of MPDL, which sends a DS program.
+// size: 0x184
+struct Unk802F4650 {
+    /* 0x00 */ void *(*mAllocate)(u32 size);
     /* 0x04 */ void (*mFree)(void *block);
-    /* 0x08 */ u8 _unk8[0x28];
+    /* 0x08 */ s32 _08;
+    /* 0x0C */ u32 _0C;
+    /* 0x10 */ s32 _10;
+    /* 0x14 */ u32 _14;
+    /* 0x18 */ u8 _18;
+    /* 0x1C */ const wchar_t *_1C;
+    /* 0x20 */ const wchar_t *_20;
+    /* 0x24 */ const wchar_t *_24;
+    /* 0x28 */ s32 _28;
+    /* 0x2C */ void *_2C; // program
     /* 0x30 */ Unk802EF150 *mParent;
     /* 0x34 */ Unk802EF9A0 *mTransfer;
     /* 0x38 */ BOOL _38;
     /* 0x3C */ BOOL _3C;
-    /* 0x40 */ u8 _unk40[0x2C];
-    /* 0x6C */ u32 mMessageSize;
+    /* 0x40 */ u8 _unk40[0x4];
+    /* 0x44 */ Unk80424F60 mConfiguration;
+};
+
+// Thread of MPDL.
+// size: 0x1318
+struct Unk805797A0 {
+    /* 0x000 */ OSThread mThread;
+    /* 0x318 */ u8 mStack[0x1000];
 };
 
 // Imported from koopthekoopa/wii-ipl (CC0), libs/RevoEX/include/revolution/ssl.h
@@ -629,6 +689,48 @@ typedef int SSLId;
 #define SSL_SERVER_NAME_LENGTH 256
 
 // The libraries are C code.
+enum {
+    NCD_ERR_FAILED           = -1,
+    NCD_ERR_IOS              = -2,
+    NCD_ERR_INVALID_ARGUMENT = -3,
+    NCD_ERR_NO_THREAD        = -5,
+    NCD_ERR_NO_PROFILE       = -7,
+};
+
+enum {
+    SO_SUCCESS              = 0,
+    SO_ERR_5                = -5,
+    SO_ERR_6                = -6,
+    SO_ERR_ALREADY          = -7,
+    SO_ERR_BUSY             = -10,
+    SO_ERR_26               = -26,
+    SO_ERR_INVALID_ARGUMENT = -28,
+    SO_ERR_NOT_INITIALIZED  = -39,
+    SO_ERR_45               = -45,
+    SO_ERR_48               = -48,
+    SO_ERR_NO_MEMORY        = -49,
+    SO_ERR_62               = -62,
+    SO_ERR_68               = -68,
+    SO_ERR_TIMEOUT          = -76,
+    SO_ERR_100              = -100,
+    SO_ERR_101              = -101,
+    SO_ERR_102              = -102,
+    SO_ERR_111              = -111,
+    SO_ERR_112              = -112,
+    SO_ERR_121              = -121,
+    SO_ERR_FATAL            = 0x80000000,
+};
+
+#define SO_IS_MEM2(address) (((u32)(address) & 0x1FFFFFFF) >= 0x10000000 && ((u32)(address) & 0x1FFFFFFF) < 0x18000000)
+
+// Values of 16 and 32 bits are stored with the least significant byte first.
+#define LOAD_LE16(bytes) ((bytes)[0] | (bytes)[1] << 8)
+#define BSWAP32(value) (((value) >> 24) | ((value) >> 8 & 0xFF00) | ((value) << 8 & 0xFF0000) | ((value) << 24))
+#define LOAD_LE32(bytes) ((bytes)[0] | (bytes)[1] << 8 | (bytes)[2] << 16 | (bytes)[3] << 24)
+#define STORE_LE16(bytes, value) ((bytes)[0] = (value), (bytes)[1] = (value) >> 8)
+#define STORE_LE32(bytes, value)                                                                                       \
+    ((bytes)[0] = (value), (bytes)[1] = (value) >> 8, (bytes)[2] = (value) >> 16, (bytes)[3] = (value) >> 24)
+
 extern "C" {
 s32 NCDSetNwc24Permission(BOOL permission);
 s32 NCDiGetWirelessMacAddress(u8 *macAddress);
@@ -645,7 +747,7 @@ s32 fn_802EE064(u16 arg0);
 s32 fn_802EE0EC(const u8 *macAddr);
 s32 fn_802EE180(const void *data, u16 size, const Unk802EE180 *arg2);
 s32 WD_GetInfo(WD_Info *info);
-s32 fn_802EE38C(Unk802EE38C *result);
+s32 fn_802EE38C(Unk802EE38C *notification);
 s32 fn_802EE464(void *buffer, u16 size);
 s32 WD_Startup(u32 flags);
 s32 WD_Cleanup();
@@ -656,19 +758,33 @@ u32 fn_802EE848(const u32 *table, const u8 *data, u32 size);
 u8 fn_802EE98C(u32 value);
 u16 fn_802EE9E4(const u8 *data);
 int fn_802EEB4C(const u8 *left, const u8 *right, u32 size);
-u32 fn_802EEB88(u8 *dest, u32 size, const u16 *text);
+u32 fn_802EEB88(u8 *dest, u32 size, const wchar_t *text);
 BOOL fn_802EEC4C(s32 segment, u32 address, u32 size, BOOL arg3, BOOL *arg4);
 u32 fn_802EEDC8(Unk802EEDC8 *blocks, const Unk802EEDC8Header *header, u32 messageSize);
 BOOL fn_802EEEC8(const Unk802EEDC8 *blocks, u32 block, Unk802EEEC8 *result);
 BOOL fn_802EEF54(u32 *bits, u32 count, u32 index);
 BOOL fn_802EEFA0(Unk802EF150 *parent);
 void fn_802EF004(Unk802EF150 *parent, s32 index, s32 state);
-void fn_802EF150(Unk802EF150 *parent, Unk802EF150Callback callback, const u16 *text, u32 arg3, u32 messageSize);
+void fn_802EF150(Unk802EF150 *parent, Unk802EF150Callback callback, const wchar_t *text, u32 arg3, u32 messageSize);
 s32 fn_802EF244(Unk802EF150 *parent, Unk802F433C *arg1);
 void fn_802EF76C(Unk802EF150 *parent, s32 index);
 void fn_802EF850(Unk802EF150 *parent, s32 index);
 void fn_802EF9A0(Unk802EF150 *parent, Unk802EF9A0Message *message);
 void fn_802EFCD0(Unk802EF150 *parent, s32 index, const Unk802EF9A0Message *message);
+void fn_802EFFCC(Unk802EF150 *parent,
+                 Unk802EF9A0 *transfer,
+                 const u8 *icon,
+                 const u8 *palette,
+                 u32 maxEntries,
+                 const wchar_t *name,
+                 const wchar_t *description,
+                 u32 id,
+                 u8 number,
+                 const u8 *signature,
+                 const u8 *arg10,
+                 const u8 *program,
+                 Unk802EF9A0Read read,
+                 const Unk802F428C *source);
 BOOL fn_802F0418(Unk802EF150 *parent, s32 index, s32 arg2);
 s32 fn_802F0588(const Unk80424F60 *configuration);
 s32 fn_802F0760();
@@ -753,10 +869,12 @@ void fn_802F3DB8(u16 arg0);
 u32 fn_802F3F18();
 void *fn_802F4008(void *dest, int value, u32 size);
 void *fn_802F400C(const void *source, void *dest, u32 size);
+void fn_802F401C(const char *file, int line, const char *format, ...);
 void fn_802F40FC(Unk802EF150 *parent, s32 event, u32 arg);
 BOOL fn_802F428C(Unk802EF9A0 *transfer, u8 *dest, const Unk802EEEC8 *block);
 void *fn_802F433C(void *arg);
 void fn_802F4420(s32 result, Unk802F13A0 *sent);
+void fn_802F44B0(s32 type, Unk802F361C *event);
 s32 fn_802F4650(Unk802F4650 *config);
 s32 fn_802F4910();
 u32 fn_802F49BC();

@@ -3121,11 +3121,48 @@ libs/RVL_SDK/src/arc/arc.c:
 	.sdata      start:0x8063DEA0 end:0x8063DEA8
 
 src/.unsorted/802ED204.cpp:
-	.text       start:0x802ED204 end:0x80300FE4
+	.text       start:0x802ED204 end:0x802EDD5C
 	.data       start:0x80445AA8 end:0x80445BB0
 	.bss        start:0x80579060 end:0x805790C0
 	.sdata      start:0x8063DEA8 end:0x8063DEB0
 	.sbss       start:0x806401F0 end:0x806401F8
+
+src/.unsorted/802EDD5C.cpp:
+	.text       start:0x802EDD5C end:0x802EDE50
+	.data       start:0x80445BB0 end:0x80445BC0
+
+src/.unsorted/802EDE50.cpp:
+	.text       start:0x802EDE50 end:0x802EE4E8
+
+src/.unsorted/802EE4E8.cpp:
+	.text       start:0x802EE4E8 end:0x802EE638
+	.data       start:0x80445BC0 end:0x80445BD8
+
+src/.unsorted/802EE638.cpp:
+	.text       start:0x802EE638 end:0x802F0588
+
+src/.unsorted/802F0588.cpp:
+	.text       start:0x802F0588 end:0x802F401C
+
+src/.unsorted/802F401C.cpp:
+	.text       start:0x802F401C end:0x802F4D18
+	.data       start:0x80445CA8 end:0x80445DA0
+	.bss        start:0x80579200 end:0x8057AAB8
+	.sbss       start:0x80640200 end:0x80640218
+
+src/.unsorted/802F4D18.cpp:
+	.text       start:0x802F4D18 end:0x802F519C
+	.data       start:0x80445DA0 end:0x80445E00
+	.sdata      start:0x8063DEC0 end:0x8063DEC8
+
+src/.unsorted/802F519C.cpp:
+	.text       start:0x802F519C end:0x802F7B34
+
+src/.unsorted/802F7B34.cpp:
+	.text       start:0x802F7B34 end:0x802FFF1C
+
+src/.unsorted/802FFF1C.cpp:
+	.text       start:0x802FFF1C end:0x80300FE4
 
 libs/RVL_SDK/src/nwc24/NWC24StdApi.c:
 	.text       start:0x80300FE4 end:0x80301B48
