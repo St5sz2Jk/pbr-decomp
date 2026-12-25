@@ -9,6 +9,7 @@
 #include ".unsorted/80158E50.hpp"
 #include ".unsorted/8015D390.hpp"
 #include ".unsorted/801E07E8.hpp"
+#include ".unsorted/801FB42C.hpp"
 #include ".unsorted/80226364.hpp"
 #include ".unsorted/8024052C.hpp"
 #include ".unsorted/80249D38.hpp"
@@ -1034,26 +1035,26 @@ void Unk80475338::fn_80054E58() {
             if (mBackgroundParticle != NULL) {
                 startParticle(mBackgroundParticle);
             }
-            lbl_8063F410->_40d = 0;
-            lbl_8063F410->_450 = 0.3f;
-            if (lbl_8063F410->_418 != 0) {
-                lbl_8063F410->_40e = 1;
+            GSfilterModule::sInstance->_40d = 0;
+            GSfilterModule::sInstance->_450 = 0.3f;
+            if (GSfilterModule::sInstance->_418 != 0) {
+                GSfilterModule::sInstance->_40e = 1;
             } else {
-                lbl_8063F410->_40e = 0;
+                GSfilterModule::sInstance->_40e = 0;
             }
         } else if (mBackground == 3) {
-            lbl_8063F410->_40d = 1;
-            lbl_8063F410->_431 = 50;
-            lbl_8063F410->_42c = 0.8f;
-            lbl_8063F410->_430 = 1;
-            lbl_8063F410->_434 = 0;
-            lbl_8063F410->_450 = 0.6f;
+            GSfilterModule::sInstance->_40d = 1;
+            GSfilterModule::sInstance->_431 = 50;
+            GSfilterModule::sInstance->_42c = 0.8f;
+            GSfilterModule::sInstance->_430 = 1;
+            GSfilterModule::sInstance->_434 = 0;
+            GSfilterModule::sInstance->_450 = 0.6f;
             GSvec2 offset(0.0f, 0.0f);
-            lbl_8063F410->_424 = offset;
-            if (lbl_8063F410->_418 != 0) {
-                lbl_8063F410->_40e = 1;
+            GSfilterModule::sInstance->_424 = offset;
+            if (GSfilterModule::sInstance->_418 != 0) {
+                GSfilterModule::sInstance->_40e = 1;
             } else {
-                lbl_8063F410->_40e = 0;
+                GSfilterModule::sInstance->_40e = 0;
             }
             GSlensFlare::fn_801E4BCC(mLensFlare, true);
         }
@@ -1086,8 +1087,8 @@ void Unk80475338::fn_80055064() {
         delete mBackgroundScene;
         mBackgroundScene = NULL;
         if (mBackground == 3 || mBackground == 0) {
-            lbl_8063F410->_40d = 0;
-            lbl_8063F410->_40e = 0;
+            GSfilterModule::sInstance->_40d = 0;
+            GSfilterModule::sInstance->_40e = 0;
         }
     }
     if (mBackgroundSceneData != NULL) {

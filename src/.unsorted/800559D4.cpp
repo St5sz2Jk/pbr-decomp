@@ -875,7 +875,7 @@ void fn_800578BC() {
     if (lbl_8063D4A0->_0028) {
         delete lbl_8063D4A0->_0028;
         lbl_8063D4A0->_0028 = NULL;
-        lbl_8063F410->_40d = 0;
+        GSfilterModule::sInstance->_40d = 0;
     }
     if (lbl_8063D4A0->_002c) {
         delete lbl_8063D4A0->_002c;
@@ -946,7 +946,7 @@ void fn_800579FC(int mode) {
                     GShierarchyModule::fn_80200858(object);
                 }
                 GShierarchyModule::setCurrentScene(lbl_8063D4A0->_0030);
-                lbl_8063F410->_40d = 0;
+                GSfilterModule::sInstance->_40d = 0;
             }
             lbl_8063D4A0->_0008.b25_24 = 1;
             fn_80253DF0(lbl_8063D4A0->_0034, 8, 1);
@@ -966,19 +966,19 @@ void fn_800579FC(int mode) {
                 lbl_8063D4A0->_0038 = target->getCamera(0);
             }
             if (lbl_8063D4A0->_0028) {
-                Vec2 offset;
+                GSvec2 offset;
                 GSobject *object;
                 GScamera *camera;
                 lbl_8063D4A0->_0030 = GShierarchyModule::sInstance->getCurrentScene();
                 GShierarchyModule::setCurrentScene(lbl_8063D4A0->_0028);
-                lbl_8063F410->_40d = 1;
-                lbl_8063F410->_42c = 0.6f;
-                lbl_8063F410->_430 = 0;
-                lbl_8063F410->_434 = 0;
-                lbl_8063F410->_431 = 50;
+                GSfilterModule::sInstance->_40d = 1;
+                GSfilterModule::sInstance->_42c = 0.6f;
+                GSfilterModule::sInstance->_430 = 0;
+                GSfilterModule::sInstance->_434 = 0;
+                GSfilterModule::sInstance->_431 = 50;
                 offset.x = 0.0f;
                 offset.y = 0.0f;
-                lbl_8063F410->_424 = offset;
+                GSfilterModule::sInstance->_424 = offset;
                 object = lbl_8063D4A0->_0028->getObject(0);
                 if (object) {
                     GShierarchyModule::fn_80200594(object);
@@ -1004,25 +1004,25 @@ void fn_800579FC(int mode) {
                 lbl_8063D4A0->_0038 = target->getCamera(0);
             }
             if (lbl_8063D4A0->_002c) {
-                Vec2 offset;
+                GSvec2 offset;
                 GSobject *object;
                 GScamera *camera;
                 lbl_8063D4A0->_0030 = GShierarchyModule::sInstance->getCurrentScene();
                 GShierarchyModule::setCurrentScene(lbl_8063D4A0->_002c);
-                lbl_8063F410->_40d = 1;
-                lbl_8063F410->_42c = 0.85f;
-                lbl_8063F410->_431 = 40;
-                lbl_8063F410->_430 = 0;
-                if (lbl_8063F410->_418) {
-                    lbl_8063F410->_40e = 1;
+                GSfilterModule::sInstance->_40d = 1;
+                GSfilterModule::sInstance->_42c = 0.85f;
+                GSfilterModule::sInstance->_431 = 40;
+                GSfilterModule::sInstance->_430 = 0;
+                if (GSfilterModule::sInstance->_418) {
+                    GSfilterModule::sInstance->_40e = 1;
                 } else {
-                    lbl_8063F410->_40e = 0;
+                    GSfilterModule::sInstance->_40e = 0;
                 }
-                lbl_8063F410->_434 = 0;
-                lbl_8063F410->_450 = 0.5f;
+                GSfilterModule::sInstance->_434 = 0;
+                GSfilterModule::sInstance->_450 = 0.5f;
                 offset.x = 0.0f;
                 offset.y = 0.0f;
-                lbl_8063F410->_424 = offset;
+                GSfilterModule::sInstance->_424 = offset;
                 object = lbl_8063D4A0->_002c->getObject(0);
                 fn_8023B3B8Inline(GShierarchyModule::sInstance->get_138());
                 fn_8023B3B8Inline(GShierarchyModule::sInstance->get_144());
@@ -1065,7 +1065,7 @@ void fn_80057FB4(int mode) {
                     GShierarchyModule::fn_80200858(object);
                 }
                 GShierarchyModule::setCurrentScene(lbl_8063D4A0->_0030);
-                lbl_8063F410->_40d = 0;
+                GSfilterModule::sInstance->_40d = 0;
                 lbl_8063D4A0->_0008.b25_24 = 0;
             }
             break;
@@ -1081,7 +1081,7 @@ void fn_80057FB4(int mode) {
                     GShierarchyModule::fn_80200858(object);
                 }
                 GShierarchyModule::setCurrentScene(lbl_8063D4A0->_0030);
-                lbl_8063F410->_40d = 0;
+                GSfilterModule::sInstance->_40d = 0;
                 lbl_8063D4A0->_0008.b25_24 = 0;
             }
             break;

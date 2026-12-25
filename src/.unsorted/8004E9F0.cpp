@@ -65,7 +65,7 @@ void Unk8004E9F0::fn_8004EB44(const GScolor<f32> *in, GXColor *out) {
 void Unk8004E9F0::fn_8004EBA0(GXColor *color) {
     fn_8004EAD8(color, &_04);
     if (_00 == NULL) {
-        _00 = fn_801E0810(color, 0, 0, false);
+        _00 = fn_801E0810(color, NULL, 0, false);
     } else {
         fn_801E09DC(_00, color);
     }
@@ -79,7 +79,7 @@ void Unk8004E9F0::fn_8004EC0C(GXColor *color, u32 easing, f32 duration) {
         current.g = 0;
         current.b = 0;
         current.a = 0;
-        _00 = fn_801E0810(&current, 0, 0, false);
+        _00 = fn_801E0810(&current, NULL, 0, false);
     }
     fn_801E0978(_00, &current);
     GScolor<f32> to;

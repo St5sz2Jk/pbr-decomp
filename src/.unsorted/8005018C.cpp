@@ -8,60 +8,61 @@
 
 // TODO Name: called with 1 or 2 by six units
 void fn_8005018C(s32 arg0, f32 arg1) {
-    if (lbl_8063F410->_468) {
-        fn_801FEF68(lbl_8063F410);
+    if (GSfilterModule::sInstance->_458._10) {
+        GSfilterModule::sInstance->fn_801FEF68();
     }
 
-    // Each group of stores reads lbl_8063F410 again, as if the original wrote it through four inline accessors.
+    // Each group of stores reads GSfilterModule::sInstance again, as if the original wrote it through four inline
+    // accessors.
     switch (arg0) {
         case 1: {
-            Unk8063F410 *object = lbl_8063F410;
-            object->_458 = arg1;
-            object->_460 = 0;
-            object->_461 = 0;
-            object = lbl_8063F410;
-            object->_462 = 0x17;
-            object->_45c = arg1;
-            object = lbl_8063F410;
-            object->_494 = 0;
-            object->_495 = 0;
-            object->_496 = 0;
-            object->_497 = 0xFF;
+            GSfilterModule *object = GSfilterModule::sInstance;
+            object->_458._0 = arg1;
+            object->_458._8 = 0;
+            object->_458._9 = 0;
+            object = GSfilterModule::sInstance;
+            object->_458._a = 0x17;
+            object->_458._4 = arg1;
+            object = GSfilterModule::sInstance;
+            object->_458._3c.r = 0;
+            object->_458._3c.g = 0;
+            object->_458._3c.b = 0;
+            object->_458._3c.a = 0xFF;
             void *file = GScache::getCachedFile(10, 0x1B7A0C00);
-            object = lbl_8063F410;
-            object->_49c = 0;
-            object->_4a0 = file;
+            object = GSfilterModule::sInstance;
+            object->_458._44 = 0;
+            object->_458._48 = file;
             break;
         }
         case 2: {
-            Unk8063F410 *object = lbl_8063F410;
-            object->_458 = arg1;
-            object->_460 = 1;
-            object->_461 = 1;
-            object = lbl_8063F410;
-            object->_462 = 0x17;
-            object->_45c = arg1;
-            object = lbl_8063F410;
-            object->_494 = 0;
-            object->_495 = 0;
-            object->_496 = 0;
-            object->_497 = 0xFF;
+            GSfilterModule *object = GSfilterModule::sInstance;
+            object->_458._0 = arg1;
+            object->_458._8 = 1;
+            object->_458._9 = 1;
+            object = GSfilterModule::sInstance;
+            object->_458._a = 0x17;
+            object->_458._4 = arg1;
+            object = GSfilterModule::sInstance;
+            object->_458._3c.r = 0;
+            object->_458._3c.g = 0;
+            object->_458._3c.b = 0;
+            object->_458._3c.a = 0xFF;
             void *file = GScache::getCachedFile(10, 0x1B7A0C00);
-            object = lbl_8063F410;
-            object->_49c = 0;
-            object->_4a0 = file;
+            object = GSfilterModule::sInstance;
+            object->_458._44 = 0;
+            object->_458._48 = file;
             break;
         }
         default: return;
     }
 
-    fn_801FEE2C(lbl_8063F410, 1);
+    GSfilterModule::sInstance->fn_801FEE2C(true);
 }
 
 // TODO Name: polled by six units; fn_801FEFFC advances 0x474 up to 0x478, which fn_801FEE2C copies from 0x458
 BOOL fn_800502BC() {
-    if (lbl_8063F410->_468) {
-        f32 diff = lbl_8063F410->_474 - lbl_8063F410->_478;
+    if (GSfilterModule::sInstance->_458._10) {
+        f32 diff = GSfilterModule::sInstance->_458._1c - GSfilterModule::sInstance->_458._20;
         return diff < 1e-5f && diff > -1e-5f;
     }
     return FALSE;

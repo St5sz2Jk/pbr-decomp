@@ -1,6 +1,7 @@
 #include ".unsorted/80032FE8.hpp"
 
 #include ".unsorted/80036F88.hpp"
+#include ".unsorted/801FB42C.hpp"
 #include "gs/GSmath.hpp"
 #include "gs/GSmem.hpp"
 #include "gs/GSobject.hpp"
@@ -164,7 +165,7 @@ void fn_800334A0(Unk80033090 *manager, f32 deltaTime) {
         f32 sz;
         f32 *viewport = GSrender::sInstance->fn_802352BC();
         GXProject(target.x, target.y, target.z, camera->_1d4, camera->_14c, viewport, &sx, &sy, &sz);
-        lbl_8063F410->_444 = sz > 0.f ? sz : -sz;
+        GSfilterModule::sInstance->_444 = sz > 0.f ? sz : -sz;
     }
     s32 changed = 0;
     for (s32 i = 0; i < 6; i++) {
@@ -205,7 +206,7 @@ void fn_800334A0(Unk80033090 *manager, f32 deltaTime) {
     fn_80035828(&manager->_000[0], deltaTime);
     fn_80035828(&manager->_000[1], deltaTime);
     if (manager->_5dc.fn_80050394(deltaTime)) {
-        lbl_8063F410->_450 = manager->_16c;
+        GSfilterModule::sInstance->_450 = manager->_16c;
     }
     if (manager->_600.fn_80050394(deltaTime)) {
         manager->_194 = (s32)manager->_1d8;
@@ -658,15 +659,15 @@ void fn_80034D68(Unk80033090 *manager, f32 arg1, f32 arg2, f32 arg3, s32 arg4, f
 // TODO Script command; also called by fn_8004BD24, fn_8004BD88, fn_801698C0 and fn_80169E8C.
 void fn_80034E68(Unk80033090 *manager, bool arg1) {
     manager->_168 = arg1;
-    lbl_8063F410->set_40e(manager->_168);
-    lbl_8063F410->_450 = manager->_16c;
+    GSfilterModule::sInstance->set_40e(manager->_168);
+    GSfilterModule::sInstance->_450 = manager->_16c;
 }
 
 // TODO Script command; also called by fn_8004BD88.
 void fn_80034EA0(Unk80033090 *manager, f32 value) {
     clamp01(value);
     manager->_16c = value;
-    lbl_8063F410->_450 = manager->_16c;
+    GSfilterModule::sInstance->_450 = manager->_16c;
     manager->_5dc.fn_80050388();
 }
 
@@ -678,15 +679,15 @@ void fn_80034EDC(Unk80033090 *manager, f32 value, f32 duration, u32 easing) {
 
 // TODO Sends one group of screen effect settings (_170 to _180) to the render settings.
 void fn_80034F48(Unk80033090 *manager) {
-    if (lbl_8063F410 == NULL) {
+    if (GSfilterModule::sInstance == NULL) {
         return;
     }
-    lbl_8063F410->_40d = manager->_170;
-    lbl_8063F410->_42c = manager->_174;
-    lbl_8063F410->_430 = manager->_171;
-    lbl_8063F410->_434 = manager->_178;
-    lbl_8063F410->_431 = manager->_17c;
-    lbl_8063F410->_424 = manager->_180;
+    GSfilterModule::sInstance->_40d = manager->_170;
+    GSfilterModule::sInstance->_42c = manager->_174;
+    GSfilterModule::sInstance->_430 = manager->_171;
+    GSfilterModule::sInstance->_434 = manager->_178;
+    GSfilterModule::sInstance->_431 = manager->_17c;
+    GSfilterModule::sInstance->_424 = manager->_180;
 }
 
 // TODO Script command; also called by fn_80047504, fn_801698C0 and fn_80169E8C.
@@ -754,7 +755,7 @@ void fn_800350B4(Unk80033090 *manager, f32 x, f32 y) {
     manager->_180.y = y;
     manager->_648.fn_80050388();
     manager->_66c.fn_80050388();
-    lbl_8063F410->_424 = manager->_180;
+    GSfilterModule::sInstance->_424 = manager->_180;
 }
 
 // TODO Script command; animated form of fn_800350B4.
@@ -777,14 +778,14 @@ void fn_80035148(Unk80033090 *manager, f32 x, f32 y, f32 duration, u32 easing) {
 
 // TODO Sends another group of screen effect settings (_188 to _198) to the render settings.
 void fn_80035228(Unk80033090 *manager) {
-    if (lbl_8063F410 == NULL) {
+    if (GSfilterModule::sInstance == NULL) {
         return;
     }
-    lbl_8063F410->_40f = manager->_188;
-    lbl_8063F410->_440 = manager->_18c;
-    lbl_8063F410->_44c = manager->_190;
-    lbl_8063F410->_448 = manager->_194;
-    lbl_8063F410->_438 = manager->_198;
+    GSfilterModule::sInstance->_40f = manager->_188;
+    GSfilterModule::sInstance->_440 = manager->_18c;
+    GSfilterModule::sInstance->_44c = manager->_190;
+    GSfilterModule::sInstance->_448 = manager->_194;
+    GSfilterModule::sInstance->_438 = manager->_198;
 }
 
 // TODO Script command; also called by fn_801698C0 and fn_80169E8C.

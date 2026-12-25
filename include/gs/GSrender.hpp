@@ -11,6 +11,7 @@
 
 #define GS_RENDER_INVALIDATE_CACHE (1 << 0)
 #define GS_RENDER_INVALIDATE_TEXTURE_CACHE (1 << 1)
+#define GS_RENDER_PIXEL_SYNC (1 << 2)
 
 #define GS_VERTEX_UPDATE_FORMAT (1 << 1)
 #define GS_VERTEX_UPDATE_ARRAYS (1 << 2)
@@ -541,6 +542,11 @@ public:
 
     void invalidateTextureCache() {
         mFlags |= GS_RENDER_INVALIDATE_TEXTURE_CACHE;
+    }
+
+    // TODO Name; after the screen was copied to a texture
+    void invalidateAfterCopy() {
+        mFlags |= GS_RENDER_INVALIDATE_TEXTURE_CACHE | GS_RENDER_PIXEL_SYNC;
     }
 
     bool isFogEnabled() {

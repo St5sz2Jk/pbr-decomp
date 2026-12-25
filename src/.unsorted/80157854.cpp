@@ -233,8 +233,8 @@ void FloorModule_Ending::fn_8000A95C(u32 floorId, u32) {
     if (target != NULL) {
         target->setCamera(lbl_80496754[1]);
     }
-    if (lbl_8063F410->_468) {
-        fn_801FEF68(lbl_8063F410);
+    if (GSfilterModule::sInstance->_458._10) {
+        GSfilterModule::sInstance->fn_801FEF68();
     }
     if (_1C) {
         fn_80259844(0x1F5);
