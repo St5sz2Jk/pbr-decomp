@@ -1635,8 +1635,8 @@ s32 fn_801AA770(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DF
             break;
         }
     }
-    // Does not match yet: the original tests i, which is not set yet, instead of j. The compiler warns about it.
-    if (j < allyCount) {
+    // BUG: this tests i, which is not set yet, instead of j.
+    if (i < allyCount) {
         score = fn_8017F244(0, 10);
     }
     if ((fn_80181700(defender) & MOVE_EFFECT_LOCK_ON) && battler == fn_801AAB28(defender)) {
@@ -3010,21 +3010,22 @@ s32 fn_801AEAAC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DF
     u16 opponentCount;
     u16 moveCount;
     u16 i;
+    u16 j;
     fn_8017D100(lbl_8063F24C);
     battler = fn_8017E954(attacker);
     opponentCount = fn_801C03A0(lbl_8063F248, trainer, opponents, FALSE, TRUE);
     if (!(fn_80181700(defender) & MOVE_EFFECT_LOCK_ON)) {
         score = fn_8017F244(score, 10);
     }
-    for (i = 0; i < opponentCount; i++) {
-        if (fn_801824F8(trainer, opponents[i], MOVE_SUCKER_PUNCH) == 1) {
+    for (j = 0; j < opponentCount; j++) {
+        if (fn_801824F8(trainer, opponents[j], MOVE_SUCKER_PUNCH) == 1) {
             score = fn_8017F244(score, 10);
             break;
         }
     }
     moveCount = fn_801810F4(trainer, attacker, moves, NULL, 1);
-    for (i = 0; i < moveCount; i++) {
-        // Does not match yet: the original reads moves[j], with j never set. The compiler warns about it.
+    for (j = 0; j < moveCount; j++) {
+        // BUG: i is never set; this has to be moves[j].
         if (lbl_8063CE34.moveData.fn_80392C08(moves[i]) < fn_801C1A40()) {
             score = fn_8017F244(score, 15);
             break;

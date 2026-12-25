@@ -222,7 +222,6 @@ public:
     s32 fn_8022B4BC(Unk802293BC *thread);
     s32 fn_8022C1B0(s32 type, s32 command, Unk8022DD34 *args, Unk8022DD34 *result);
     void fn_8022CF38(Unk8022DD34 *result, s32 id, s32 component);
-    void fn_8022CF7C();
     void fn_8022CF80(Unk8022DD34 *value, s32 id, s32 component);
     const Unk8022B4BCCode *fn_8022CF90(s32 function);
     s32 fn_8022CFB8(s32 id);

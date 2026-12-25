@@ -1162,8 +1162,6 @@ void Tiga::fn_8022CF38(Unk8022DD34 *result, s32 id, s32 component) {
     }
 }
 
-void Tiga::fn_8022CF7C() {}
-
 // TODO Writes a variable of the game.
 void Tiga::fn_8022CF80(Unk8022DD34 *value, s32 id, s32 component) {
     fn_80229EAC(value, id, component);
