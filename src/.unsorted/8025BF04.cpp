@@ -78,7 +78,7 @@ u32 HTTPB64_CalcEncodedSize(u32 decodedSize) {
 
 #define HASH_SIZE 20
 
-/* 0x80425110 */ static struct {
+struct HttpData {
     /* 0x00 */ s32 readyState;
     /* 0x04 */ s32 requestHandle;
     /* 0x08 */ s32 errorCode;
@@ -92,7 +92,14 @@ u32 HTTPB64_CalcEncodedSize(u32 decodedSize) {
     /* 0x28 */ char *hashStr;
     /* 0x2C */ char *b64DataStr;
     /* 0x30 */ s32 encodedDataSize;
-} sHttpData = {HTTP_STATUS_IDLE, 0, 0, 0};
+};
+
+/* 0x80425110 */ static HttpData sHttpData = {HTTP_STATUS_IDLE, 0, 0, 0};
+
+// TODO Name
+static inline char *getUrl(const HttpData *httpData) {
+    return httpData->url;
+}
 
 static void HTTP_SetErrorCode(s32 requestHandle) {
     switch (requestHandle) {
@@ -231,7 +238,6 @@ void HTTP_Init() {
     }
 }
 
-// TODO Does not match yet: sHttpData.url is kept in a register across the strlen calls instead of being read again.
 s32 HTTP_PrepareRequest(
     const char *url, s32 dwcProfileID, const void *data, s32 dataSize, u8 *response, s32 maxResponseLength) {
     if (sHttpData.readyState != HTTP_STATUS_INITIALIZED) {
@@ -252,7 +258,7 @@ s32 HTTP_PrepareRequest(
 
     sprintf(sHttpData.url, "%s?pid=%d", url, dwcProfileID);
 
-    sHttpData.hashStr = sHttpData.url + strlen(sHttpData.url) + strlen("&hash=");
+    sHttpData.hashStr = sHttpData.url + strlen(getUrl(&sHttpData)) + strlen("&hash=");
     sHttpData.b64DataStr = sHttpData.hashStr + (2 * HASH_SIZE) + strlen("&data=");
     sHttpData.encodedDataSize = (s32)(HTTPB64_CalcEncodedSize(8 + (u32)dataSize) + 1);
     sHttpData.readyState = HTTP_STATUS_TOKEN_READY;
