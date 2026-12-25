@@ -241,10 +241,10 @@ void GSinputDevice::updateWiimote(s32 channel, bool param3) {
 }
 
 void GSinputDevice::updateNunchuk(s32 channel, bool param3) {
-    // TODO keep this variable from getting inlined
-    KPADEXStatus *exStatus = &mSamplingBufs[0].ex_status;
+    KPADStatus &status = mSamplingBufs[0];
+    KPADEXStatus *exStatus = &status.ex_status;
 
-    if (mDataSetsRead == 0 || mSamplingBufs[0].wpad_err != WPAD_ERR_NONE) {
+    if (mDataSetsRead == 0 || status.wpad_err != WPAD_ERR_NONE) {
         resetData();
     } else {
         mStick1PosRaw.x = exStatus->fs.stick.x;
@@ -254,7 +254,7 @@ void GSinputDevice::updateNunchuk(s32 channel, bool param3) {
         mStick1Pos.y = mStick1.mCurrentPos.y;
 
         mButtonsLast = mButtons;
-        mButtons = mSamplingBufs[0].hold;
+        mButtons = status.hold;
         // NOTE does not match using WPADButtonDown
         mButtonsDown = (mButtons ^ mButtonsLast) & mButtons;
     }
