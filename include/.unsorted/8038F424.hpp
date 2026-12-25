@@ -28,6 +28,12 @@ struct DataTableHeader {
     /* 0x2E */ u16 relocated;
 };
 
+// Turns a pointer that holds an offset from base into an address.
+template <typename T>
+static inline void AddBase(T *&pointer, u32 base) {
+    pointer = (T *)((u32)pointer + base);
+}
+
 // size: 0x4
 struct Unk8038F838 {
     /* 0x0 */ u32 _00;

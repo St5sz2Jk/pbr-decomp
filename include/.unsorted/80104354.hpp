@@ -127,7 +127,9 @@ public:
 
 /* 0x8041AAC8 */ extern u16 lbl_8041AAC8[3][6];
 /* 0x8063D540 */ extern menuRootMenu *lbl_8063D540;
+/* 0x80480650 */ extern Unk80058EA0 lbl_80480650;  // the record received from a Nintendo DS
 /* 0x8063EF48 */ extern Unk80058EA0 *lbl_8063EF48; // the record that fn_8011B19C works on
+/* 0x8063EF50 */ extern f64 lbl_8063EF50;          // time at which the state started, in seconds
 
 void fn_80104354();
 void fn_801043E0();

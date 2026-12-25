@@ -79,11 +79,7 @@ protected:
     u8 _80;
     u8 _81;
 
-public:
-    // Read directly by game code.
     /* 0x82 */ bool mHomeMenuActive;
-
-protected:
     /* 0x83 */ bool _83;
     u32 _84;
     u32 _88;
@@ -142,6 +138,10 @@ public:
 
     bool getHomeMenuActive() const {
         return mHomeMenuActive;
+    }
+
+    void setHomeMenuActive(bool active) {
+        mHomeMenuActive = active;
     }
 
     const GXColor &getClearColor() const {

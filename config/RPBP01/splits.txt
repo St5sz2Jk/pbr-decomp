@@ -557,7 +557,7 @@ src/.unsorted/80104354.cpp:
 	.ctors      start:0x803E1F78 end:0x803E1F7C
 	.rodata     start:0x803FC1D8 end:0x803FC358
 	.data       start:0x8041AAC8 end:0x8041B8E8
-	.bss        start:0x80480D40 end:0x80481060
+	.bss        start:0x80480650 end:0x80481060
 	.sdata      start:0x8063D540 end:0x8063D558
 	.sbss       start:0x8063EF40 end:0x8063EF60
 	.sdata2     start:0x80641268 end:0x80641300
@@ -572,6 +572,9 @@ src/.unsorted/80116708.cpp:
 src/.unsorted/8011B19C.cpp:
 	.text       start:0x8011B19C end:0x8011C954
 	.ctors      start:0x803E1F80 end:0x803E1F84
+	.data       start:0x8041BF08 end:0x8041BFE0
+	.sbss       start:0x8063EF68 end:0x8063EF70
+	.sdata2     start:0x80641310 end:0x80641330
 
 src/.unsorted/8011C954.cpp:
 	.text       start:0x8011C954 end:0x8011C974
@@ -2353,10 +2356,9 @@ libs/RVL_SDK/src/vi/vi3in1.c:
 	.sbss       start:0x8063FC38 end:0x8063FC50
 
 libs/RVL_SDK/src/mtx/mtx.c:
-	.text       start:0x8027BF2C end:0x8027C5C0
-
-src/.unsorted/8027C5C0.cpp:
-	.text       start:0x8027C5C0 end:0x8027C9FC
+	.text       start:0x8027BF2C end:0x8027C9FC
+	.sdata      start:0x8063DB08 end:0x8063DB10
+	.sdata2     start:0x80642670 end:0x80642690
 
 libs/RVL_SDK/src/mtx/mtxvec.c:
 	.text       start:0x8027C9FC end:0x8027CAA4
@@ -2365,14 +2367,9 @@ libs/RVL_SDK/src/mtx/mtx44.c:
 	.text       start:0x8027CAA4 end:0x8027CCC4
 	.sdata2     start:0x80642690 end:0x806426A8
 
-src/.unsorted/8027CCC4.cpp:
-	.text       start:0x8027CCC4 end:0x8027CD28
-
 libs/RVL_SDK/src/mtx/vec.c:
-	.text       start:0x8027CD28 end:0x8027CE24
-
-src/.unsorted/8027CE24.cpp:
-	.text       start:0x8027CE24 end:0x8027D024
+	.text       start:0x8027CCC4 end:0x8027D024
+	.sdata2     start:0x806426A8 end:0x806426B8
 
 libs/RVL_SDK/src/mtx/quat.c:
 	.text       start:0x8027D024 end:0x8027D5D8
@@ -2413,11 +2410,10 @@ libs/RVL_SDK/src/gx/GXFrameBuf.c:
 	.data       start:0x80434F88 end:0x80435780
 	.sdata2     start:0x806426F8 end:0x80642708
 
-src/.unsorted/80281F38.cpp:
-	.text       start:0x80281F38 end:0x802821AC
-
 libs/RVL_SDK/src/gx/GXLight.c:
-	.text       start:0x802821AC end:0x80282610
+	.text       start:0x80281F38 end:0x80282610
+	.data       start:0x80435780 end:0x804357A0
+	.sdata2     start:0x80642708 end:0x80642740
 
 libs/RVL_SDK/src/gx/GXTexture.c:
 	.text       start:0x80282610 end:0x80283364
@@ -2448,11 +2444,9 @@ libs/RVL_SDK/src/gx/GXDisplayList.c:
 	.text       start:0x8028663C end:0x8028680C
 	.bss        start:0x80516280 end:0x80516980
 
-src/.unsorted/8028680C.cpp:
-	.text       start:0x8028680C end:0x80286994
-
 libs/RVL_SDK/src/gx/GXTransform.c:
-	.text       start:0x80286994 end:0x80286E50
+	.text       start:0x8028680C end:0x80286E50
+	.sdata2     start:0x80642800 end:0x80642810
 
 libs/RVL_SDK/src/gx/GXPerf.c:
 	.text       start:0x80286E50 end:0x8028768C
@@ -3751,7 +3745,140 @@ src/.unsorted/8038F1CC.cpp:
 	.bss        start:0x8063CE28 end:0x8063CEB8
 
 src/.unsorted/8038F424.cpp:
-	.text       start:0x8038F424 end:0x8039A068
+	.text       start:0x8038F424 end:0x8038F8A0
+
+src/.unsorted/8038F8A0.cpp:
+	.text       start:0x8038F8A0 end:0x8038FAD8
+
+src/.unsorted/8038FAD8.cpp:
+	.text       start:0x8038FAD8 end:0x80390120
+
+src/.unsorted/80390120.cpp:
+	.text       start:0x80390120 end:0x803903F4
+
+src/.unsorted/803903F4.cpp:
+	.text       start:0x803903F4 end:0x803906B0
+
+src/.unsorted/803906B0.cpp:
+	.text       start:0x803906B0 end:0x803909C0
+
+src/.unsorted/803909C0.cpp:
+	.text       start:0x803909C0 end:0x80390F10
+
+src/.unsorted/80390F10.cpp:
+	.text       start:0x80390F10 end:0x803913E8
+	.sdata2     start:0x80642F08 end:0x80642F10
+
+src/.unsorted/803913E8.cpp:
+	.text       start:0x803913E8 end:0x80391620
+
+src/.unsorted/80391620.cpp:
+	.text       start:0x80391620 end:0x80392030
+
+src/.unsorted/80392030.cpp:
+	.text       start:0x80392030 end:0x803922F4
+
+src/.unsorted/803922F4.cpp:
+	.text       start:0x803922F4 end:0x803925B4
+
+src/.unsorted/803925B4.cpp:
+	.text       start:0x803925B4 end:0x803928CC
+
+src/.unsorted/803928CC.cpp:
+	.text       start:0x803928CC end:0x80392E10
+
+src/.unsorted/80392E10.cpp:
+	.text       start:0x80392E10 end:0x803930B8
+
+src/.unsorted/803930B8.cpp:
+	.text       start:0x803930B8 end:0x8039325C
+
+src/.unsorted/8039325C.cpp:
+	.text       start:0x8039325C end:0x80393740
+	.sdata2     start:0x80642F10 end:0x80642F18
+
+src/.unsorted/80393740.cpp:
+	.text       start:0x80393740 end:0x80393E48
+
+src/.unsorted/80393E48.cpp:
+	.text       start:0x80393E48 end:0x803940CC
+
+src/.unsorted/803940CC.cpp:
+	.text       start:0x803940CC end:0x80394350
+
+src/.unsorted/80394350.cpp:
+	.text       start:0x80394350 end:0x803945D4
+
+src/.unsorted/803945D4.cpp:
+	.text       start:0x803945D4 end:0x80394858
+
+src/.unsorted/80394858.cpp:
+	.text       start:0x80394858 end:0x80394ADC
+
+src/.unsorted/80394ADC.cpp:
+	.text       start:0x80394ADC end:0x80394D60
+
+src/.unsorted/80394D60.cpp:
+	.text       start:0x80394D60 end:0x80394F8C
+
+src/.unsorted/80394F8C.cpp:
+	.text       start:0x80394F8C end:0x8039581C
+
+src/.unsorted/8039581C.cpp:
+	.text       start:0x8039581C end:0x80395B78
+
+src/.unsorted/80395B78.cpp:
+	.text       start:0x80395B78 end:0x80396138
+
+src/.unsorted/80396138.cpp:
+	.text       start:0x80396138 end:0x80396430
+
+src/.unsorted/80396430.cpp:
+	.text       start:0x80396430 end:0x803967C0
+
+src/.unsorted/803967C0.cpp:
+	.text       start:0x803967C0 end:0x80396A94
+
+src/.unsorted/80396A94.cpp:
+	.text       start:0x80396A94 end:0x80396EA0
+
+src/.unsorted/80396EA0.cpp:
+	.text       start:0x80396EA0 end:0x80397348
+	.sdata2     start:0x80642F18 end:0x80642F20
+
+src/.unsorted/80397348.cpp:
+	.text       start:0x80397348 end:0x80397670
+
+src/.unsorted/80397670.cpp:
+	.text       start:0x80397670 end:0x80397C0C
+
+src/.unsorted/80397C0C.cpp:
+	.text       start:0x80397C0C end:0x80398374
+
+src/.unsorted/80398374.cpp:
+	.text       start:0x80398374 end:0x803986B0
+
+src/.unsorted/803986B0.cpp:
+	.text       start:0x803986B0 end:0x803989A0
+
+src/.unsorted/803989A0.cpp:
+	.text       start:0x803989A0 end:0x80398CF8
+
+src/.unsorted/80398CF8.cpp:
+	.text       start:0x80398CF8 end:0x803992B8
+
+src/.unsorted/803992B8.cpp:
+	.text       start:0x803992B8 end:0x803995AC
+
+src/.unsorted/803995AC.cpp:
+	.text       start:0x803995AC end:0x803999EC
+	.sdata2     start:0x80642F20 end:0x80642F28
+
+src/.unsorted/803999EC.cpp:
+	.text       start:0x803999EC end:0x80399CA8
+
+src/.unsorted/80399CA8.cpp:
+	.text       start:0x80399CA8 end:0x8039A068
 
 libs/homebuttonMiniLib/src/HBMBase.cpp:
 	.text       start:0x8039A068 end:0x803A36B8

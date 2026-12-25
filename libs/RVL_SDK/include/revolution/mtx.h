@@ -72,10 +72,15 @@ void C_MTXQuat(Mtx, const Quaternion *);
 #define MTXQuat PSMTXQuat
 #endif // DEBUG
 
-void MTXLookAt(Mtx m, const Point3d *camPos, const Vec *camUp, const Point3d *target);
-void MTXLightFrustum(Mtx, f32, f32, f32, f32, f32, f32, f32, f32, f32);
-void MTXLightOrtho(Mtx, f32, f32, f32, f32, f32, f32, f32, f32);
-void MTXLightPerspective(Mtx, f32, f32, f32, f32, f32, f32);
+void C_MTXLookAt(Mtx m, const Point3d *camPos, const Vec *camUp, const Point3d *target);
+void C_MTXLightFrustum(Mtx, f32, f32, f32, f32, f32, f32, f32, f32, f32);
+void C_MTXLightOrtho(Mtx, f32, f32, f32, f32, f32, f32, f32, f32);
+void C_MTXLightPerspective(Mtx, f32, f32, f32, f32, f32, f32);
+
+#define MTXLookAt C_MTXLookAt
+#define MTXLightFrustum C_MTXLightFrustum
+#define MTXLightOrtho C_MTXLightOrtho
+#define MTXLightPerspective C_MTXLightPerspective
 
 // MtxVec
 
@@ -99,7 +104,6 @@ void C_MTXMultVecSR(const Mtx m, const Vec *src, Vec *dst);
 void C_MTXFrustum(Mtx44 m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f);
 void C_MTXPerspective(Mtx44 m, f32 fovY, f32 aspect, f32 n, f32 f);
 void C_MTXOrtho(Mtx44 m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f);
-void C_MTXLookAt(Mtx m, const Vec *camPos, const Vec *camUp, const Vec *target);
 
 #define MTXFrustum C_MTXFrustum
 #define MTXPerspective C_MTXPerspective

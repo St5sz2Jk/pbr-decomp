@@ -65,6 +65,7 @@
                                               0x45E4, 0x45E5, 0x45E6, 0x45E7, 0x45E8, 0x45E9, 0x45EA, 0x45EB,
                                               0x45EC, 0x45ED, 0x45EE, 0x45EF, 0x45F0, 0x45F1, 0x45F2, 0};
 
+/* 0x80480650 */ Unk80058EA0 lbl_80480650;
 /* 0x80480D40 */ static menuRootMenu lbl_80480D40;
 /* 0x8063D540 */ menuRootMenu *lbl_8063D540 = &lbl_80480D40;
 
@@ -188,10 +189,6 @@ public:
         node->markNeedsUpdate(true);
     }
 };
-
-static inline f64 &getTotalTime(GSvideo *video) {
-    return engineMember<f64>(video, 0xA0);
-}
 
 // Starts a message, at MESSAGE_Y or MESSAGE_Y_LOW; fn_802502E4 returns whether it is still shown.
 static inline void showMessage(u32 message, s32 y) {
@@ -701,11 +698,11 @@ void fn_80105298() {
                 }
                 fn_800562E4();
                 lbl_8063D540->_0dc = 0x1E;
-                lbl_8063EF50 = getTotalTime(GSrender::sInstance) / GSrender::sInstance->getRefreshRate();
+                lbl_8063EF50 = GSrender::sInstance->getTime();
             }
             break;
         case 0x1E:
-            if (getTotalTime(GSrender::sInstance) / GSrender::sInstance->getRefreshRate() - lbl_8063EF50 >= 4.0) {
+            if (GSrender::sInstance->getTime() - lbl_8063EF50 >= 4.0) {
                 fn_80056274();
                 lbl_8063D540->_0dc = 0x1F;
             }
@@ -726,12 +723,12 @@ void fn_80105298() {
             break;
         case 0x20:
             if (fn_800562F8()) {
-                lbl_8063EF50 = getTotalTime(GSrender::sInstance) / GSrender::sInstance->getRefreshRate();
+                lbl_8063EF50 = GSrender::sInstance->getTime();
                 lbl_8063D540->_0dc = 0x21;
             }
             break;
         case 0x21:
-            if (getTotalTime(GSrender::sInstance) / GSrender::sInstance->getRefreshRate() - lbl_8063EF50 >= 6.0) {
+            if (GSrender::sInstance->getTime() - lbl_8063EF50 >= 6.0) {
                 fn_8000B46C(5, (s32)(0.5f + 15.f * lbl_8063D988));
                 fn_80056274();
                 lbl_8063D540->_0dc = 0x22;

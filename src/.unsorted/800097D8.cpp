@@ -287,8 +287,6 @@ void fn_8000A060(Unk800097D8 *obj) {
 }
 
 // TODO Name: updates the menu: opens it, reads its buttons, and leaves the game or resumes it.
-// TODO Does not match yet: the game also clears GSvideo::mHomeMenuActive before the call to fn_8000B8C4, and sets it
-// before the call to fn_8000705C. This member is protected and has no setter (0x448 bytes instead of 0x45C).
 void fn_8000A0F0(Unk800097D8 *obj) {
     if (!obj->_00) {
         return;
@@ -358,6 +356,7 @@ void fn_8000A0F0(Unk800097D8 *obj) {
                         }
                     }
                     fn_80007070();
+                    GSrender::sInstance->setHomeMenuActive(false);
                     fn_8000B8C4();
                     fn_8000B538((int)(0.5f + 10.f * lbl_8063D988));
                     fn_8000B748(obj->_18);
@@ -400,6 +399,7 @@ void fn_8000A0F0(Unk800097D8 *obj) {
                     fn_8000B500((int)(0.5f + 10.f * lbl_8063D988));
                     fn_8000B860();
                     fn_80259930();
+                    GSrender::sInstance->setHomeMenuActive(true);
                     fn_8000705C();
                     obj->_08 = GSinput::getDevice(0)->mEnabled;
                     GSinputManager::sInstance->enableAllChannels();

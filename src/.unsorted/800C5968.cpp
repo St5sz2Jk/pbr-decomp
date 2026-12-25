@@ -53,17 +53,6 @@
 
 // TODO Replace with proper imports: these are methods of GSrender.
 
-// TODO GSvideo has no accessor for this member yet. Only the helper below reads it at its offset; it goes away once the
-// class has the accessor.
-template <typename T>
-static inline T &engineMember(const void *object, u32 offset) {
-    return *(T *)((u8 *)object + offset);
-}
-
-static inline const f64 &get_a0(const GSvideo *video) {
-    return engineMember<const f64>(video, 0xA0);
-}
-
 // TODO Replace with GSrender::setEfbUpdate once it is not const in the gs header.
 inline void fn_800D642C(GSrender *render, bool colorEnable, bool alphaEnable, bool zEnable) {
     if (colorEnable) {
@@ -978,7 +967,7 @@ s32 fn_800C5968() {
                             }
                         } else {
                             fn_800BA5B8(0xC);
-                            lbl_8063EED8->_000 = get_a0(GSrender::sInstance) / GSrender::sInstance->getRefreshRate();
+                            lbl_8063EED8->_000 = GSrender::sInstance->getTime();
                             fn_800BA61C(9, key - 0x14);
                             fn_80253DB0(fn_800BA98C(0xD), 0xC, 0);
                             fn_8005A4CC(1);
@@ -1573,9 +1562,9 @@ s32 fn_800C5968() {
             break;
         // Exchanges two teams of different pages after half a second.
         case 0xC:
-            if (get_a0(GSrender::sInstance) / GSrender::sInstance->getRefreshRate() - lbl_8063EED8->_000 > 0.5) {
+            if (GSrender::sInstance->getTime() - lbl_8063EED8->_000 > 0.5) {
                 fn_800BA5B8(0xD);
-                lbl_8063EED8->_000 = get_a0(GSrender::sInstance) / GSrender::sInstance->getRefreshRate();
+                lbl_8063EED8->_000 = GSrender::sInstance->getTime();
                 teamId = lbl_8047CE18[(fn_800BA7EC(0xB) - 1) * 4 + fn_800BA7EC(0xC)]._0_7_1;
                 firstTeam = fn_800E5AD0(teamId);
                 secondTeam = fn_800E5AD0(lbl_8047CE18[(page - 1) * 4 + fn_800BA7EC(9)]._0_7_1);
@@ -1606,9 +1595,9 @@ s32 fn_800C5968() {
             break;
         // Waits for another half second before the list is shown again.
         case 0xD:
-            if (get_a0(GSrender::sInstance) / GSrender::sInstance->getRefreshRate() - lbl_8063EED8->_000 > 0.5) {
+            if (GSrender::sInstance->getTime() - lbl_8063EED8->_000 > 0.5) {
                 fn_800BA5B8(1);
-                lbl_8063EED8->_000 = get_a0(GSrender::sInstance) / GSrender::sInstance->getRefreshRate();
+                lbl_8063EED8->_000 = GSrender::sInstance->getTime();
             }
             break;
     }
@@ -2258,8 +2247,7 @@ s32 fn_800CACF8() {
                                     copy = *source;
                                     if (index == fn_800BA7EC(0xB)) {
                                         source->_8a_7 = 0;
-                                        lbl_8063EED8->_000 =
-                                            get_a0(GSrender::sInstance) / GSrender::sInstance->getRefreshRate();
+                                        lbl_8063EED8->_000 = GSrender::sInstance->getTime();
                                         fn_800BA5B8(0x11);
                                         s8 slot = fn_800BA7EC(0xC);
                                         if (slot < 5) {
@@ -2284,8 +2272,7 @@ s32 fn_800CACF8() {
                                     } else {
                                         *target = *source;
                                         source->_8a_7 = 0;
-                                        lbl_8063EED8->_000 =
-                                            get_a0(GSrender::sInstance) / GSrender::sInstance->getRefreshRate();
+                                        lbl_8063EED8->_000 = GSrender::sInstance->getTime();
                                         s8 slot = fn_800BA7EC(0xC);
                                         if (slot < 5) {
                                             for (; slot < 5; slot++) {
@@ -2327,8 +2314,7 @@ s32 fn_800CACF8() {
                                         *target = *source;
                                         *source = copy;
                                         fn_800BA5B8(0x12);
-                                        lbl_8063EED8->_000 =
-                                            get_a0(GSrender::sInstance) / GSrender::sInstance->getRefreshRate();
+                                        lbl_8063EED8->_000 = GSrender::sInstance->getTime();
                                         fn_80253DB0(fn_800BA98C(0xF), 7, 0);
                                         fn_8005A4CC(1);
                                         if (fn_80162A90(0x18) == 1) {
@@ -2590,7 +2576,7 @@ s32 fn_800CACF8() {
             break;
         }
         case 0x11:
-            if (get_a0(GSrender::sInstance) / GSrender::sInstance->getRefreshRate() - lbl_8063EED8->_000 >= 0.5) {
+            if (GSrender::sInstance->getTime() - lbl_8063EED8->_000 >= 0.5) {
                 u8 i;
                 for (i = 0; i < 6; i++) {
                     target = fn_800E5DEC(i, lbl_8047CE18[fn_800BA7EC(0xB)]._0_7_1);
@@ -2622,13 +2608,13 @@ s32 fn_800CACF8() {
             }
             break;
         case 0x12:
-            if (get_a0(GSrender::sInstance) / GSrender::sInstance->getRefreshRate() - lbl_8063EED8->_000 >= 0.25) {
+            if (GSrender::sInstance->getTime() - lbl_8063EED8->_000 >= 0.25) {
                 fn_800BA5B8(0x13);
-                lbl_8063EED8->_000 = get_a0(GSrender::sInstance) / GSrender::sInstance->getRefreshRate();
+                lbl_8063EED8->_000 = GSrender::sInstance->getTime();
             }
             break;
         case 0x13:
-            if (get_a0(GSrender::sInstance) / GSrender::sInstance->getRefreshRate() - lbl_8063EED8->_000 >= 0.25) {
+            if (GSrender::sInstance->getTime() - lbl_8063EED8->_000 >= 0.25) {
                 fn_800BA61C(0xA, 0);
                 lbl_8063EEEE = (lbl_8063EEEE | 0x38) & ~0x1C0;
                 if (fn_80162A90(0x18) == 2) {
@@ -3133,7 +3119,7 @@ s32 fn_800CACF8() {
                         fn_800BA5B8(0x10);
                     } else {
                         fn_800BA5B8(0xF);
-                        lbl_8063EED8->_000 = get_a0(GSrender::sInstance) / GSrender::sInstance->getRefreshRate();
+                        lbl_8063EED8->_000 = GSrender::sInstance->getTime();
                     }
                 } else {
                     fn_800BA5B8(0x10);
@@ -3162,8 +3148,7 @@ s32 fn_800CACF8() {
             }
             break;
         case 0xF:
-            if (fn_80253DD0(fn_800BA98C(4)) == 3 &&
-                get_a0(GSrender::sInstance) / GSrender::sInstance->getRefreshRate() - lbl_8063EED8->_000 > 0.5) {
+            if (fn_80253DD0(fn_800BA98C(4)) == 3 && GSrender::sInstance->getTime() - lbl_8063EED8->_000 > 0.5) {
                 u8 i;
                 for (i = 0; i < 6; i++) {
                     target = fn_800E5DEC(i, lbl_8047CE18[fn_800BA7EC(0xB)]._0_7_1);
@@ -3413,7 +3398,7 @@ void fn_800D14A4(s16 handle) {
     f32 x;
     f32 t;
     int flag;
-    t = (f32)(get_a0(GSrender::sInstance) / GSrender::sInstance->getRefreshRate() - lbl_8063EED8->_000) / 0.5f;
+    t = (f32)(GSrender::sInstance->getTime() - lbl_8063EED8->_000) / 0.5f;
     m = fn_800BA7EC(2);
     fn_80253E4C(handle, 8, &flag);
     if (flag == 0) {
@@ -3578,7 +3563,7 @@ void fn_800D14A4(s16 handle) {
 // TODO First callback of the layout 9: puts it on the element that is chosen.
 void fn_800D1BB4(s16 handle) {
     f32 y, x;
-    f32 t = (f32)(get_a0(GSrender::sInstance) / GSrender::sInstance->getRefreshRate() - lbl_8063EED8->_000) / 0.25f;
+    f32 t = (f32)(GSrender::sInstance->getTime() - lbl_8063EED8->_000) / 0.25f;
     int flag;
     fn_80253E4C(handle, 8, &flag);
     if (flag == 0) {
