@@ -22,8 +22,10 @@ enum {
     MP_RESULT_235 = -235,
 };
 
-// Reports of the debug library. The release build leaves the empty statements, which change the branches after them.
-#define MP_TRACE(message) ((void)0)
+// Reports of the debug library. The release build leaves statements without effect, which change the branches after
+// them.
+// TODO What they evaluate is not known: the code only shows that something is read or initialized and not used.
+#define MP_TRACE(message) ((void)lbl_80643030->mConfiguration._0C)
 
 #define MP_STATIONS 16
 #define MP_PERIOD 16720 // of mPeriodAlarm, in microseconds
@@ -1174,8 +1176,7 @@ static inline void pauseOneMillisecond() {
     OSWaitSemaphore(&lbl_80643030->mPauseSemaphore);
 }
 
-// TODO Does not match yet: thread that sends the blocks to the stations and waits for their answers. The game has a
-// conditional branch over a jump where the compiler makes one branch, at the continue, the goto and the two breaks.
+// TODO: thread that sends the blocks to the stations and waits for their answers.
 void *fn_802F2958(void *arg) {
     u32 stations = 0;
     BOOL last;
@@ -1440,9 +1441,7 @@ void fn_802F320C() {
 
 void fn_802F3264(void) {}
 
-// TODO Does not match yet: thread of the notifications. Adds and removes stations, ends the announces and wakes the
-// thread that sends. For the end of the loop the game has a bne and a b instead of one beq. An unused local array with
-// an initializer before the break gives the same code, so something without effect was probably there.
+// TODO: thread of the notifications. Adds and removes stations, ends the announces and wakes the thread that sends.
 void *fn_802F3268(void *arg) {
     Unk802EE38C *notification = &lbl_80579160;
     s32 result;
@@ -1450,6 +1449,7 @@ void *fn_802F3268(void *arg) {
     while (TRUE) {
         result = fn_802EE38C(&lbl_80579160);
         if (result == MP_RESULT_WD_CLOSED) {
+            MP_TRACE("end");
             break;
         }
         switch (notification->mType) {
