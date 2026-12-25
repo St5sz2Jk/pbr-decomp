@@ -1441,7 +1441,8 @@ void fn_802F320C() {
 void fn_802F3264(void) {}
 
 // TODO Does not match yet: thread of the notifications. Adds and removes stations, ends the announces and wakes the
-// thread that sends. For the end of the loop the game has a bne and a b instead of one beq.
+// thread that sends. For the end of the loop the game has a bne and a b instead of one beq. An unused local array with
+// an initializer before the break gives the same code, so something without effect was probably there.
 void *fn_802F3268(void *arg) {
     Unk802EE38C *notification = &lbl_80579160;
     s32 result;
