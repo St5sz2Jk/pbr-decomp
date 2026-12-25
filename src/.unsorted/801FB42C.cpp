@@ -208,7 +208,24 @@ static inline void drawCorner(u16 x, u16 y, u8 alpha, bool depth, f32 u, f32 v) 
     }
 }
 
-// TODO: some registers or the order of some instructions differ.
+// TODO Name; writes the texture coordinates of a corner, moved to and away from the center
+static inline void
+drawBlurCoords(f32 x, f32 y, const GSvec2 &inner, const GSvec2 &outer, const GSvec2 &middle, GSvec2 &coord) {
+    coord.x = x;
+    coord.y = y;
+    coord.x *= inner.x;
+    coord.y *= inner.y;
+    coord += middle;
+    GXTexCoord2f32(coord.x, coord.y);
+    coord.x = x;
+    coord.y = y;
+    coord.x *= outer.x;
+    coord.y *= outer.y;
+    coord += middle;
+    GXTexCoord2f32(coord.x, coord.y);
+}
+
+// TODO: the order of some instructions before the loop differs.
 // Draws the screen blurred along the lines from a center.
 void GSfilterModule::fn_801FBEEC(const GSvec2 *center, u8 size, f32 strength, bool depth) {
     const f32 weights[2] = {0.352064f, 0.241971f};
@@ -222,64 +239,18 @@ void GSfilterModule::fn_801FBEEC(const GSvec2 *center, u8 size, f32 strength, bo
     GSrender::sInstance->fn_8023352C(8);
     for (int i = 0; i < 2; i++) {
         u8 alpha = f32tou8(0.5f + 255.f * (strength * weights[i]));
-        f32 dx = (1.f / 640.f) * step;
-        f32 dy = (1.f / 480.f) * step;
-        inner.x -= dx;
-        inner.y -= dy;
-        outer.x += dx;
-        outer.y += dy;
+        inner.x -= (1.f / 640.f) * step;
+        inner.y -= (1.f / 480.f) * step;
+        outer.x += (1.f / 640.f) * step;
+        outer.y += (1.f / 480.f) * step;
         drawCorner(0, 0, alpha, depth, 0.f, 0.f);
-        coord.x = 0.f - middle.x;
-        coord.y = 0.f - middle.y;
-        coord.x *= inner.x;
-        coord.y *= inner.y;
-        coord += middle;
-        GXTexCoord2f32(coord.x, coord.y);
-        coord.x = 0.f - middle.x;
-        coord.y = 0.f - middle.y;
-        coord.x *= outer.x;
-        coord.y *= outer.y;
-        coord += middle;
-        GXTexCoord2f32(coord.x, coord.y);
+        drawBlurCoords(0.f - middle.x, 0.f - middle.y, inner, outer, middle, coord);
         drawCorner(640, 0, alpha, depth, 1.f, 0.f);
-        coord.x = 1.f - middle.x;
-        coord.y = 0.f - middle.y;
-        coord.x *= inner.x;
-        coord.y *= inner.y;
-        coord += middle;
-        GXTexCoord2f32(coord.x, coord.y);
-        coord.x = 1.f - middle.x;
-        coord.y = 0.f - middle.y;
-        coord.x *= outer.x;
-        coord.y *= outer.y;
-        coord += middle;
-        GXTexCoord2f32(coord.x, coord.y);
+        drawBlurCoords(1.f - middle.x, 0.f - middle.y, inner, outer, middle, coord);
         drawCorner(640, 480, alpha, depth, 1.f, 1.f);
-        coord.x = 1.f - middle.x;
-        coord.y = 1.f - middle.y;
-        coord.x *= inner.x;
-        coord.y *= inner.y;
-        coord += middle;
-        GXTexCoord2f32(coord.x, coord.y);
-        coord.x = 1.f - middle.x;
-        coord.y = 1.f - middle.y;
-        coord.x *= outer.x;
-        coord.y *= outer.y;
-        coord += middle;
-        GXTexCoord2f32(coord.x, coord.y);
+        drawBlurCoords(1.f - middle.x, 1.f - middle.y, inner, outer, middle, coord);
         drawCorner(0, 480, alpha, depth, 0.f, 1.f);
-        coord.x = 0.f - middle.x;
-        coord.y = 1.f - middle.y;
-        coord.x *= inner.x;
-        coord.y *= inner.y;
-        coord += middle;
-        GXTexCoord2f32(coord.x, coord.y);
-        coord.x = 0.f - middle.x;
-        coord.y = 1.f - middle.y;
-        coord.x *= outer.x;
-        coord.y *= outer.y;
-        coord += middle;
-        GXTexCoord2f32(coord.x, coord.y);
+        drawBlurCoords(0.f - middle.x, 1.f - middle.y, inner, outer, middle, coord);
     }
     GSrender::sInstance->fn_80233580();
 }
