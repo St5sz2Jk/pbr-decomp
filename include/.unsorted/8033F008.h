@@ -2252,7 +2252,7 @@ void fn_8035CCBC(Unk8035CC1C *query, u32 ownAddress);
 void fn_8035CCC4(Unk8035CC1C *query);
 void fn_8035CCE4(Unk8035CC1C *query);
 void fn_8035CD38(Unk8035CC1C *query, Unk8035D660 *server, BOOL first, Unk8035CD38Type type, BOOL numberFirst);
-void fn_8035CE34(Unk8035CC1C *query, Unk8035D660 *server, const char *data, s32 length);
+void fn_8035CE34(Unk8035CC1C *query, Unk8035D660 *server, char *data, s32 length);
 void fn_8035D00C(Unk8035CC1C *query, BOOL discard);
 void fn_8035D1E8(Unk8035CC1C *query);
 void fn_8035D364(Unk8035CC1C *query, u8 key);
@@ -2279,8 +2279,8 @@ u16 fn_8035D87C(const Unk8035D660 *server);
 void fn_8035D884(Unk8035D660 *server, Unk8035D660 *next);
 Unk8035D660 *fn_8035D88C(const Unk8035D660 *server);
 void fn_8035D894(Unk8035D660 *server, char *data);
-void fn_8035DA50(Unk8035D660 *server, const char *data, s32 length);
-void fn_8035DC34(Unk8035D660 *server, const char *data, s32 length);
+void fn_8035DA50(Unk8035D660 *server, char *data, s32 length);
+void fn_8035DC34(Unk8035D660 *server, char *data, s32 length);
 void fn_8035DEA0(void *element);
 s32 fn_8035DEE0(const void *element, s32 bucketCount);
 int fn_8035DF54(const void *element0, const void *element1);
@@ -2337,7 +2337,7 @@ Unk8035D660 *fn_8035F028(Unk8035F028 *list, s32 index);
 void fn_8035F050(Unk8035F028 *list);
 const char *fn_8035F12C(Unk8035F028 *list, const char *string);
 void fn_8035F1B4(Unk8035F028 *list, const char *string);
-s32 fn_8035F214(const char *data, s32 length);
+s32 fn_8035F214(char *data, s32 length);
 void fn_8035F24C(Unk8035F028 *list,
                  const char *arg1,
                  const char *arg2,
@@ -2347,20 +2347,20 @@ void fn_8035F24C(Unk8035F028 *list,
                  Unk8035F028Callback callback,
                  void *param);
 Unk8035F028Result fn_8035F364(Unk8035F028 *list);
-Unk8035F028Result fn_8035F4F0(Unk8035F028 *list, const char *data, s32 length);
+Unk8035F028Result fn_8035F4F0(Unk8035F028 *list, char *data, s32 length);
 Unk8035F028Result fn_8035F880(Unk8035F028 *list, const char *keys, const char *filter, s32 options, s32 limit);
 Unk8035F028Result fn_8035FD80(Unk8035F028 *list, u16 firstPort, u16 lastPort, Unk8035CC1CKind kind);
 void fn_80360044(Unk8035F028 *list);
 void fn_803601B0(Unk8035F028 *list);
-BOOL fn_803603E0(const char *data, s32 length);
-BOOL fn_803604B8(Unk8035F028 *list, const char *data, s32 length);
-s32 fn_803605F0(Unk8035F028 *list, Unk8035D660 *server, const char *data, s32 length, BOOL indexed);
-s32 fn_803608C0(Unk8035F028 *list, const char *data, s32 length);
+BOOL fn_803603E0(char *data, s32 length);
+BOOL fn_803604B8(Unk8035F028 *list, char *data, s32 length);
+s32 fn_803605F0(Unk8035F028 *list, Unk8035D660 *server, char *data, s32 length, BOOL indexed);
+s32 fn_803608C0(Unk8035F028 *list, char *data, s32 length);
 Unk8035F028Result fn_80360A7C(Unk8035F028 *list);
-Unk8035F028Result fn_803613A0(Unk8035F028 *list, const char *data, s32 length);
-Unk8035F028Result fn_80361578(Unk8035F028 *list, const char *data, s32 length);
-Unk8035F028Result fn_8036173C(Unk8035F028 *list, const char *data, s32 length);
-Unk8035F028Result fn_8036190C(Unk8035F028 *list, const char *data, s32 length);
+Unk8035F028Result fn_803613A0(Unk8035F028 *list, char *data, s32 length);
+Unk8035F028Result fn_80361578(Unk8035F028 *list, char *data, s32 length);
+Unk8035F028Result fn_8036173C(Unk8035F028 *list, char *data, s32 length);
+Unk8035F028Result fn_8036190C(Unk8035F028 *list, char *data, s32 length);
 Unk8035F028Result fn_80361ABC(Unk8035F028 *list);
 Unk8035F028Result fn_80361F0C(Unk8035F028 *list);
 Unk8035F028Result fn_803621E4(Unk8035F028 *list, u32 address, u16 port, const void *data, s32 size);

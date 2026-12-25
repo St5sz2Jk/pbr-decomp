@@ -216,7 +216,7 @@ void fn_8035D894(Unk8035D660 *server, char *data) {
 }
 
 // TODO Name: reads keys and values, then those of the players and of the teams
-void fn_8035DA50(Unk8035D660 *server, const char *data, s32 length) {
+void fn_8035DA50(Unk8035D660 *server, char *data, s32 length) {
     char text[128];
     u16 count;
     s32 size;
@@ -289,7 +289,7 @@ void fn_8035DA50(Unk8035D660 *server, const char *data, s32 length) {
 }
 
 // TODO Name: reads one of the parts of an answer that does not fit in one packet
-void fn_8035DC34(Unk8035D660 *server, const char *data, s32 length) {
+void fn_8035DC34(Unk8035D660 *server, char *data, s32 length) {
     char text[128];
     const char *name;
     s32 size;

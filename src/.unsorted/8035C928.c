@@ -217,7 +217,7 @@ static inline void endQuery(Unk8035CC1C *query, Unk8035D660 *server) {
 }
 
 // TODO Name: reads the answer of a server for UNK_8035CC1C_BINARY
-void fn_8035CE34(Unk8035CC1C *query, Unk8035D660 *server, const char *data, s32 length) {
+void fn_8035CE34(Unk8035CC1C *query, Unk8035D660 *server, char *data, s32 length) {
     if (data[0] != 0 && data[0] != 9) {
         return;
     }

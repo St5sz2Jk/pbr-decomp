@@ -248,7 +248,7 @@ void fn_8035F1B4(Unk8035F028 *list, const char *string) {
 }
 
 // TODO Name: length of a string with its last zero, -1 if the zero is not in the data
-s32 fn_8035F214(const char *data, s32 length) {
+s32 fn_8035F214(char *data, s32 length) {
     for (s32 i = 0; i < length; i++) {
         if (data[i] == '\0') {
             return i + 1;
@@ -343,7 +343,7 @@ static inline void handleDisconnection(Unk8035F028 *list) {
 }
 
 // TODO Name: sends data to the server that gives the list. Connects again if that fails.
-Unk8035F028Result fn_8035F4F0(Unk8035F028 *list, const char *data, s32 length) {
+Unk8035F028Result fn_8035F4F0(Unk8035F028 *list, char *data, s32 length) {
     Unk8035F028Result result;
     s32 sent;
     s32 tries;
@@ -579,7 +579,7 @@ void fn_803601B0(Unk8035F028 *list) {
 }
 
 // TODO Name: whether the data holds all of UNK_803605F0_ALL_KEYS
-BOOL fn_803603E0(const char *data, s32 length) {
+BOOL fn_803603E0(char *data, s32 length) {
     s32 size;
 
     while (length > 0 && *data != '\0') {
@@ -603,7 +603,7 @@ BOOL fn_803603E0(const char *data, s32 length) {
 }
 
 // TODO Name: whether the data holds all of UNK_803605F0_SOME_KEYS
-BOOL fn_803604B8(Unk8035F028 *list, const char *data, s32 length) {
+BOOL fn_803604B8(Unk8035F028 *list, char *data, s32 length) {
     s32 count = fn_80335EE8(list->_008);
     s32 i;
     s32 size;
@@ -645,7 +645,7 @@ BOOL fn_803604B8(Unk8035F028 *list, const char *data, s32 length) {
 }
 
 // TODO Name: reads what fn_8036190C or fn_803608C0 found: a server and its keys; returns the length of what was read
-s32 fn_803605F0(Unk8035F028 *list, Unk8035D660 *server, const char *data, s32 length, BOOL indexed) {
+s32 fn_803605F0(Unk8035F028 *list, Unk8035D660 *server, char *data, s32 length, BOOL indexed) {
     u32 address;
     u16 value;
     u16 port;
@@ -741,7 +741,7 @@ s32 fn_803605F0(Unk8035F028 *list, Unk8035D660 *server, const char *data, s32 le
 }
 
 // Reads the public address and port of a server. Leaves them as they are if data is missing.
-static inline void readAddress(Unk8035F028 *list, const char *data, s32 length, u32 *address, u16 *port) {
+static inline void readAddress(Unk8035F028 *list, char *data, s32 length, u32 *address, u16 *port) {
     if (length < 5) {
         return;
     }
@@ -765,7 +765,7 @@ static inline void addServer(Unk8035F028 *list, Unk8035D660 *server) {
 
 // TODO Name: reads a server of the list; returns the length of what was read, 0 if data is missing, -1 at the end of
 // the list and -2 without memory
-s32 fn_803608C0(Unk8035F028 *list, const char *data, s32 length) {
+s32 fn_803608C0(Unk8035F028 *list, char *data, s32 length) {
     u32 address;
     u16 port;
 
@@ -809,7 +809,7 @@ s32 fn_803608C0(Unk8035F028 *list, const char *data, s32 length) {
 }
 
 // Mixes the data of the server with 0x54 and 0x74 of the list, and sets up the decryption.
-static inline void setUpCipher(Unk8035F028 *list, const char *data, s32 length) {
+static inline void setUpCipher(Unk8035F028 *list, char *data, s32 length) {
     s32 i;
     s32 size = strlen(list->_054);
     const char *name = list->_054;
@@ -825,7 +825,7 @@ Unk8035F028Result fn_80360A7C(Unk8035F028 *list) {
     int size;
     s32 start;
     s32 count;
-    const char *data = list->_07C;
+    char *data = list->_07C;
     s32 length = list->_080;
     Unk8035F028Key key;
 
@@ -968,7 +968,7 @@ Unk8035F028Result fn_80360A7C(Unk8035F028 *list) {
 }
 
 // TODO Name: reads the names of the keys
-Unk8035F028Result fn_803613A0(Unk8035F028 *list, const char *data, s32 length) {
+Unk8035F028Result fn_803613A0(Unk8035F028 *list, char *data, s32 length) {
     s32 i;
     s32 count;
     s32 size;
@@ -1002,7 +1002,7 @@ Unk8035F028Result fn_803613A0(Unk8035F028 *list, const char *data, s32 length) {
 }
 
 // TODO Name: reads where players are
-Unk8035F028Result fn_80361578(Unk8035F028 *list, const char *data, s32 length) {
+Unk8035F028Result fn_80361578(Unk8035F028 *list, char *data, s32 length) {
     u32 address;
     s32 count;
     u16 port;
@@ -1066,7 +1066,7 @@ static inline s32 findServer(Unk8035F028 *list, u32 address, u16 port) {
 }
 
 // TODO Name: reads a time and up to 16 strings for a server
-Unk8035F028Result fn_8036173C(Unk8035F028 *list, const char *data, s32 length) {
+Unk8035F028Result fn_8036173C(Unk8035F028 *list, char *data, s32 length) {
     s32 index;
     s32 i;
     s32 size;
@@ -1113,7 +1113,7 @@ Unk8035F028Result fn_8036173C(Unk8035F028 *list, const char *data, s32 length) {
 }
 
 // TODO Name: reads a server that was added or that changed
-Unk8035F028Result fn_8036190C(Unk8035F028 *list, const char *data, s32 length) {
+Unk8035F028Result fn_8036190C(Unk8035F028 *list, char *data, s32 length) {
     u32 address;
     u16 port;
     Unk8035D660 *server;
@@ -1142,7 +1142,7 @@ Unk8035F028Result fn_8036190C(Unk8035F028 *list, const char *data, s32 length) {
 }
 
 // Reads the address of a server to remove.
-static inline Unk8035F028Result readRemovedServer(Unk8035F028 *list, const char *data, s32 length) {
+static inline Unk8035F028Result readRemovedServer(Unk8035F028 *list, char *data, s32 length) {
     u32 address;
     u16 port;
     s32 index;
