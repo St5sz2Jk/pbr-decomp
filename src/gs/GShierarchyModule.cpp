@@ -18,6 +18,7 @@
 GSrenderLight *GShierarchyModule::sLights[8];
 GSrenderLight *GShierarchyModule::lbl_804920B0[8];
 GSrenderLight *GShierarchyModule::lbl_804920D0[8];
+GShierarchyModule *GShierarchyModule::sInstance;
 u8 GShierarchyModule::sLightCount;
 u8 GShierarchyModule::lbl_8063F46D;
 u8 GShierarchyModule::lbl_8063F46E;
@@ -451,15 +452,15 @@ void GShierarchyModule::fn_80201618(GScamera *camera) {
     GSmtx ptMtx;
     GSlight *light = get_11c();
 
-    GSrender::sInstance->setFlag(GS_RENDER_INVALIDATE_TEXTURE_CACHE | (1 << 2));
+    GSrender::sInstance->invalidateAfterCopy();
     GSrender::sInstance->setEfbUpdate(true, false, false);
     GSrender::sInstance->setDstAlpha(false, 0xff);
     GSrender::sInstance->setAlphaCompare(false, GX_ALWAYS, 0);
     GSrender::sInstance->setTevSwapModTable(GX_TEV_SWAP0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
-    GScolor<u8> kColor;
-    kColor.a = 0xff;
     GSrender::sInstance->setNumChannels(0);
     GSrender::sInstance->setBlend(GX_BM_BLEND, GX_BL_ZERO, GX_BL_INVSRCCLR);
+    GScolor<u8> kColor;
+    kColor.a = 0xff;
 
     kColor.r = 0xff - light->_114.r;
     kColor.g = 0xff - light->_114.g;
@@ -627,7 +628,7 @@ void GShierarchyModule::fn_80202278(GScamera *camera) {
         if (camera != prevCamera) {
             GSrender::sInstance->fn_802332DC(prevCamera);
         }
-        GSrender::sInstance->setFlag(GS_RENDER_INVALIDATE_TEXTURE_CACHE | (1 << 2));
+        GSrender::sInstance->invalidateAfterCopy();
         GSrender::sInstance->fn_80235204(0, 0.f, 0.f, 640.f, 480.f);
         GSrender::sInstance->fn_80235178(0, 0, 0, 640, 480);
     }
@@ -675,7 +676,7 @@ void GShierarchyModule::fn_80236AE4(GScamera *camera) {
 
         if (pass == _138 && _128) {
             GSrender::sInstance->fn_8023F5E8(_128, 0x44, 1, 0);
-            GSrender::sInstance->setFlag(GS_RENDER_INVALIDATE_TEXTURE_CACHE | (1 << 2));
+            GSrender::sInstance->invalidateAfterCopy();
         }
     }
 

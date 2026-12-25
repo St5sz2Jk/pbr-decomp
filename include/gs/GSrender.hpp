@@ -563,8 +563,13 @@ public:
     }
 
     // TODO Name; after the screen was copied to a texture
+    void syncPixels() {
+        mFlags |= GS_RENDER_PIXEL_SYNC;
+    }
+
     void invalidateAfterCopy() {
-        mFlags |= GS_RENDER_INVALIDATE_TEXTURE_CACHE | GS_RENDER_PIXEL_SYNC;
+        invalidateTextureCache();
+        syncPixels();
     }
 
     bool isFogEnabled() {
@@ -811,7 +816,7 @@ public:
         mState->_0 |= (1 << 6);
     }
 
-    void setEfbUpdate(bool colorEnable, bool alphaEnable, bool zEnable) const {
+    void setEfbUpdate(bool colorEnable, bool alphaEnable, bool zEnable) {
         if (colorEnable) {
             mState->mCurr.mColorUpdateEnable = GX_TRUE;
         } else {
@@ -835,7 +840,7 @@ public:
     }
 
     // TODO(samm) Revisit the type of func
-    void setZCompare(bool enable, u32 func) const {
+    void setZCompare(bool enable, u32 func) {
         if (enable) {
             mState->mCurr.mZCompareEnable = GX_TRUE;
         } else {
@@ -846,7 +851,7 @@ public:
         mState->_0 |= (1 << 6);
     }
 
-    void setAlphaCompare(bool enable, u8 comp, u8 ref) const {
+    void setAlphaCompare(bool enable, u8 comp, u8 ref) {
         if (enable) {
             mState->mCurr.mAlphaComp0 = (GXCompare)comp;
             mState->mCurr.mAlphaRef0 = ref;

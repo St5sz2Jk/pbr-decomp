@@ -5,11 +5,6 @@
 
 #include "common.hpp"
 
-extern "C" {
-void fn_80234FE0(GSrender *render, f32 x, f32 y, f32 width, f32 height, f32 nearZ, f32 farZ);
-void fn_8023DF24(GStexture *texture, u16 width, u16 height, void *data, u32 format, u32 arg5, u32 arg6);
-}
-
 // textures of the picture that is drawn
 static GStexture sTextureY;
 static GStexture sTextureU;
@@ -18,7 +13,7 @@ static GStexture sTextureV;
 // TODO Name: sets the render state that draws YUV textures as RGB, THPGXYuv2RgbSetup of the SDK sample
 void fn_80259AA4() {
     GSrender::sInstance->fn_8023481C(true, true, true);
-    fn_80234FE0(GSrender::sInstance, 0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 100000.0f);
+    GSrender::sInstance->fn_80234FE0(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 100000.0f);
     GSrender::sInstance->setEfbUpdate(true, false, false);
     GSrender::sInstance->setBlend(GX_BM_NONE, GX_BL_ONE, GX_BL_ONE);
     GSrender::sInstance->setZCompare(false, GX_LEQUAL);

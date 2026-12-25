@@ -1098,7 +1098,7 @@ config.libs = [
             Object(NonMatching, "gs/GSobject.cpp"),  # 801F40E0
             Object(NonMatching, "gs/scene/GSparticle.cpp"),
             Object(Matching, "gs/GSscene.cpp"),  # 801FA094
-            Object(NonMatching, "gs/GShierarchyModule.cpp"),  # 802000BC
+            Object(Matching, "gs/GShierarchyModule.cpp"),  # 802000BC
             Object(Matching, "gs/GSmenuModule.cpp"),
             Object(Matching, "gs/math/GSboundingBox.cpp"),
             Object(Matching, "gs/math/GSmtx44.cpp"),  # 80223694
@@ -1371,7 +1371,7 @@ config.libs = [
             Object(Matching, ".unsorted/80254260.cpp"),
             Object(Matching, ".unsorted/80254460.cpp", extra_cflags=["-sym on"]),
             Object(Matching, ".unsorted/8025716C.cpp"),
-            Object(NonMatching, ".unsorted/80259AA4.cpp"),
+            Object(Matching, ".unsorted/80259AA4.cpp"),
             Object(NonMatching, ".unsorted/8025A710.cpp"),
             Object(Matching, ".unsorted/8025AD84.cpp"),
             Object(Matching, ".unsorted/8025B164.cpp"),

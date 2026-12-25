@@ -459,11 +459,17 @@ void GSfilterModule::fn_801FCEE4() {
 // TODO: some registers or the order of some instructions differ.
 // Draws the entries that are in use.
 void GSfilterModule::fn_801FDA58(bool first) {
-    Unk801FB80C *entry = _3ec;
-    u32 count = 0;
-    u32 texturedCount = 0;
-    u32 plainCount = 0;
-    for (u32 i = 0; i < _40c; i++, entry++) {
+    u32 i;
+    u32 texturedCount;
+    Unk801FB80C *entry;
+    u32 count;
+    u32 plainCount;
+    GXColor *color;
+    entry = _3ec;
+    count = 0;
+    texturedCount = 0;
+    plainCount = 0;
+    for (i = 0; i < _40c; i++, entry++) {
         if (entry->_1 && entry->_3 == first) {
             if (entry->_4) {
                 texturedCount++;
@@ -497,9 +503,9 @@ void GSfilterModule::fn_801FDA58(bool first) {
         GSrender::sInstance->configureTevStage(0, GS_TEV_MODE_PASSCLR);
         GSrender::sInstance->fn_8023352C(plainCount * 4);
 
-        Unk801FB80C *entry = _3ec;
-        GXColor *color = _3f0;
-        for (u32 i = 0; i < _40c; i++, entry++, color++) {
+        entry = _3ec;
+        color = _3f0;
+        for (i = 0; i < _40c; i++, entry++, color++) {
             if (entry->_1 && entry->_3 == first && !entry->_4) {
                 GXPosition1x8(0);
                 GXColor1u32(*(u32 *)color);
@@ -527,9 +533,9 @@ void GSfilterModule::fn_801FDA58(bool first) {
         GSrender::sInstance->setTevAlphaOp(0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
         GSrender::sInstance->setTevAlphaIn(0, GX_CA_ZERO, GX_CA_TEXA, GX_CA_RASA, GX_CA_ZERO);
 
-        Unk801FB80C *entry = _3ec;
-        GXColor *color = _3f0;
-        for (u32 i = 0; i < _40c; i++, entry++, color++) {
+        entry = _3ec;
+        color = _3f0;
+        for (i = 0; i < _40c; i++, entry++, color++) {
             if (entry->_1 && entry->_3 == first && entry->_4) {
                 if (entry->_2) {
                     GSrender::sInstance->setTevColorIn(0, GX_CC_TEXC, GX_CC_ZERO, GX_CC_RASC, GX_CC_ZERO);

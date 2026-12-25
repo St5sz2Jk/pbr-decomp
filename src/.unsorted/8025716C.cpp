@@ -1010,7 +1010,7 @@ void GSmovieModule::fn_80236AE4(GScamera *camera) {
         GSrender::sInstance->fn_80235178(0, 0, 0, 640, 480);
     }
     if (drawn) {
-        GSrender::sInstance->setFlag(GS_RENDER_INVALIDATE_TEXTURE_CACHE | (1 << 2));
+        GSrender::sInstance->invalidateAfterCopy();
     }
 }
 

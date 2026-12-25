@@ -385,7 +385,7 @@ void GSmenuModule::fn_80203CA4(GScamera *camera) {
 
     mTextCount = 0;
     if (rendered) {
-        GSrender::sInstance->setFlag(GS_RENDER_INVALIDATE_TEXTURE_CACHE | (1 << 2));
+        GSrender::sInstance->invalidateAfterCopy();
         GSrender::sInstance->fn_80235204(0, 0.f, 0.f, 640.f, 480.f);
         GSrender::sInstance->fn_80235178(false, 0, 0, 640, 480);
     }

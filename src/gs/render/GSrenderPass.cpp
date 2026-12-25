@@ -139,7 +139,7 @@ void GSdistortionPass::fn_80236C90() {
         GSrender::sInstance->fn_80235204(0, 0.f, 0.f, 640.f, 480.f);
         GSrender::sInstance->fn_80235178(false, 0, 0, 640, 480);
         GSrender::sInstance->fn_8023F5E8(mOffsetTexture, GS_TF_IA8, 1, 0);
-        GSrender::sInstance->setFlag((1 << 1) | (1 << 2));
+        GSrender::sInstance->invalidateAfterCopy();
 
         GSrender::sInstance->setCullMode(GX_CULL_BACK);
         GSrender::sInstance->setBlend(GX_BM_NONE, GX_BL_ONE, GX_BL_ONE);
