@@ -3426,7 +3426,63 @@ libs/RVL_SDK/src/vf/sd_drv.c:
 	.text       start:0x8031C120 end:0x8031C124
 
 src/.unsorted/8031C124.cpp:
-	.text       start:0x8031C124 end:0x803629D8
+	.text       start:0x8031C124 end:0x8031C48C
+	.data       start:0x80446688 end:0x804466D0
+	.sdata      start:0x8063DFE8 end:0x8063DFF0
+
+src/.unsorted/8031C48C.cpp:
+	.text       start:0x8031C48C end:0x8031C598
+	.data       start:0x804466D0 end:0x80446718
+	.sbss       start:0x806402D0 end:0x806402D8
+
+src/.unsorted/8031C598.cpp:
+	.text       start:0x8031C598 end:0x8031C8E0
+	.data       start:0x80446718 end:0x80446968
+	.sdata      start:0x8063DFF0 end:0x8063E000
+	.sbss       start:0x806402D8 end:0x806402E0
+
+src/.unsorted/8031C8E0.cpp:
+	.text       start:0x8031C8E0 end:0x8031CB2C
+	.sbss       start:0x806402E0 end:0x806402E8
+
+src/.unsorted/8031CB2C.cpp:
+	.text       start:0x8031CB2C end:0x8031CE5C
+	.data       start:0x80446968 end:0x80446AD0
+	.sbss       start:0x806402E8 end:0x806402F0
+
+src/.unsorted/8031CE5C.cpp:
+	.text       start:0x8031CE5C end:0x8031D4B0
+	.data       start:0x80446AD0 end:0x80446BE0
+	.sdata      start:0x8063E000 end:0x8063E008
+	.sbss       start:0x806402F0 end:0x806402F8
+
+src/.unsorted/8031D4B0.cpp:
+	.text       start:0x8031D4B0 end:0x8031EDEC
+	.data       start:0x80446BE0 end:0x80446C70
+	.sdata      start:0x8063E008 end:0x8063E028
+	.sbss       start:0x806402F8 end:0x80640308
+	.sdata2     start:0x80642AB0 end:0x80642AB8
+
+src/.unsorted/8031EDEC.cpp:
+	.text       start:0x8031EDEC end:0x8031F2E4
+	.data       start:0x80446C70 end:0x80446C80
+	.bss        start:0x8060FBF0 end:0x8060FC08
+	.sdata      start:0x8063E028 end:0x8063E030
+
+src/.unsorted/8031F2E4.cpp:
+	.text       start:0x8031F2E4 end:0x80320E98
+	.data       start:0x80446C80 end:0x80447248
+	.sdata      start:0x8063E030 end:0x8063E038
+	.sbss       start:0x80640308 end:0x80640310
+
+src/.unsorted/80320E98.cpp:
+	.text       start:0x80320E98 end:0x80321BFC
+	.data       start:0x80447248 end:0x80447648
+	.sdata      start:0x8063E038 end:0x8063E040
+	.sbss       start:0x80640310 end:0x80640318
+
+src/.unsorted/80321BFC.cpp:
+	.text       start:0x80321BFC end:0x803629D8
 
 libs/nw4r/src/ut/ut_list.cpp:
 	.text       start:0x803629D8 end:0x80362B38

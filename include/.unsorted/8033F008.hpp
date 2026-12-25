@@ -1750,6 +1750,14 @@ void fn_80349A3C(Unk80349DE8 *socket);
 void fn_80349A88(Unk80349DE8 *socket, Unk80349A88Callback callback);
 BOOL fn_80349A8C(Unk80349DB8 *connection, const Unk80349A8C *callbacks);
 void fn_80349A90(Unk80349DB8 *connection, const void *message, s32 length);
+Unk8034D060Result fn_80349A94(Unk80349DE8 *socket,
+                              Unk80349DB8 **connection,
+                              const char *address,
+                              const void *message,
+                              s32 length,
+                              u32 timeout,
+                              const Unk80349A8C *callbacks,
+                              BOOL wait);
 Unk8034D060Result fn_80349C3C(Unk80349DB8 *connection, const void *message, s32 length, BOOL numbered);
 BOOL fn_80349D38(Unk80349DB8 *connection);
 void fn_80349D3C(Unk80349DB8 *connection);

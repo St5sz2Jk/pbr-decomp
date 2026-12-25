@@ -124,6 +124,7 @@ Unk8033FC68Result fn_8033D06C(Unk8033DB54 **connection,
 Unk8033FC68Result
 fn_8033D13C(Unk8033DB54 **connection, s32 profileId, s32 arg2, BOOL wait, Unk8033CE74Callback callback, void *param);
 Unk8033FC68Result fn_8033D21C(Unk8033DB54 **connection, s32 arg1, const char *arg2);
+Unk8033FC68Result fn_8033D28C(Unk8033DB54 **connection, s32 profileId, const char *reason);
 Unk8033FC68Result fn_8033D3FC(Unk8033DB54 **connection, s32 profileId);
 Unk8033FC68Result fn_8033D46C(Unk8033DB54 **connection, s32 profileId);
 Unk8033FC68Result fn_8033D564(Unk8033DB54 **connection, s32 *count);
@@ -131,6 +132,8 @@ Unk8033FC68Result fn_8033D5AC(Unk8033DB54 **connection, s32 index, Unk8033D5AC *
 Unk8033FC68Result fn_8033D6FC(Unk8033DB54 **connection, s32 profileId, s32 *index);
 BOOL fn_8033D794(Unk8033DB54 **connection, s32 profileId);
 Unk8033FC68Result fn_8033D80C(Unk8033DB54 **connection, s32 profileId);
+Unk8033FC68Result
+fn_8033D894(Unk8033DB54 **connection, s32 status, const char *statusString, const char *locationString);
 Unk8033FC68Result fn_8033DABC(Unk8033DB54 **connection, s32 profileId, const char *message);
 Unk8033FC68Result fn_8033DB54(Unk8033DB54 **connection, s32 arg1, s32 arg2, s32 arg3);
 void fn_8033DD18(Unk8033DB54 **connection);

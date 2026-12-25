@@ -2,6 +2,7 @@
 
 #include ".unsorted/8033F008.hpp"
 
+#include <cctype>
 #include <revolution/nand.h>
 #include <revolution/nhttp.h>
 #include <revolution/os.h>
@@ -249,22 +250,71 @@ struct Unk8031F888 {
     /* 0x004 */ u8 _unk4[0x408];
 };
 
+// What fn_8031F918 and fn_8031F9C0 get from the buddy server.
+// size: >= 0xC
+struct Unk8031F918 {
+    /* 0x0 */ s32 _0; // profile id
+    /* 0x4 */ s32 _4;
+    /* 0x8 */ const char *_8;
+};
+
+// size: >= 0xC
+struct Unk8031F9C0 {
+    /* 0x0 */ s32 _0; // profile id
+    /* 0x4 */ s32 _4;
+    /* 0x8 */ s32 _8; // index of the buddy
+};
+
+// Profile found by a search.
+// size: 0xAC
+struct Unk80320704Profile {
+    /* 0x00 */ s32 _00; // profile id
+    /* 0x04 */ u8 _unk4[0xA8];
+};
+
+// Result of a search of profiles.
+// size: 0x10
+struct Unk80320704 {
+    /* 0x0 */ s32 _0; // error
+    /* 0x4 */ s32 _4; // number of profiles
+    /* 0x8 */ s32 _8; // 1536 when there are more profiles, 1537 to stop
+    /* 0xC */ Unk80320704Profile *_C;
+};
+
+// Result of the request of a profile.
+// size: >= 0xAD
+struct Unk80320A10 {
+    /* 0x00 */ s32 _00; // error
+    /* 0x04 */ s32 _04; // profile id
+    /* 0x08 */ u8 _unk8[0x86];
+    /* 0x8E */ char _8E[31]; // "lastname"
+};
+
+// Result of the connection to the buddy server.
+// size: >= 0x8
+struct Unk8032139C {
+    /* 0x0 */ s32 _0; // error
+    /* 0x4 */ s32 _4; // profile id
+};
+
 // State of the login.
 // size: 0x268
 struct Unk80320E98 {
-    /* 0x000 */ u8 _unk0[0x4];
+    /* 0x000 */ Unk8033DB54 **_00;
     /* 0x004 */ s32 _04;
     /* 0x008 */ s32 _08;
-    /* 0x00C */ u8 _unkC[0x8];
+    /* 0x00C */ u32 _0C; // game code
+    /* 0x010 */ const u16 *_10;
     /* 0x014 */ Unk80322260Callback _14;
     /* 0x018 */ void *_18;
     /* 0x01C */ Unk80333578 *_1C;
     /* 0x020 */ u8 _unk20[0x10];
-    /* 0x030 */ s32 _30;
-    /* 0x034 */ u8 _unk34[0x18];
+    /* 0x030 */ BOOL _30; // whether the connection has a time limit
+    /* 0x038 */ OSTime _38;
+    /* 0x040 */ Unk803331D0 _40; // temporary id
     /* 0x04C */ char _04C[0x100];
     /* 0x14C */ char _14C[0x100];
-    /* 0x24C */ u8 _unk24C[0x1C];
+    /* 0x24C */ char _24C[0x1C];
 };
 
 // Data attached to a gt2 connection.
@@ -510,6 +560,16 @@ struct Unk8033CDDC {
 };
 
 // The library is C code.
+// Hash of a text, without regard to case.
+static inline u32 hashText(const char *text) {
+    u32 hash = 0;
+    while (*text != '\0') {
+        hash = hash * 0x9CCF9319 + tolower(*text);
+        text++;
+    }
+    return hash;
+}
+
 extern "C" {
 s32 fn_8031C124(const u8 *src, u32 srcSize, char *dst, u32 dstSize);
 s32 fn_8031C2B4(const char *src, u32 srcSize, void *dst, u32 dstSize);
@@ -546,7 +606,7 @@ void fn_8031D528();
 s32 fn_8031DFFC(u8 arg0, Unk8031DFFCCallback callback);
 void fn_8031E014();
 s32 fn_8031E08C();
-s32 fn_8031E0B0(s32 idx, void *data, s32 size, s32 arg3);
+s32 fn_8031E0B0(s32 idx, const void *data, s32 size, BOOL numbered);
 void fn_8031E144(Unk80349DE8 *socket);
 void fn_8031E160(Unk8035E8B0 *browser, Unk8035E3B8Event event, Unk8035D660 *server, void *param);
 void fn_8031E1E8(u32 address);
@@ -555,6 +615,7 @@ void fn_8031E444(Unk80349DB8 *connection, void *data, s32 size, s32 arg3);
 void fn_8031E5A4(Unk80349DB8 *connection, s32 reason);
 void fn_8031E5BC(
     Unk80349DE8 *socket, Unk80349DB8 *connection, u32 address, u16 port, s32 latency, void *message, s32 size);
+void fn_8031E910(u32 *addresses, s32 first, s32 last);
 s32 fn_8031EDEC(const char *key, const char *value, char *text, char separator);
 s32 fn_8031EE44(const char *key, const char *value, char *text, char separator);
 s32 fn_8031EED4(const char *key, char *value, const char *text, char separator);
@@ -577,6 +638,7 @@ void fn_8031F760(const char *arg0,
                  Unk803223C4SameFriendCallback sameFriendCallback,
                  void *sameFriendParam);
 void fn_8031F7F0(s32 error, s32 code);
+BOOL fn_8031F918(Unk8033DB54 **arg0, Unk8031F918 *message);
 void fn_8031F888(Unk8033DB54 **arg0, void *arg1, void *param);
 void fn_8031F9C0(Unk8033DB54 **arg0, void *arg1, void *param);
 s32 fn_8031FADC(s32 idx);
@@ -585,9 +647,14 @@ void fn_8031FC10();
 s32 fn_8031FC50(s32 status, const char *statusString, const char *locationString);
 void fn_8031FD68();
 void fn_8031FD74(Unk803331D0 *friendList, s32 friendCount);
+BOOL fn_80320080(Unk803331D0 *friendList, s32 idx, s32 profileId);
+s32 fn_8032020C(Unk803331D0 *friendList, s32 friendCount, s32 profileId);
+s32 fn_803204BC(s32 error);
+void fn_80320704(Unk8033DB54 **arg0, void *arg1, void *param);
 BOOL fn_803203F0(const Unk803331D0 *friendData, Unk8033D5AC *status);
 s32 fn_803205E4(s32 error);
 void fn_80320A10(Unk8033DB54 **arg0, void *arg1, void *param);
+void fn_80320BFC(Unk8033DB54 **arg0, void *arg1, void *param);
 void fn_80320E98(Unk80320E98 *control,
                  Unk80333578 *loginIds,
                  Unk8033DB54 **arg2,
@@ -601,7 +668,11 @@ void fn_80321038();
 Unk80333578 *fn_803211B4();
 void fn_803211D0(s32 error, s32 code);
 void fn_80321254();
+s32 fn_80321288(s32 error);
+void fn_8032139C(Unk8033DB54 **arg0, void *arg1, void *param);
 s32 fn_80321554();
+void fn_80321720();
+void fn_8032196C(Unk8033DB54 **arg0, void *arg1, void *param);
 BOOL fn_80321BD4();
 void fn_80321BFC(void *control,
                  Unk80333578 *loginIds,
@@ -733,6 +804,12 @@ s32 fn_8032E6C4(s32 error);
 s32 fn_8032E940(s32 result);
 BOOL fn_8032F848(BOOL isSorted);
 void fn_8032FA30();
+void fn_8031E1CC(s32, Unk8034E714 *, void *);
+void fn_8031E1D0(s32, s32, Unk8034E714 *, void *);
+void fn_8031E1D4(s32, s32, Unk8034E714 *, void *);
+void fn_8031E1D8(Unk8034EEB4Type, Unk8034E6D4 *, void *);
+s32 fn_8031E1DC(Unk8034EEB4Type, void *);
+void fn_8031E1E4(s32, const char *, void *);
 void fn_8032FBE8(s32 keyId, Unk8034E714 *arg1, void *);
 void fn_8032FE1C(s32, s32, Unk8034E714 *, void *);
 void fn_8032FE20(s32, s32, Unk8034E714 *, void *);
@@ -761,6 +838,13 @@ void fn_80331618(u8 aid, const void *data, s32 size);
 void fn_80331798(u8 aid, const void *data, s32 size);
 void fn_80331A4C(u8 *digest, const u8 *data, u32 size);
 u64 fn_80332B0C(const Unk803331D0 *ids);
+u32 fn_80332B1C(const Unk803331D0 *arg0);
+void fn_80332B44(Unk803331D0 *arg0, u32 arg1);
+s32 fn_80332B70(const Unk803331D0 *arg0);
+void fn_80332CA8(const Unk803331D0 *ids, u32 gameCode, char *text);
+void fn_80333088(Unk803331D0 *ids);
+BOOL fn_80333150(const Unk803331D0 *ids);
+void fn_80333AC4(const Unk80333578 *loginIds, const Unk803331D0 *friendData, char *text);
 void fn_80332B24(Unk803331D0 *ids, u64 id);
 BOOL fn_80332B4C(const Unk803331D0 *friendData);
 void fn_80332B7C(Unk803331D0 *friendData);
@@ -785,7 +869,10 @@ void fn_803339C0(const Unk80333578 *loginIds, Unk803331D0 *friendData);
 void fn_80333A5C(Unk803331D0 *friendData, s32 profileId);
 BOOL fn_80333C4C(const Unk803331D0 *friendData1, const Unk803331D0 *friendData2);
 void fn_80333F58(Unk80333578 *loginIds);
+u64 fn_803318F4();
 void fn_8033401C(s32 arg0);
+void fn_80334340();
+BOOL fn_8033408C(const u16 *arg0, const char *arg1, u64 id, Unk8033408CAlloc alloc, Unk8031C598Free free);
 void fn_80334238();
 s32 fn_803349C8();
 BOOL fn_80334A04();
