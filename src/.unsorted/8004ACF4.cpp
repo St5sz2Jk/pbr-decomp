@@ -314,8 +314,6 @@ void ProgramEffectEnvMap::fn_8004B128() {
     }
 }
 
-// TODO Does not match yet: the alpha given to GSobject::fn_801F611C is loaded into r4 and masked there, here it goes
-// through r0 (same size), as in fn_8003B8D4. It matches when that function takes a u8 instead of a u32.
 void ProgramEffectEnvMap::fn_8004B14C(f32 deltaTime) {
     fn_80033088();
     if (_00) {

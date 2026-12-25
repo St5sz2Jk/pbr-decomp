@@ -200,7 +200,7 @@ public:
     bool fn_801F5EBC();
     bool fn_801F5F4C();
     void fn_801F6070(u32 animType);
-    void fn_801F611C(u32 value);
+    void fn_801F611C(u8 value);
     void fn_801F6158(bool value);
     void fn_801F6194(const GScolor<u8> &color);
     void fn_801F620C(const GScolor<u8> &color);

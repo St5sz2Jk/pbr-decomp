@@ -69,8 +69,6 @@ Unk80033090 *fn_80033088() {
 }
 
 // TODO Name; the viewport manager, two viewports with one scene camera each.
-// TODO Does not link yet: the original has 35.f before 1.28f in .sdata2, the code is the same. A local with 35.f that
-// is declared before aspect and not used gives that order.
 Unk80033090::Unk80033090() {
     GSvec eye(2.f, 5.f, 20.f);
     _1a5 = 0;
@@ -78,11 +76,13 @@ Unk80033090::Unk80033090() {
     if (cameras == NULL) {
         return;
     }
+    f32 fov = 35.f;
     f32 aspect = 1.28f;
     GScamera *camera = lbl_80496754._4;
     if ((camera->_104 & CAMERA_PROJECTION_MASK) == GS_CAMERA_PERSPECTIVE) {
         aspect = camera->_16c;
-        camera->_168 = 35.f;
+        fov = 35.f;
+        camera->_168 = fov;
         camera->_17c = 0.1f;
         camera->_180 = 100000.f;
         fn_80033090Inline(camera);

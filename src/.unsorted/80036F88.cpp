@@ -425,8 +425,95 @@ void fn_800371D4(Unk800370F4 *arg0) {
     }
 }
 
-// TODO Unk80036F88::Unk80036F88() is not here yet: with it, the object also holds a weak copy of the destructor of
-// Unk8003D0C0 that nothing calls, and the linker drops it.
+// Draws the next random number, from 0 to 1 excluded.
+static inline f32 drawRandomFloat() {
+    u32 *seed = GSmath::getRandSeed();
+    *seed = *seed * 0x343FD + 0x269EC3;
+    return (*seed >> 16) / 65536.f;
+}
+
+Unk80036F88::Unk80036F88() {
+    _BFC = NULL;
+    _C00 = NULL;
+    _CB0 = NULL;
+    _BF8 = 0;
+    _BF6 = 0;
+    _BF4 = 0;
+    _00 = 0x20007;
+    _D80 = 0.f;
+    _D84 = 0.f;
+    _D8C = 0.f;
+    _D88 = false;
+    _D89 = false;
+    _D94[0] = '\0';
+    _C08 = NULL;
+    _C04 = NULL;
+    _C48 = 0;
+    _C4C = 0;
+    _C74 = 0;
+    _C78.x = 0.f;
+    _C78.y = 0.f;
+    _C78.z = 0.f;
+    _C84.x = 0.f;
+    _C84.y = 0.f;
+    _C84.z = 0.f;
+    fn_800370F4(&_D04);
+    fn_8003C91C(&_D30);
+    _50C = 0;
+    _510 = 0;
+    _512 = 0;
+    _516 = 0;
+    _514 = 0;
+    _518 = 0;
+    _51C._000 = 0;
+    _51C._005 = 0;
+    _C68 = 0;
+    _D78 = 0.f;
+    _D7C = 0.f;
+    _D64 = 0.f;
+    _D68 = 0.f;
+    _D6C = 0.f;
+    _D70 = NULL;
+    _D74 = -1;
+    fn_8003E9A0(&_51C._008);
+    _C70 = 0.f;
+    _C6C = 1.f + drawRandomFloat();
+    _C38.r = 128.f;
+    _C38.g = 128.f;
+    _C38.b = 128.f;
+    _C38.a = 255.f;
+    _C28.r = 128.f;
+    _C28.g = 128.f;
+    _C28.b = 128.f;
+    _C28.a = 0.f;
+    _DB4._00 = true;
+    _DB4._01 = true;
+    _DB4._02 = true;
+    _DB4._04 = 2.f;
+    _DB4._08 = 0.01f;
+    _DB4._0C.r = 212;
+    _DB4._0C.g = 212;
+    _DB4._0C.b = 212;
+    _DB4._0C.a = 196;
+    _DB4._10.x = 0.f;
+    _DB4._10.y = -1.f;
+    _DB4._10.z = 0.f;
+    _DB4._1C.x = 3.1415927f;
+    _DB4._1C.y = 3.1415927f;
+    _DB4._1C.z = 3.1415927f;
+    _DB4._28.x = 1.f;
+    _DB4._28.y = 1.f;
+    _DB4._28.z = 1.f;
+    _DB4._34 = 1.f;
+    _DB4._38.x = 0.f;
+    _DB4._38.y = 0.f;
+    _DB4._38.z = -10.f;
+    _C50 = 0;
+    _C54 = 0;
+    memset(&_CD8, 0, sizeof(_CD8));
+    memset(_C90, 0, sizeof(_C90));
+    memset(_C58, 0, sizeof(_C58));
+}
 
 // TODO Name
 Unk80036F88::~Unk80036F88() {
@@ -1745,8 +1832,6 @@ GSvec fn_8003B890(Unk80036F88 *object) {
 }
 
 // TODO Per-frame update.
-// TODO Does not match yet: the alpha given to GSobject::fn_801F611C is loaded into r4 and masked there, here it goes
-// through r0 (same size). It matches when that function takes a u8 instead of a u32.
 void fn_8003B8D4(Unk80036F88 *object, f32 deltaTime) {
     GSobject *model;
     GSquat rotation;

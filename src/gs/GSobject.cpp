@@ -894,7 +894,7 @@ void GSobject::fn_801F6070(u32 animType) {
 }
 
 // TODO Sets GSmaterial::_26 on every mesh
-void GSobject::fn_801F611C(u32 value) {
+void GSobject::fn_801F611C(u8 value) {
     for (s32 i = 0; i < mMeshCount; i++) {
         GSmaterial *material = mMeshLookup[i]->getMaterial();
         if (material) {
