@@ -31,10 +31,11 @@ bool CChank::fn_80224A00(const Unk8022494CHeader *file, const char *tag) {
     const Unk8022494CChunk *end;
 
     mFile = file;
-    if (!file) {
+    if (!mFile) {
         return true;
     }
-    if (tag && memcmp(file->mTag, tag, 4) != 0) {
+    const Unk8022494CChunk *header = (const Unk8022494CChunk *)mFile; // it starts like a chunk
+    if (tag && memcmp(header->mTag, tag, 4) != 0) {
         return false;
     }
     mCount = 0;
