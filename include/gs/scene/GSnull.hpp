@@ -164,6 +164,10 @@ public:
         return &mTransform;
     }
 
+    const GSmtx *getTransform() const {
+        return &mTransform;
+    }
+
     GSobject *getParentObject() const {
         return mParentObject;
     }

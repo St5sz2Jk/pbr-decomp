@@ -46,7 +46,7 @@ struct _UnkObjectStruct_3 {
 // Size: 0x70
 struct _UnkObjectStruct_2 {
     /* 0x000 */ GStexture *_0;
-    /* 0x004 */ GSnull *_4;
+    /* 0x004 */ const GSnull *_4;
     /* 0x008 */ GSvec _8;
     /* 0x014 */ GSvec _14;
     /* 0x020 */ f32 _20;
@@ -217,7 +217,7 @@ public:
     void fn_801F7DEC(GScamera *camera, bool arg1);
     void fn_801F7FEC(GScamera *camera, bool arg1);
     void fn_801F81B4(GScamera *camera);
-    u8 fn_801F8674(GStexture *texture, GSnull *node, u8 arg2);
+    u8 fn_801F8674(GStexture *texture, const GSnull *node, u8 arg2);
     u8 fn_801F88EC(GStexture *texture, const GSvec *pos, const GSvec *dir, u8 arg3);
     void fn_801F8B40(u8 index, const GSvec2 *value);
     void fn_801F8B70(u8 index, const GSvec2 *value);

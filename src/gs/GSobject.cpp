@@ -1595,7 +1595,7 @@ bool _UnkObjectStruct_2::fn_801F8368(const GSmtx *invRootMtx, f32 deltaTime) {
 
     GSvec2 halfSize = _2c * 0.5f;
 
-    GSnull *node = _4;
+    const GSnull *node = _4;
     if (node) {
         _8 = getMtxColumn(*node->getTransform(), 3);
         invRootMtx->multVec(_8, _8);
@@ -1637,7 +1637,7 @@ bool _UnkObjectStruct_2::fn_801F8368(const GSmtx *invRootMtx, f32 deltaTime) {
 }
 
 // TODO Takes a free entry of _2c, or the one with the least time left, for node
-u8 GSobject::fn_801F8674(GStexture *texture, GSnull *node, u8 arg2) {
+u8 GSobject::fn_801F8674(GStexture *texture, const GSnull *node, u8 arg2) {
     if (!_2c) {
         return 0xff;
     }
