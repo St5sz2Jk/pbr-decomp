@@ -138,11 +138,11 @@ static inline u32 blendChannel(u32 dst, u32 src, bool darken) {
 
 static inline u16 blendPixel(u16 dstPixel, u16 srcPixel, const bool *darken) {
     u32 r = (dstPixel >> 8) & 0xF8;
-    u32 g = (dstPixel >> 3) & 0xFC;
-    u32 b = (dstPixel & 0x1F) << 3;
     u32 srcR = (srcPixel >> 8) & 0xF8;
+    u32 g = (dstPixel >> 3) & 0xFC;
     u32 srcG = (srcPixel >> 3) & 0xFC;
     u32 srcB = (srcPixel & 0x1F) << 3;
+    u32 b = (dstPixel & 0x1F) << 3;
 
     r = blendChannel(r, srcR, darken[0]);
     g = blendChannel(g, srcG, darken[1]);
@@ -173,13 +173,29 @@ static inline void drawSpot(u8 *texels,
 }
 
 void GSmaterial::fn_801E6F78(GStexture *baseTex, GStexture *spotTex, u32 spotOffsets, const bool *darken) {
+    u8 *dstData = NULL;
+    u8 *srcData = NULL;
+    u16 *src;
+    u16 *dst;
     s16 width;
     s16 height;
     s16 spotWidth;
     s16 spotHeight;
-    u8 *dstData = NULL;
-    u8 *srcData = NULL;
-
+    s16 col;
+    s32 i;
+    s16 dstStart;
+    s16 startX;
+    s16 startY;
+    s16 endX;
+    s16 endY;
+    f32 scaleX;
+    f32 scaleY;
+    u32 r;
+    u32 g;
+    u32 b;
+    u32 srcR;
+    u32 srcG;
+    u32 srcB;
     if (!mOrigMatData->_50) {
         return;
     }
@@ -215,29 +231,65 @@ void GSmaterial::fn_801E6F78(GStexture *baseTex, GStexture *spotTex, u32 spotOff
 
                     srcData = fn_8023E434(spotTex, 0);
                     if (srcData) {
-                        f32 scaleX = 3.4f * s16tof32(width) / 128.f;
-                        f32 scaleY = 3.4f * s16tof32(height) / 128.f;
+                        scaleX = 3.4f * s16tof32(width) / 128.f;
+                        scaleY = 3.4f * s16tof32(height) / 128.f;
                         s32 centerX = (32 - spotWidth) / 2;
                         s32 centerY = (32 - spotHeight) / 2;
 
-                        for (s32 i = 0; i < 4; i++) {
-                            s16 offsetX = f32tos16(0.5f + scaleX * (s16)((spotOffsets & 0xF) - 8));
+                        for (i = 0; i < 4; i++) {
+                            s16 x = f32tos16(0.5f + scaleX * (s16)((spotOffsets & 0xF) - 8));
                             spotOffsets >>= 4;
-                            s16 offsetY = f32tos16(0.5f + scaleY * (s16)((spotOffsets & 0xF) - 8));
+                            s16 y = f32tos16(0.5f + scaleY * (s16)((spotOffsets & 0xF) - 8));
                             spotOffsets >>= 4;
 
-                            offsetX += f32tos16(0.5f + width * sSpotPositions[i].x);
-                            s16 x = offsetX + centerX;
-                            offsetY += f32tos16(0.5f + height * sSpotPositions[i].y);
-                            s16 y = offsetY + centerY;
+                            x += f32tos16(0.5f + width * sSpotPositions[i].x);
+                            x += centerX;
+                            y += f32tos16(0.5f + height * sSpotPositions[i].y);
+                            y += centerY;
 
-                            s16 startX = (x < 0) ? -x : 0;
-                            s16 endX = (x + spotWidth > width) ? width - x : spotWidth;
-                            s16 startY = (y < 0) ? -y : 0;
-                            s16 endY = (y + spotHeight > height) ? height - y : spotHeight;
-                            s16 dstStart = y * width + x + startX;
-
-                            drawSpot(dstData, srcData, width, spotWidth, startX, endX, startY, endY, dstStart, darken);
+                            startX = (x < 0) ? -x : 0;
+                            endX = (x + spotWidth > width) ? width - x : spotWidth;
+                            startY = (y < 0) ? -y : 0;
+                            endY = (y + spotHeight > height) ? height - y : spotHeight;
+                            dstStart = y * width + (x + startX);
+                            for (s16 row = startY; row < endY; row++) {
+                                src = (u16 *)srcData + (row * spotWidth + startX);
+                                dst = (u16 *)dstData + (dstStart + row * width);
+                                for (col = startX; col < endX; col++) {
+                                    u16 dstPixel = *dst;
+                                    u16 srcPixel = *src;
+                                    srcR = (srcPixel >> 8) & 0xF8;
+                                    r = (dstPixel >> 8) & 0xF8;
+                                    srcG = (srcPixel >> 3) & 0xFC;
+                                    g = (dstPixel >> 3) & 0xFC;
+                                    srcB = (srcPixel & 0x1F) << 3;
+                                    b = (dstPixel & 0x1F) << 3;
+                                    if (darken[0]) {
+                                        if (r > srcR) {
+                                            r = srcR;
+                                        }
+                                    } else if (r < srcR) {
+                                        r = srcR;
+                                    }
+                                    if (darken[1]) {
+                                        if (g > srcG) {
+                                            g = srcG;
+                                        }
+                                    } else if (g < srcG) {
+                                        g = srcG;
+                                    }
+                                    if (darken[2]) {
+                                        if (b > srcB) {
+                                            b = srcB;
+                                        }
+                                    } else if (b < srcB) {
+                                        b = srcB;
+                                    }
+                                    *dst = ((r << 8) & 0xF800) | ((g << 3) & 0x7E0) | ((b >> 3) & 0x1F);
+                                    src++;
+                                    dst++;
+                                }
+                            }
                         }
 
                         _14->flush();

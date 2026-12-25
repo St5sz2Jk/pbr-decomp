@@ -4512,7 +4512,7 @@ void fn_80015D38(Unk8063E970 *p) {
     }
 }
 
-// The two inline functions below are expanded in the original; the unit has dont_inline on.
+// The inline functions below are expanded in the original; the unit has dont_inline on.
 #pragma push
 #pragma dont_inline off
 // Returns one 16-bit value (what) of the Pokemon in slot of the party of side.
@@ -4520,33 +4520,11 @@ static inline u16 readPokemon(Unk8063E970 *arg0, int side, u8 slot, int what) {
     return fn_8000DFC4(arg0, side, slot, what, 0);
 }
 
-// Copies the species, status, volatile status, HP and HP ratio of battler i, whose party is side, or zeros when it has
-// no usable Pokemon.
-static inline void
-readBattler(Unk8063E970 *arg0, u8 i, int side, u16 *arg3, u16 *arg4, u32 *arg5, u16 *arg6, f32 *arg7) {
+// Returns the party slot of the Pokemon that battler i has in battle.
+static inline u8 selectedSlot(u8 i) {
     BattleSystem *battleSys = fn_803AC828();
-    u8 slot = BattleContext_Get(battleSys, BattleSystem_GetBattleContext(battleSys), BATTLECTX_SELECTED_PARTY_SLOT, i);
-    u16 hp = readPokemon(arg0, side, slot, MON_DATA_HP);
-    if (slot < 6 && hp) {
-        u16 species = readPokemon(arg0, side, slot, MON_DATA_SPECIES);
-        arg3[i] = species;
-        u16 status = BattleMon_Get(BattleSystem_GetBattleContext(fn_803AC828()), i, BATTLEMON_STATUS, NULL);
-        arg4[i] = status;
-        u32 volatileStatus =
-            BattleMon_Get(BattleSystem_GetBattleContext(fn_803AC828()), i, BATTLEMON_VOLATILE_STATUS, NULL);
-        arg5[i] = volatileStatus;
-        arg6[i] = hp;
-        u16 maxHp = readPokemon(arg0, side, slot, MON_DATA_MAX_HP);
-        arg7[i] = (f32)hp / (f32)maxHp;
-    } else {
-        arg3[i] = 0;
-        arg4[i] = 0;
-        arg5[i] = 0;
-        arg6[i] = 0;
-        arg7[i] = 0.0f;
-    }
+    return BattleContext_Get(battleSys, BattleSystem_GetBattleContext(battleSys), BATTLECTX_SELECTED_PARTY_SLOT, i);
 }
-
 // TODO Name: counts the usable party members of each side in arg1 and arg2, fills the 0x2860 and 0x2878 tables, then
 // copies the species, status, volatile status, HP and HP ratio of each battler; called by fn_8000E06C
 void fn_80015E7C(Unk8063E970 *arg0, u8 *arg1, u8 *arg2, u16 *arg3, u16 *arg4, u32 *arg5, u16 *arg6, f32 *arg7) {
@@ -4575,7 +4553,26 @@ void fn_80015E7C(Unk8063E970 *arg0, u8 *arg1, u8 *arg2, u16 *arg3, u16 *arg4, u3
         }
         for (u8 i = 0; i < count; i++) {
             int side = i & 1;
-            readBattler(arg0, i, side, arg3, arg4, arg5, arg6, arg7);
+            u8 slot = selectedSlot(i);
+            u16 hp = readPokemon(arg0, side, slot, MON_DATA_HP);
+            if (slot < 6 && hp) {
+                u16 species = readPokemon(arg0, side, slot, MON_DATA_SPECIES);
+                arg3[i] = species;
+                u16 status = BattleMon_Get(BattleSystem_GetBattleContext(fn_803AC828()), i, BATTLEMON_STATUS, NULL);
+                arg4[i] = status;
+                u32 volatileStatus =
+                    BattleMon_Get(BattleSystem_GetBattleContext(fn_803AC828()), i, BATTLEMON_VOLATILE_STATUS, NULL);
+                arg5[i] = volatileStatus;
+                arg6[i] = hp;
+                u16 maxHp = readPokemon(arg0, side, slot, MON_DATA_MAX_HP);
+                arg7[i] = (f32)hp / (f32)maxHp;
+            } else {
+                arg3[i] = 0;
+                arg4[i] = 0;
+                arg5[i] = 0;
+                arg6[i] = 0;
+                arg7[i] = 0.0f;
+            }
         }
     } else {
         for (u8 i = 0; i < 6; i++) {
@@ -4613,7 +4610,26 @@ void fn_80015E7C(Unk8063E970 *arg0, u8 *arg1, u8 *arg2, u16 *arg3, u16 *arg4, u3
             }
         }
         for (u8 i = 0; i < 4; i++) {
-            readBattler(arg0, i, i, arg3, arg4, arg5, arg6, arg7);
+            u8 slot = selectedSlot(i);
+            u16 hp = readPokemon(arg0, i, slot, MON_DATA_HP);
+            if (slot < 6 && hp) {
+                u16 species = readPokemon(arg0, i, slot, MON_DATA_SPECIES);
+                arg3[i] = species;
+                u16 status = BattleMon_Get(BattleSystem_GetBattleContext(fn_803AC828()), i, BATTLEMON_STATUS, NULL);
+                arg4[i] = status;
+                u32 volatileStatus =
+                    BattleMon_Get(BattleSystem_GetBattleContext(fn_803AC828()), i, BATTLEMON_VOLATILE_STATUS, NULL);
+                arg5[i] = volatileStatus;
+                arg6[i] = hp;
+                u16 maxHp = readPokemon(arg0, i, slot, MON_DATA_MAX_HP);
+                arg7[i] = (f32)hp / (f32)maxHp;
+            } else {
+                arg3[i] = 0;
+                arg4[i] = 0;
+                arg5[i] = 0;
+                arg6[i] = 0;
+                arg7[i] = 0.0f;
+            }
         }
     }
 }
@@ -10013,5 +10029,4 @@ int fn_800248A0(u32 n) {
     return fn_8000B170(n + 0x2f, 0, lbl_80640698);
 }
 
-#pragma optimize_for_size off
 #pragma dont_inline off
