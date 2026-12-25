@@ -3746,7 +3746,7 @@ void fn_803300D0(char *message, s32 length, void *) {
 }
 
 // TODO Prints the state of the NN ("NN, Got state update").
-void fn_80330288(s32 state) {
+void fn_80330288(s32 state, void *) {
     fn_8031CB34(DWC_MATCH_NN, "NN, Got state update: %d\n", state);
 }
 

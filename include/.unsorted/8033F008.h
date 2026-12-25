@@ -471,8 +471,16 @@ typedef enum Unk80359C10Type {
 
 // Type of a message that fn_8035A5CC reads.
 typedef enum Unk8035A5CCType {
-    UNK_8035A5CC_ANSWER  = 2,
-    UNK_8035A5CC_ADDRESS = 11 // an IP address and a port
+    UNK_8035A5CC_START          = 0, // asks a server to find the other side
+    UNK_8035A5CC_START_ANSWER   = 1,
+    UNK_8035A5CC_ANSWER         = 2, // also a test by a server, that wants type 3 back
+    UNK_8035A5CC_TEST_ANSWER    = 3,
+    UNK_8035A5CC_CONNECT        = 5, // the address of the other side, or an error
+    UNK_8035A5CC_CONNECT_ANSWER = 6,
+    UNK_8035A5CC_PING           = 7,  // from one side to the other
+    UNK_8035A5CC_ADDRESS        = 11, // an IP address and a port
+    UNK_8035A5CC_REPORT         = 13, // the result
+    UNK_8035A5CC_REPORT_ANSWER  = 14
 } Unk8035A5CCType;
 
 // What fn_8035A8F4 finds in the received addresses. "No answer" is said of the messages of type UNK_8035A5CC_ANSWER
@@ -619,12 +627,17 @@ typedef void (*Unk80359C10GetpdrCallback)(
 typedef void (*Unk80359C10SetpdrCallback)(
     s32 localId, s32 profileId, s32 arg2, s32 arg3, s32 success, s64 time, void *param);
 typedef void (*Unk80359C10GetpidrCallback)(s32 localId, s32 profileId, s32 success, void *param);
-typedef void (*Unk8035B22CStateCallback)(s32 state);
+typedef void (*Unk8035B22CStateCallback)(s32 state, void *param);
 typedef void (*Unk8035B22CCallback)(s32 result, s32 socket, SOSockAddrIn *address, void *param);
 typedef void (*Unk8035B128Callback)(BOOL success, Unk8035A8F4 result);
 typedef void (*Unk8035CC1CCallback)(Unk8035CC1C *query, Unk8035CC1CEvent event, Unk8035D660 *server, void *param);
 typedef void (*Unk8035E3B8Callback)(Unk8035E8B0 *browser, Unk8035E3B8Event event, Unk8035D660 *server, void *param);
 typedef void (*Unk8035F028Callback)(Unk8035F028 *list, Unk8035F028Event event, Unk8035D660 *server, void *param);
+typedef void (*Unk8036173CCallback)(
+    Unk8035F028 *list, Unk8035D660 *server, s64 time, s32 count, const char **strings, void *param);
+// The name is NULL after the last one.
+typedef void (*Unk80361578Callback)(
+    Unk8035F028 *list, const char *name, u32 address, u16 port, s64 time, const char *string, void *param);
 
 // Array of elements of any type.
 // size: 0x18
@@ -1560,11 +1573,33 @@ struct Unk8035A5CC {
     /* 0x06 */ u8 _06;    // 3 in what is sent
     /* 0x07 */ u8 _07;    // type
     /* 0x08 */ s32 _08;   // number
-    /* 0x0C */ u8 _0C;    // types 0, 1 and 2: 0 to 3
-    /* 0x0D */ u8 _0D[2];
-    /* 0x0F */ u32 _0F; // types 0 and 11: IP address
-    /* 0x13 */ u16 _13; // types 0 and 11: port
-    /* 0x15 */ u8 _unk15[0x34];
+    union {
+        // types 0, 1, 2, 6 and 11
+        struct {
+            /* 0x0C */ u8 _0C;       // types 0, 1 and 2: 0 to 3
+            /* 0x0D */ u8 _0D;       // which side of the negotiation sends it
+            /* 0x0E */ u8 _0E;       // type 0: whether 0x4 of Unk8035B548 is a socket
+            /* 0x0F */ u32 _0F;      // types 0 and 11: IP address
+            /* 0x13 */ u16 _13;      // types 0 and 11: port
+            /* 0x15 */ char _15[52]; // type 0: name of the game
+        };
+        // types 5 and 7: address of the other side
+        struct {
+            /* 0x0C */ u32 _0C; // IP address
+            /* 0x10 */ u16 _10; // port
+            /* 0x12 */ u8 _12;  // type 7: whether a message of type 7 came
+            /* 0x13 */ u8 _13;  // type 5: why there is no address, or 0. Type 7: whether the state is not 2
+        } mAddress;
+        // type 13
+        struct {
+            /* 0x0C */ u8 _0C;
+            /* 0x0D */ u8 _0D;       // which side of the negotiation sends it
+            /* 0x0E */ u8 _0E;       // whether the negotiation succeeded
+            /* 0x0F */ s32 _0F;      // Unk8035A8F4Kind
+            /* 0x13 */ s32 _13;      // Unk8035A8F4Ports
+            /* 0x17 */ char _17[50]; // name of the game
+        } mReport;
+    };
 };
 #pragma pack(pop)
 
@@ -1574,9 +1609,22 @@ struct Unk8035B548 {
     /* 0x00 */ s32 _00; // socket
     /* 0x04 */ s32 _04; // another socket, or -1
     /* 0x08 */ s32 _08; // number
-    /* 0x0C */ u8 _unkC[0x4];
+    /* 0x0C */ s32 _0C; // which side it is, 0 or 1
     /* 0x10 */ Unk8035B548State _10;
-    /* 0x14 */ u8 _unk14[0x40];
+    /* 0x14 */ BOOL _14[4]; // whether the answers 0 to 3 came
+    /* 0x24 */ s32 _24;     // number of tries
+    /* 0x28 */ s32 _28;     // most tries
+    /* 0x2C */ u32 _2C;     // time of the next try
+    /* 0x30 */ u32 _30;     // IP address of the other side
+    /* 0x34 */ u16 _34;     // port of the other side
+    /* 0x36 */ u8 _36;      // whether a message of type 7 came
+    /* 0x37 */ u8 _37;      // whether one was sent after that
+    /* 0x38 */ Unk8035B22CStateCallback _38;
+    /* 0x3C */ Unk8035B22CCallback _3C;
+    /* 0x40 */ void *_40;        // last parameter of the callbacks
+    /* 0x44 */ s32 _44;          // result
+    /* 0x48 */ s32 _48;          // socket to use, or -1
+    /* 0x4C */ SOSockAddrIn _4C; // address of the other side
 };
 
 // State of a stream cipher: a permutation of the 256 values of a byte and five indices in it.
@@ -1668,8 +1716,8 @@ struct Unk8035F028 {
     /* 0x480 */ s32 _480; // number of elements of _084
     /* 0x484 */ s32 _484; // number of elements to read for _008 or _084, -1 until it is known
     /* 0x488 */ Unk8035F028Callback _488;
-    /* 0x48C */ void *_48C; // function that fn_8036173C calls
-    /* 0x490 */ void *_490; // function that fn_80361578 calls
+    /* 0x48C */ Unk8036173CCallback _48C;
+    /* 0x490 */ Unk80361578Callback _490;
     /* 0x494 */ void *_494; // last parameter of _488, _48C and _490
     /* 0x498 */ Unk8035ED94 _498;
     /* 0x59C */ Unk8035ED94 _59C; // for servers that _498 finds equal
@@ -2185,9 +2233,14 @@ s32 fn_8035B22C(s32 socket,
                 Unk8035B22CCallback callback,
                 void *param);
 void fn_8035B548(s32 id);
+void fn_8035AC84(Unk8035B548 *negotiation, s32 result, s32 socket, SOSockAddrIn *address);
+void fn_8035AE78(Unk8035B548 *negotiation);
 void fn_8035B5F4(Unk8035B548 *negotiation);
 void fn_8035BADC();
-void fn_8035C33C(char *message, s32 length, const SOSockAddrIn *address);
+void fn_8035C33C(char *message, s32 length, SOSockAddrIn *address);
+void fn_8035BB50(Unk8035B548 *negotiation, Unk8035A5CC *message, SOSockAddrIn *address);
+void fn_8035BD9C(Unk8035B548 *negotiation, Unk8035A5CC *message, SOSockAddrIn *address);
+void fn_8035C138(Unk8035B548 *negotiation, Unk8035A5CC *message, SOSockAddrIn *address);
 u8 fn_8035C4F4(const u8 *table, u32 limit, const u8 *key, u32 keyLength, u8 *sum, u32 *position);
 void fn_8035C59C(Unk8035C848 *cipher, const u8 *key, u32 keyLength);
 void fn_8035C848(Unk8035C848 *cipher, u8 *data, s32 length);
@@ -2303,7 +2356,12 @@ BOOL fn_803603E0(const char *data, s32 length);
 BOOL fn_803604B8(Unk8035F028 *list, const char *data, s32 length);
 s32 fn_803605F0(Unk8035F028 *list, Unk8035D660 *server, const char *data, s32 length, BOOL indexed);
 s32 fn_803608C0(Unk8035F028 *list, const char *data, s32 length);
+Unk8035F028Result fn_80360A7C(Unk8035F028 *list);
+Unk8035F028Result fn_803613A0(Unk8035F028 *list, const char *data, s32 length);
+Unk8035F028Result fn_80361578(Unk8035F028 *list, const char *data, s32 length);
+Unk8035F028Result fn_8036173C(Unk8035F028 *list, const char *data, s32 length);
 Unk8035F028Result fn_8036190C(Unk8035F028 *list, const char *data, s32 length);
+Unk8035F028Result fn_80361ABC(Unk8035F028 *list);
 Unk8035F028Result fn_80361F0C(Unk8035F028 *list);
 Unk8035F028Result fn_803621E4(Unk8035F028 *list, u32 address, u16 port, const void *data, s32 size);
 Unk8035F028Result fn_803622E8(Unk8035F028 *list, u32 address, u16 port, u32 cookie);

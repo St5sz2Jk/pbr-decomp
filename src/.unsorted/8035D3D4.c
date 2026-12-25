@@ -1,12 +1,15 @@
 #include ".unsorted/80336CA4.h"
 #include ".unsorted/8033F008.h"
 
+#include <ctype.h>
 #include <revolution/os/OSMutex.h>
 #include <revolution/os/OSThread.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
-extern Unk80336828 *lbl_80640440; // Unk8035F12C
-extern Unk8035D660 *lbl_80640448;
+Unk80336828 *lbl_80640440 = NULL; // Unk8035F12C
+Unk8035D660 *lbl_80640448 = NULL;
 
 // TODO Name: hash of a string, whatever the case of its letters
 s32 fn_8035D3D4(const void *element, s32 bucketCount) {
@@ -55,6 +58,13 @@ void fn_8035D538(Unk8035D660 *server, const char *name, const char *value) {
     fn_803369D0(server->_18, &key);
 }
 
+// TODO Name: sets the value of a key to a number
+void fn_8035D594(Unk8035D660 *server, const char *name, s32 value) {
+    char text[20];
+    sprintf(text, "%d", value);
+    fn_8035D538(server, name, text);
+}
+
 // TODO Name: value of a key
 const char *fn_8035D604(Unk8035D660 *server, const char *name, const char *defaultValue) {
     Unk8035D538 key;
@@ -69,6 +79,35 @@ const char *fn_8035D604(Unk8035D660 *server, const char *name, const char *defau
         return defaultValue;
     }
     return found->_4;
+}
+
+// TODO Name: value of a key, as an integer
+s32 fn_8035D660(Unk8035D660 *server, const char *name, s32 defaultValue) {
+    const char *value;
+
+    if (server == NULL) {
+        return defaultValue;
+    }
+    if (strcmp(name, "ping") == 0) {
+        return server->_1C;
+    }
+    value = fn_8035D604(server, name, NULL);
+    if (value == NULL) {
+        return defaultValue;
+    }
+    if (!isdigit((u8) * (*value != '-' ? value : value + 1))) {
+        return defaultValue;
+    }
+    return atoi(value);
+}
+
+// TODO Name: value of a key, as a floating point number
+f64 fn_8035D784(Unk8035D660 *server, const char *name, f64 defaultValue) {
+    const char *value = fn_8035D604(server, name, NULL);
+    if (value == NULL) {
+        return defaultValue;
+    }
+    return atof(value);
 }
 
 // TODO fn_8032F5D0 prints the result with "SBServerGetPublicAddress      = %s".
@@ -123,6 +162,234 @@ void fn_8035D884(Unk8035D660 *server, Unk8035D660 *next) {
 // TODO
 Unk8035D660 *fn_8035D88C(const Unk8035D660 *server) {
     return server->_24;
+}
+
+// Returns the next part of a text up to a separator, or NULL if it is empty. The text is NULL to continue.
+static inline char *getPart(char *text, char separator) {
+    static char *rest;
+    char *part;
+
+    if (text != NULL) {
+        rest = text;
+    }
+    part = rest;
+    while (*rest != '\0' && *rest != separator) {
+        rest++;
+    }
+    if (rest == part) {
+        part = NULL;
+    }
+    if (*rest != '\0') {
+        *rest++ = 0;
+    }
+    return part;
+}
+
+static inline BOOL isKept(const char *name) {
+    const char *others[] = {"queryid", "final"};
+    s32 i;
+
+    for (i = 0; i < ARRAY_LENGTH(others); i++) {
+        if (strcmp(name, others[i]) == 0) {
+            return FALSE;
+        }
+    }
+    return TRUE;
+}
+
+// TODO Name: reads keys and values from "\key\value\key\value"
+void fn_8035D894(Unk8035D660 *server, char *data) {
+    char *name;
+    char *value;
+
+    name = getPart(data + 1, '\\');
+    while (name != NULL) {
+        value = getPart(NULL, '\\');
+        if (value == NULL) {
+            value = "";
+        }
+        if (isKept(name)) {
+            fn_8035D538(server, name, value);
+        }
+        name = getPart(NULL, '\\');
+    }
+}
+
+// TODO Name: reads keys and values, then those of the players and of the teams
+void fn_8035DA50(Unk8035D660 *server, const char *data, s32 length) {
+    char text[128];
+    u16 count;
+    s32 size;
+    const char *name;
+    const char *value;
+    const char *names;
+    s32 nameCount;
+    s32 i;
+    s32 j;
+    s32 k;
+
+    while (*data != '\0') {
+        size = fn_8035F214(data, length);
+        if (size < 0) {
+            return;
+        }
+        name = data;
+        data += size;
+        length -= size;
+        size = fn_8035F214(data, length);
+        if (size < 0) {
+            return;
+        }
+        value = data;
+        data += size;
+        length -= size;
+        fn_8035D538(server, name, value);
+    }
+    data++;
+    length--;
+    for (i = 0; i < 2; i++) {
+        if (length < 2) {
+            return;
+        }
+        memcpy(&count, data, sizeof(count));
+        count = SONtoHs(count);
+        data += sizeof(count);
+        length -= sizeof(count);
+        nameCount = 0;
+        names = data;
+        while (*data != '\0') {
+            size = fn_8035F214(data, length);
+            if (size < 0) {
+                return;
+            }
+            if (size > 100) {
+                return;
+            }
+            data += size;
+            length -= size;
+            nameCount++;
+        }
+        data++;
+        length--;
+        for (j = 0; j < count; j++) {
+            name = names;
+            for (k = 0; k < nameCount; k++) {
+                size = fn_8035F214(data, length);
+                if (size < 0) {
+                    return;
+                }
+                sprintf(text, "%s%d", name, j);
+                fn_8035D538(server, text, data);
+                data += size;
+                length -= size;
+                name += strlen(name) + 1;
+            }
+        }
+    }
+}
+
+// TODO Name: reads one of the parts of an answer that does not fit in one packet
+void fn_8035DC34(Unk8035D660 *server, const char *data, s32 length) {
+    char text[128];
+    const char *name;
+    const char *value;
+    s32 size;
+    s32 type;
+    s32 index;
+    u32 part;
+    BOOL isLast = FALSE;
+
+    if (*data == '\0') {
+        return;
+    }
+    size = fn_8035F214(data, length);
+    if (size < 0) {
+        return;
+    }
+    name = data;
+    data += size;
+    length -= size;
+    if (strncasecmp("splitnum", name, strlen("splitnum")) != 0) {
+        return;
+    }
+    if (length < 1) {
+        return;
+    }
+    part = (u8)*data;
+    data++;
+    length--;
+    if ((part & 0x80) == 0x80) {
+        isLast = TRUE;
+        part ^= 0x80;
+    }
+    if (part > 7) {
+        return;
+    }
+    if (isLast == TRUE) {
+        server->_28 |= (char)(0xFF << part);
+    } else {
+        server->_28 |= 1 << part;
+    }
+    if (length < 1) {
+        return;
+    }
+    while (length > 0) {
+        type = *data;
+        data++;
+        length--;
+        if (type < 0 || type > 2) {
+            return;
+        }
+        while (*data != '\0') {
+            size = fn_8035F214(data, length);
+            if (size < 0) {
+                return;
+            }
+            name = data;
+            data += size;
+            length -= size;
+            if (type == 0) {
+                size = fn_8035F214(data, length);
+                if (size < 0) {
+                    return;
+                }
+                value = data;
+                data += size;
+                length -= size;
+                fn_8035D538(server, name, value);
+            } else {
+                if (length < 1) {
+                    return;
+                }
+                index = *data;
+                data++;
+                length--;
+                while (*data != '\0') {
+                    size = fn_8035F214(data, length);
+                    if (size < 0) {
+                        return;
+                    }
+                    value = data;
+                    data += size;
+                    length -= size;
+                    sprintf(text, "%s%d", name, index);
+                    fn_8035D538(server, text, value);
+                    index++;
+                }
+                if (length > 0) {
+                    data++;
+                    length--;
+                }
+            }
+        }
+        if (length > 0) {
+            if (*data != '\0') {
+                return;
+            }
+            data++;
+            length--;
+        }
+    }
 }
 
 // TODO Name: gives back the two strings of a key

@@ -906,7 +906,7 @@ void fn_8032FF1C(s32 error, const char *message, void *);
 void fn_8032FF84(u32 address, u16 port, void *);
 void fn_8032FFE4(s32 cookie, void *);
 void fn_803300D0(char *data, s32 length, void *);
-void fn_80330288(s32 state);
+void fn_80330288(s32 state, void *);
 void fn_803302A0(s32 result, s32 socket, SOSockAddrIn *address, void *param);
 BOOL fn_80330B0C(u16 type, u8 aid, const void *data, s32 size);
 s32 fn_80330D88(u8 aid, void *data, s32 size);

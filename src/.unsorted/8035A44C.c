@@ -14,7 +14,7 @@
 extern char lbl_806211E8[2][22];
 extern s32 lbl_806403F0;        // buffer that fn_8035A44C used last
 extern u8 lbl_80621218[0x200];  // what fn_8035A5CC receives
-extern const u8 lbl_8063E768[]; // six bytes that start the messages of the NAT negotiation
+extern u8 lbl_8063E768[]; // six bytes that start the messages of the NAT negotiation
 extern BOOL lbl_8064040C;       // whether the answer 1 came
 extern BOOL lbl_80640408;       // whether the answer 2 came
 extern BOOL lbl_80640404;       // whether the answer 3 came
