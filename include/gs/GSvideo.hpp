@@ -159,7 +159,7 @@ public:
         mClearColor.a = a;
     }
 
-    u8 get_7a() {
+    u8 get_7a() const {
         return _7a;
     }
 

@@ -972,11 +972,7 @@ void GSmovieModule::fn_80236AE4(GScamera *camera) {
     bool first;
     bool viewportChanged;
     bool drawn;
-    if (!GSrenderTarget::getActiveTarget()) {
-        pass = 0;
-    } else {
-        pass = GSrenderTarget::getActiveTarget()->fn_getCurrentKey();
-    }
+    pass = GSrenderTarget::getActiveKey();
 
     player = sPlayers;
     first = true;

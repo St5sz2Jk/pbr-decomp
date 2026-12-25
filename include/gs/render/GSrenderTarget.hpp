@@ -72,8 +72,8 @@ public:
     // TODO Name; the key format read back by fn_8023B3B8
     u32 fn_getCurrentKey() const {
         if (_14) {
-            u32 key = (mId << 16) | (_14->_0->get_0() << 8);
-            key |= _14->_4->getId();
+            u32 key = _14->_0->get_0();
+            key = (mId << 16) | (key << 8) | _14->_4->getId();
             return key;
         }
         return 0;

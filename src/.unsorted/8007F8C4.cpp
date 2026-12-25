@@ -1351,6 +1351,8 @@ void fn_8008347C(const Unk803FB978 *links) {
 // TODO Does not match yet: the same load as in fn_80081308, and state 50 swaps r30 and r31 (0x6710 bytes instead of
 // 0x6708).
 void fn_800834E0(f32 deltaTime) {
+    s32 index;
+
     if (GSrender::sInstance->getHomeMenuActive() || GSrender::sInstance->_unkCondition1()) {
         return;
     }
@@ -2915,7 +2917,7 @@ void fn_800834E0(f32 deltaTime) {
             }
             lbl_8063ECEC = lbl_8063ECE8 & 0xFFFF;
             if (!lbl_8063ED23 && (lbl_8063ECE8 & 0x4000)) {
-                s32 index = (lbl_8063ECE8 & 0xF) - 1;
+                index = (lbl_8063ECE8 & 0xF) - 1;
                 if (lbl_8063ED48 != lbl_8063ED18) {
                     lbl_8063ECE2 = 103;
                 } else if (!lbl_8047AAF8[index]) {
@@ -2937,7 +2939,7 @@ void fn_800834E0(f32 deltaTime) {
                 }
             } else if (lbl_8063ECE8 & 0x80000000) {
                 if (!lbl_8063ED23) {
-                    s32 index = (lbl_8063ECE8 & 0xF) - 1;
+                    index = (lbl_8063ECE8 & 0xF) - 1;
                     if (lbl_8063ED40 > index && index < 20 && index < 6) {
                         lbl_8063EDE4 = index + 6;
                         fn_80253DB0(lbl_8047AA88[6], (u16)lbl_8063EDE4, 0);
