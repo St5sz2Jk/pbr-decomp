@@ -153,7 +153,7 @@ void fn_80243890(GSinputUnkStruct3 *param1);
 void fn_802438AC(GSinputUnkStruct3 *param1, u32 buttons, u32 buttonsDown, f32 param4);
 GScontrolStick *fn_80243A18(GScontrolStick *param1);
 void fn_80243A48(GScontrolStick *param1);
-void fn_80243A7C(GScontrolStick *param1, GSvec2 *param2);
+void fn_80243A7C(GScontrolStick *param1, const GSvec2 *param2);
 
 GSinputManager *getInputManager();
 GSinputDevice *getDevice(s32 channel);

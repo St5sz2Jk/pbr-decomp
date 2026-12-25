@@ -773,7 +773,7 @@ static inline BOOL isEnded(const char *text, s32 length) {
 }
 
 // TODO Name: handles a message
-void fn_8034F81C(Unk8034E5C0 *server, char *data, s32 length, const SOSockAddrIn *address) {
+void fn_8034F81C(Unk8034E5C0 *server, char *data, s32 length, SOSockAddrIn *address) {
     Unk8034E714 message;
     char type;
     char *id;

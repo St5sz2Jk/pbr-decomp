@@ -14,7 +14,7 @@
 extern GSmtx lbl_804932B0;
 
 // TODO Name: gives all points the same color
-void Unk80213694::fn_80213694(const GScolor<u8> &color, u32) {
+void Unk80213694::fn_80213694(const GXColor &color, u32) {
     s32 x;
     s32 y;
     s32 columns;
@@ -876,7 +876,7 @@ BOOL fn_80216ED8(GSmtx *mtx, const GSvec *from, GSvec *to) {
 }
 
 // TODO Name: sets the matrix from the one of the parent; the surface can turn to a camera at a distance
-void Unk80213694::fn_80217018(f32 distance, const GSmtx *mtx) {
+void Unk80213694::fn_80217018(f32 distance, GSmtx *mtx) {
     GSvec translation;
     GSvec scale;
     translation.x = mtx->mMatrix[0][3];

@@ -121,7 +121,7 @@ public:
     }
 
     // TODO Names
-    void fn_80213694(const GScolor<u8> &color, u32);
+    void fn_80213694(const GXColor &color, u32);
     void fn_802137F4(f32 alpha, BOOL hasAlpha, s32 blend, u32);
     void fn_80214804(f32 alpha, BOOL byRow, const u8 *colors, s32 blend, u32);
     BOOL fn_80214AC4(BOOL hasGrid,
@@ -184,7 +184,7 @@ public:
     BOOL
     fn_802165DC(s32 index, u32 hasColumns, const f32 *columns, const f32 *rows, u32 hasOffsets, const f32 *offsets);
     BOOL fn_802168CC(f32 s, f32 t, s32 index, const GSmtx *mtx, BOOL keep);
-    void fn_80217018(f32 distance, const GSmtx *mtx);
+    void fn_80217018(f32 distance, GSmtx *mtx);
     BOOL fn_80217294(f32 distance, const GSmtx *mtx0, const GSmtx *mtx1, const GSmtx *mtx2, BOOL arg4);
     BOOL fn_802177FC(f32 s, f32 t, f32 distance, const GSmtx *mtx0, const GSmtx *mtx1, const GSmtx *mtx2);
     BOOL fn_80218184(u32 arg0, u32 arg1); // the arguments are not used

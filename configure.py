@@ -1517,7 +1517,7 @@ config.libs = [
             Object(Matching, ".unsorted/80349E08.c", extra_cflags=["-lang=c99", "-inline auto"]),
             Object(Matching, ".unsorted/8034CFB8.c", extra_cflags=["-lang=c99", "-inline auto"]),
             Object(Matching, ".unsorted/8034DB4C.c", extra_cflags=["-lang=c99", "-inline auto"]),
-            Object(NonMatching, ".unsorted/8034DE38.c", extra_cflags=["-lang=c99", "-inline auto"]),
+            Object(Matching, ".unsorted/8034DE38.c", extra_cflags=["-lang=c99", "-inline auto"]),
             Object(Matching, ".unsorted/803507CC.c", extra_cflags=["-lang=c99", "-inline auto"]),
             Object(Matching, ".unsorted/803507F4.c", extra_cflags=["-lang=c99", "-inline auto"]),
             Object(Matching, ".unsorted/803511C4.c", extra_cflags=["-lang=c99", "-inline auto"]),

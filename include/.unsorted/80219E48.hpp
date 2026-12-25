@@ -82,7 +82,7 @@ public:
     void fn_8021B534(s32 user, u32 pass);
     s32 fn_8021BBE4();
     void fn_8021BE4C(s32 user);
-    u32 fn_8021BE68(f32 time, f32 *frame);
+    u32 fn_8021BE68(f32 time, f32 *frame) const;
     u32 fn_8021BF78();
     u32 fn_8021BF80();
     void fn_8021BF88();

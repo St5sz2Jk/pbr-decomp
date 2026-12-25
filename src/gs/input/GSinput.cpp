@@ -124,9 +124,7 @@ void GSinput::fn_80243A48(GScontrolStick *param1) {
     param1->mCurrentPos.y = 0.0f;
 }
 
-// TODO: matches 100% with `GSvec2 *__restrict targetPos` and `_8 = 0` moved
-// above the mTargetPos copy; unclear whether GS used __restrict.
-void GSinput::fn_80243A7C(GScontrolStick *param1, GSvec2 *targetPos) {
+void GSinput::fn_80243A7C(GScontrolStick *param1, const GSvec2 *targetPos) {
     // Never read after this
     GSvec2 var1;
     var1 = param1->mTargetPos;
@@ -138,8 +136,8 @@ void GSinput::fn_80243A7C(GScontrolStick *param1, GSvec2 *targetPos) {
         var1.y = -var1.y;
     }
 
-    param1->mPosDelta.x = targetPos->x - param1->mCurrentPos.x;
-    param1->mPosDelta.y = targetPos->y - param1->mCurrentPos.y;
+    param1->mPosDelta = *targetPos;
+    param1->mPosDelta -= param1->mCurrentPos;
 
     if (param1->_4 == 0) {
         param1->mPosDelta *= 1.0f / ensure_nonzero(param1->mNumSteps);
@@ -147,8 +145,8 @@ void GSinput::fn_80243A7C(GScontrolStick *param1, GSvec2 *targetPos) {
         param1->mPosDelta *= 1.0f / ensure_nonzero(param1->mNumSteps / 4.0f);
     }
 
-    param1->mTargetPos = *targetPos;
     param1->_8 = 0;
+    param1->mTargetPos = *targetPos;
     param1->mCurrentPos += param1->mPosDelta;
 
     if (param1->_4 == 1 && ++param1->_8 < param1->mNumSteps) {

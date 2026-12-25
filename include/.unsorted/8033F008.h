@@ -2104,7 +2104,7 @@ void fn_8034EEB4(Unk8034E5C0 *server, Unk8034E714 *message, Unk8034EEB4Type type
 BOOL fn_8034F1C8(Unk8034E5C0 *server, Unk8034E714 *message, Unk8034F1C8 *state);
 void fn_8034F518(Unk8034E5C0 *server, Unk8034E714 *message, const u8 *data, s32 length, const SOSockAddrIn *address);
 void fn_8034F6D8(Unk8034E5C0 *server, char *data, s32 length);
-void fn_8034F81C(Unk8034E5C0 *server, char *message, s32 length, const SOSockAddrIn *address);
+void fn_8034F81C(Unk8034E5C0 *server, char *message, s32 length, SOSockAddrIn *address);
 void fn_80350018(Unk8034E5C0 *server);
 void fn_8035008C(Unk8034E5C0 *server, Unk8035008CType type);
 void fn_803507CC(s32 key, const char *name);

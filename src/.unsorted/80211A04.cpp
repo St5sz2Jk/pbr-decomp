@@ -69,8 +69,8 @@ f32 fn_80211B44(s32 count, const Unk80211A04Key *keys, f32 time) {
 }
 
 // TODO Name: the color of the surface
-GScolor<u8> Unk80211A04::fn_80211C24(const Unk80211A04Frame *frame, const Unk80211A04Frame *next, f32 t) {
-    GScolor<u8> result;
+GXColor Unk80211A04::fn_80211C24(const Unk80211A04Frame *frame, const Unk80211A04Frame *next, f32 t) {
+    GXColor result;
     f32 channels[4];
     const u8 *color = (const u8 *)&frame->mColor;
     const u8 *nextColor = (const u8 *)&next->mColor;

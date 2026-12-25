@@ -119,7 +119,7 @@ public:
 
     // TODO Names
     BOOL fn_80211A04(f32 time, Unk80211A04Frame **frame, Unk80211A04Frame **next, f32 *t);
-    GScolor<u8> fn_80211C24(const Unk80211A04Frame *frame, const Unk80211A04Frame *next, f32 t);
+    GXColor fn_80211C24(const Unk80211A04Frame *frame, const Unk80211A04Frame *next, f32 t);
     f32 fn_80211DC4(const Unk80211A04Frame *frame, const Unk80211A04Frame *next, f32 t);
     BOOL fn_80211E6C(f32 *width, f32 *height, const Unk80211A04Frame *frame, const Unk80211A04Frame *next, f32 t);
     BOOL fn_80211F78(f32 *angle, f32 *angle2, const Unk80211A04Frame *frame, const Unk80211A04Frame *next, f32 t);

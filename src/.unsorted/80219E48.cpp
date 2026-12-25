@@ -560,7 +560,8 @@ void Unk80219E48::fn_8021AA88(f32 time, s32 user) {
         if (!data->_9) {
             if (animation->_13 == 1) {
                 if (!animation->_14) {
-                    surface->fn_80213694(element->fn_80211C24(frame, next, t), 1);
+                    GXColor color = element->fn_80211C24(frame, next, t);
+                    surface->fn_80213694(color, 1);
                 } else {
                     f32 alpha = element->fn_80211DC4(frame, next, t);
                     element->fn_80212D5C(&byRow, mColors, frame, next, t);
@@ -602,7 +603,6 @@ static inline bool isTurned(const Unk80213694Data *data) {
     return data->_CD >= 1 && data->_CD <= 3;
 }
 void Unk80219E48::fn_8021B534(s32 user, u32) {
-    s32 i;
     if (!mLoaded) {
         return;
     }
@@ -612,6 +612,7 @@ void Unk80219E48::fn_8021B534(s32 user, u32) {
     f32 distance = 0.1f;
     GSrender *render = GSrender::sInstance;
     GSmtx *view = &render->getModelViewStack()->top()->mPosMtx;
+    s32 i;
     if (view == NULL) {
         return;
     }
@@ -637,7 +638,8 @@ void Unk80219E48::fn_8021B534(s32 user, u32) {
             }
             if (animation->_13 == 1) {
                 if (!animation->_14) {
-                    surface->fn_80213694(element->fn_80211C24(frame, next, t), 0);
+                    GXColor color = element->fn_80211C24(frame, next, t);
+                    surface->fn_80213694(color, 0);
                 } else {
                     u8 byRow;
                     f32 alpha = element->fn_80211DC4(frame, next, t);
@@ -758,7 +760,7 @@ void Unk80219E48::fn_8021BE4C(s32 user) {
 }
 
 // TODO Name: the frame at a time
-u32 Unk80219E48::fn_8021BE68(f32 time, f32 *frame) {
+u32 Unk80219E48::fn_8021BE68(f32 time, f32 *frame) const {
     if (mAnimations == NULL) {
         *frame = 0.0f;
         return 0;
