@@ -491,7 +491,43 @@ void Window::DrawFrame(const math::VEC2& rBase, const Frame& rFrame,
     detail::DrawQuad(point, size, 1, texCoords,                                \
                      useVtxColor ? vtxColors : NULL, alpha);
 
-    DRAW_FRAME(LT, TEXTUREFLIP_NONE);
+    // From doldecomp/forecast (CC0): the first corner does not use
+    // GetLTTexCoord, which DrawFrame4 and DrawFrame8 do use. The values of the
+    // corner are kept in locals here.
+    GetLTFrameSize(&point, &size, rBase, mSize, rFrameSize);
+    {
+        u8 left;
+        u8 top;
+        int iy;
+        int ix;
+
+        const TextureFlipInfo& rInfo = GetTexutreFlipInfo(TEXTUREFLIP_NONE);
+        math::VEC2* pTexCoords = texCoords[0];
+
+        ix = rInfo.idx[FLIPINDEX_X];
+        iy = rInfo.idx[FLIPINDEX_Y];
+
+        f32 texHeight = texSize.height;
+        f32 texWidth = texSize.width;
+        math::VEC2 texSizeVec(texWidth, texHeight);
+
+        left = rInfo.coords[VERTEXCOLOR_LT][ix];
+        top = rInfo.coords[VERTEXCOLOR_LT][iy];
+
+        // clang-format off
+        pTexCoords[VERTEXCOLOR_LT][ix] = pTexCoords[VERTEXCOLOR_LB][ix] = left;
+        pTexCoords[VERTEXCOLOR_LT][iy] = pTexCoords[VERTEXCOLOR_RT][iy] = top;
+
+        pTexCoords[VERTEXCOLOR_RB][ix] = pTexCoords[VERTEXCOLOR_RT][ix] =
+            left + size.width / ((rInfo.coords[VERTEXCOLOR_RT][ix] - left) * texSizeVec[ix]);
+
+        pTexCoords[VERTEXCOLOR_RB][iy] = pTexCoords[VERTEXCOLOR_LB][iy] =
+            top + size.height / ((rInfo.coords[VERTEXCOLOR_LB][iy] - top) * texSizeVec[iy]);
+        // clang-format on
+    }
+    detail::DrawQuad(point, size, 1, texCoords,
+                     useVtxColor ? vtxColors : NULL, alpha);
+
     DRAW_FRAME(RT, TEXTUREFLIP_H);
     DRAW_FRAME(RB, TEXTUREFLIP_180);
     DRAW_FRAME(LB, TEXTUREFLIP_V);
