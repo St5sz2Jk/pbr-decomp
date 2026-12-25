@@ -33,12 +33,12 @@
 #define EFFECT_FILE_MAGIC 0x1F056DA
 #define EFFECT_FILE_VERSION 0x30009
 
-extern GSvec lbl_8049362C;                 // zero
-extern _UnkParticleStruct_1 *lbl_8063F4B0; // the particle effect that is updated
-extern bool lbl_8063F4B4;                  // something was drawn
-extern Unk8020CA38Spawn *lbl_8063F4B8;     // the values for the new particles
-extern u16 lbl_8063F4BC;                   // how many there are
-extern _UnkParticleStruct_1 *lbl_8063F4C0; // the effect that needs the most
+extern GSvec lbl_8049362C;          // zero
+_UnkParticleStruct_1 *lbl_8063F4B0; // the particle effect that is updated
+bool lbl_8063F4B4;                  // something was drawn
+Unk8020CA38Spawn *lbl_8063F4B8;     // the values for the new particles
+u16 lbl_8063F4BC;                   // how many there are
+_UnkParticleStruct_1 *lbl_8063F4C0; // the effect that needs the most
 
 static inline f32 randomFloat() {
     u32 *seed = GSmath::getRandSeed();
@@ -490,14 +490,25 @@ void fn_80206CB8(_UnkParticleStruct_1 *effect) {
     }
 }
 
+// TODO Name; moves a pointer past a number of elements
+template <typename T>
+static inline void skip(T *&ptr, u32 count) {
+    while (count-- != 0) {
+        ptr++;
+    }
+}
+
 // Prepares a file that was loaded.
 void *fn_80206D8C(void *arg0) {
+    Unk80206DF4File *cursor = (Unk80206DF4File *)arg0;
     if (arg0 == NULL) {
         return NULL;
     }
-    Unk80206DF4File *file = (Unk80206DF4File *)arg0;
-    Unk80206DF4Entry *entries = (Unk80206DF4Entry *)(file + 1);
-    if (fn_80205954(file, entries, (Unk802068D0Node *)(entries + file->mCount), file)) {
+    Unk80206DF4File *file = cursor;
+    Unk80206DF4File *base = cursor;
+    skip(cursor, 1);
+    Unk80206DF4Entry *entries = (Unk80206DF4Entry *)cursor;
+    if (fn_80205954(file, entries, (Unk802068D0Node *)(entries + file->mCount), base)) {
         return file;
     }
     return NULL;
