@@ -198,6 +198,7 @@ cflags_includes = [
     "-i libs/RevoEX/include",
     "-i libs/MetroTRK/include",
     "-i libs/nw4r/include",
+    "-i libs/homebuttonMiniLib/include",
     f"-i build/{config.version}/include",
 ]
 
@@ -407,6 +408,13 @@ def Nw4rLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
         "progress_category": "sdk",
         "objects": objects,
         "src_dir": "libs/nw4r/src",
+    }
+
+
+def HBMLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
+    return {
+        **Nw4rLib(lib_name, objects),
+        "src_dir": "libs/homebuttonMiniLib/src",
     }
 
 
@@ -1007,6 +1015,17 @@ config.libs = [
             Object(Matching, "lyt/lyt_common.cpp"),
         ],
     ),
+    HBMLib(
+        "homebuttonMiniLib",
+        [
+            Object(Matching, "HBMBase.cpp"),
+            Object(Matching, "HBMAnmController.cpp"),
+            Object(Matching, "HBMFrameController.cpp"),
+            Object(Matching, "HBMGUIManager.cpp"),
+            Object(Matching, "HBMController.cpp"),
+            Object(Matching, "HBMRemoteSpk.cpp"),
+        ],
+    ),
     {
         "lib": "game",
         "mw_version": config.linker_version,
@@ -1347,7 +1366,6 @@ config.libs = [
             Object(Matching, ".unsorted/802674CC.cpp"),
             Object(Matching, ".unsorted/8038F1CC.cpp"),
             Object(NonMatching, ".unsorted/8038F424.cpp"),
-            Object(NonMatching, ".unsorted/8039A068.cpp"),
             Object(NonMatching, ".unsorted/8026BB40.cpp"),
             Object(Matching, ".unsorted/8026FC14.cpp"),
             Object(Matching, ".unsorted/80272BCC.cpp"),

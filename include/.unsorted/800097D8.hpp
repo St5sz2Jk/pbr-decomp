@@ -1,7 +1,6 @@
 #pragma once
 
-#include ".unsorted/8039A068.hpp"
-
+#include <homebuttonMiniLib/HBMApi.h>
 #include <revolution/mem.h>
 #include <revolution/os.h>
 #include <revolution/tpl.h>
@@ -32,8 +31,8 @@ struct Unk800097D8 {
     /* 0x14 */ u8 _14;     // alpha of the icon
     /* 0x18 */ f32 _18;    // volume of the group 2 before the menu opened
     /* 0x1C */ TPLPalette *_1C;
-    /* 0x20 */ Unk80009E04 _20;
-    /* 0x60 */ Unk8039A258 _60[WPAD_MAX_CONTROLLERS];
+    /* 0x20 */ HBMDataInfo _20;
+    /* 0x60 */ HBMControllerData _60;
     /* 0xA0 */ MEMAllocator _A0;
     /* 0xB0 */ s32 _B0[WPAD_MAX_CONTROLLERS]; // WPADProbe results
     /* 0xC0 */ u32 _C0[WPAD_MAX_CONTROLLERS]; // WPAD device types
@@ -52,9 +51,9 @@ void fn_80009A78(Unk800097D8 *obj);
 void fn_80009B44(Unk800097D8 *obj, u8 alpha);
 u8 fn_80009D78(Unk800097D8 *obj);
 u8 fn_80009D94(Unk800097D8 *obj);
-s32 fn_80009DB0(s32 arg0, s32 arg1);
+int fn_80009DB0(int arg0, int arg1);
 void fn_80009DC8(Unk800097D8 *obj);
-void fn_80009E04(Unk800097D8 *obj, Unk80009E04 *info);
+void fn_80009E04(Unk800097D8 *obj, HBMDataInfo *info);
 void fn_8000A008(Unk800097D8 *obj);
 void fn_8000A060(Unk800097D8 *obj);
 void fn_8000A0F0(Unk800097D8 *obj);

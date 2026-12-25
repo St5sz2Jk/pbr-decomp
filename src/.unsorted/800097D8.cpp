@@ -115,7 +115,7 @@ Unk800097D8::Unk800097D8() {
     _0C = 0;
     _D0 = NULL;
     memset(&_20, 0, sizeof(_20));
-    memset(_60, 0, sizeof(_60));
+    memset(&_60, 0, sizeof(_60));
     fn_80009DC8(this);
 }
 
@@ -205,7 +205,7 @@ u8 fn_80009D94(Unk800097D8 *obj) {
 }
 
 // TODO Name: sound callback of the menu. It only keeps its second argument.
-s32 fn_80009DB0(s32, s32 arg1) {
+int fn_80009DB0(int, int arg1) {
     if (lbl_8063E930 != NULL) {
         lbl_8063E930->_0D = arg1;
     }
@@ -215,18 +215,18 @@ s32 fn_80009DB0(s32, s32 arg1) {
 // TODO Name: clears the position and the device type of each controller.
 void fn_80009DC8(Unk800097D8 *obj) {
     for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
-        obj->_60[i]._4 = 0.f;
-        obj->_60[i]._8 = 0.f;
-        obj->_60[i]._C = 0;
+        obj->_60.wiiCon[i].pos.x = 0.f;
+        obj->_60.wiiCon[i].pos.y = 0.f;
+        obj->_60.wiiCon[i].use_devtype = 0;
     }
 }
 
 // TODO Name: loads the files of the menu in the console language, and the icon.
-void fn_80009E04(Unk800097D8 *obj, Unk80009E04 *info) {
+void fn_80009E04(Unk800097D8 *obj, HBMDataInfo *info) {
     char path[32];
     strcpy(path, lbl_803FB718);
-    info->_1C = SCGetLanguage();
-    switch (info->_1C) {
+    info->region = SCGetLanguage();
+    switch (info->region) {
         case SC_LANG_JAPANESE: strcat(path, "/homeBtn.arc"); break;
         case SC_LANG_ENGLISH:  strcat(path, "/homeBtn_ENG.arc"); break;
         case SC_LANG_GERMAN:   strcat(path, "/homeBtn_GER.arc"); break;
@@ -235,26 +235,26 @@ void fn_80009E04(Unk800097D8 *obj, Unk80009E04 *info) {
         case SC_LANG_ITALIAN:  strcat(path, "/homeBtn_ITA.arc"); break;
         case SC_LANG_DUTCH:    strcat(path, "/homeBtn_NED.arc"); break;
         default:
-            info->_1C = SC_LANG_JAPANESE;
+            info->region = SC_LANG_JAPANESE;
             strcat(path, "/homeBtn.arc");
             break;
     }
-    info->_00 = GSfile::loadFileOnHeap(path, gUnkHeap2, NULL);
+    info->layoutBuf = GSfile::loadFileOnHeap(path, gUnkHeap2, NULL);
     strcpy(path, lbl_803FB718);
     strcat(path, "/SpeakerSe.arc");
-    info->_04 = GSfile::loadFileOnHeap(path, gUnkHeap2, NULL);
+    info->spkSeBuf = GSfile::loadFileOnHeap(path, gUnkHeap2, NULL);
     strcpy(path, lbl_803FB718);
     strcat(path, "/home.csv");
-    info->_08 = GSfile::loadFileOnHeap(path, gUnkHeap2, NULL);
+    info->msgBuf = GSfile::loadFileOnHeap(path, gUnkHeap2, NULL);
     strcpy(path, lbl_803FB718);
     strcat(path, "/config.txt");
-    info->_0C = GSfile::loadFileOnHeap(path, gUnkHeap2, NULL);
-    info->_14 = fn_80009DB0;
-    info->_18 = 0;
-    info->_20 = 0;
-    info->_34 = 1.3f;
-    info->_38 = 1.f;
-    info->_30 = 1.f;
+    info->configBuf = GSfile::loadFileOnHeap(path, gUnkHeap2, NULL);
+    info->sound_callback = fn_80009DB0;
+    info->backFlag = 0;
+    info->cursor = 0;
+    info->adjust.x = 1.3f;
+    info->adjust.y = 1.f;
+    info->frameDelta = 1.f;
     strcpy(path, lbl_803FB718);
     strcat(path, "/homeBtnIcon.tpl");
     obj->_1C = (TPLPalette *)GSfile::loadFileOnHeap(path, gUnkHeap2, NULL);
@@ -267,7 +267,7 @@ void fn_8000A008(Unk800097D8 *) {
     strcpy(path, lbl_803FB728);
     strcat(path, "/HomeButtonSe.brsar");
     void *buffer = GSmem::allocFromHeapAndClear(gUnkHeap2, 0x80000);
-    fn_8039A408(path, buffer, 0x80000);
+    HBMCreateSound(path, buffer, 0x80000);
 }
 
 // TODO Name: loads and creates the menu.
@@ -277,12 +277,12 @@ void fn_8000A060(Unk800097D8 *obj) {
     }
     fn_80009E04(obj, &obj->_20);
     MEMInitAllocatorForExpHeap(&obj->_A0, gUnkHeap2, 32);
-    obj->_20._10 = NULL;
-    obj->_20._3C = &obj->_A0;
-    obj->_20._2C = 0;
-    fn_8039A080(&obj->_20);
+    obj->_20.mem = NULL;
+    obj->_20.pAllocator = &obj->_A0;
+    obj->_20.memSize = 0;
+    HBMCreate(&obj->_20);
     fn_8000A008(obj);
-    fn_8039A3E8(obj->_02);
+    HBMSetAdjustFlag(obj->_02);
     obj->_00 = 1;
 }
 
@@ -303,39 +303,39 @@ void fn_8000A0F0(Unk800097D8 *obj) {
         if (device != NULL) {
             obj->_B0[i] = WPADProbe(i, &obj->_C0[i]);
             if (obj->_B0[i] == WPAD_ERR_NONE || obj->_B0[i] == WPAD_ERR_BUSY || obj->_B0[i] == WPAD_ERR_TRANSFER) {
-                obj->_60[i]._0 = device->mSamplingBufs;
+                obj->_60.wiiCon[i].kpad = device->mSamplingBufs;
             } else {
-                obj->_60[i]._0 = NULL;
+                obj->_60.wiiCon[i].kpad = NULL;
             }
         }
     }
     if (obj->_07) {
         obj->_07 = 0;
-        fn_8039A3F4();
+        HBMStartBlackOut();
     }
     if (obj->_01) {
         for (i = 0; i < deviceCount; i++) {
             GSinputDevice *device = GSinput::getDevice(i);
-            if (device != NULL && device->mLastError == 0 && device->mDataSetsRead > 0 && obj->_60[i]._0 != NULL &&
-                obj->_60[i]._C == WPAD_DEV_CLASSIC) {
-                obj->_60[i]._C = 0;
+            if (device != NULL && device->mLastError == 0 && device->mDataSetsRead > 0 &&
+                obj->_60.wiiCon[i].kpad != NULL && obj->_60.wiiCon[i].use_devtype == WPAD_DEV_CLASSIC) {
+                obj->_60.wiiCon[i].use_devtype = 0;
             }
         }
-        if (fn_8039A258(obj->_60) >= 0) {
-            s32 button = fn_8039A3C8();
-            fn_8039A3FC();
+        if (HBMCalc(&obj->_60) >= 0) {
+            s32 button = HBMGetSelectBtnNum();
+            HBMIsReassignedControllers();
             if (obj->_D0 != NULL) {
-                obj->_D0->fn_80116358(button, fn_8039A3FC() != 0);
+                obj->_D0->fn_80116358(button, HBMIsReassignedControllers() != 0);
             }
             switch (button) {
-                case 1:
-                case 2:
-                    fn_8039A4EC();
+                case HBM_SELECT_BTN1:
+                case HBM_SELECT_BTN2:
+                    HBMDeleteSound();
                     if (obj->_06) {
                         obj->_01 = 0;
                         fn_80007338();
                     } else {
-                        fn_8039A1A8();
+                        HBMDelete();
                         GSinput::fn_802448BC();
                         GSfile::disableAsyncCallbacks();
                         OSSetIdleFunction(NULL, NULL, NULL, 0);
@@ -343,7 +343,7 @@ void fn_8000A0F0(Unk800097D8 *obj) {
                         nw4r::snd::SoundSystem::WaitForResetReady();
                         AIRegisterDMACallback(NULL);
                         GSrender::sInstance->fn_802310C0();
-                        if (button == 1) {
+                        if (button == HBM_SELECT_BTN1) {
                             OSReturnToMenu();
                         } else {
                             OSRestart(0);
@@ -374,7 +374,7 @@ void fn_8000A0F0(Unk800097D8 *obj) {
             }
             obj->_01 = 0;
         }
-        fn_8039A520();
+        HBMUpdateSound();
         return;
     }
     for (i = 0; i < deviceCount; i++) {
@@ -391,7 +391,7 @@ void fn_8000A0F0(Unk800097D8 *obj) {
                         obj->_0C = 1;
                     }
                 } else {
-                    obj->_60[i]._C = obj->_60[i]._0->dev_type;
+                    obj->_60.wiiCon[i].use_devtype = obj->_60.wiiCon[i].kpad->dev_type;
                     if (obj->_D0 != NULL) {
                         obj->_D0->fn_80116344(i);
                     }
@@ -403,7 +403,7 @@ void fn_8000A0F0(Unk800097D8 *obj) {
                     fn_8000705C();
                     obj->_08 = GSinput::getDevice(0)->mEnabled;
                     GSinputManager::sInstance->enableAllChannels();
-                    fn_8039A22C();
+                    HBMInit();
                     obj->_01 = 1;
                     GSfile::setErrorCallbacks(NULL, NULL);
                     return;
@@ -425,7 +425,7 @@ void fn_8000A54C(Unk800097D8 *obj) {
         PSMTXIdentity(view);
         GXLoadPosMtxImm(view, GX_PNMTX1);
         fn_80009A78(obj);
-        fn_8039A29C();
+        HBMDraw();
         GSrender::sInstance->fn_8023A95C();
     } else if (obj->_0C) {
         fn_800099EC(obj, obj->_02);

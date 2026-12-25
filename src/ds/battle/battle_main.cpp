@@ -3,7 +3,6 @@
 #include "ds/battle/battle_main.hpp"
 
 #include ".unsorted/8016A25C.hpp"
-#include ".unsorted/8039A068.hpp"
 #include "ds/DSbridge.hpp"
 #include "ds/battle/battle_common.hpp"
 #include "ds/battle/battle_constants.hpp"
