@@ -36,8 +36,10 @@ namespace GSmath {
 
 // Hermite basis functions at t: the weights of the two values and of their tangents.
 static inline void calcHermiteBasis(f32 t, f32 &h00, f32 &h01, f32 &h10, f32 &h11) {
-    f32 t2 = t * t;
-    f32 t3 = t2 * t;
+    f32 t3;
+    f32 t2;
+    t2 = t * t;
+    t3 = t2 * t;
     h11 = t3 - t2;
     h01 = t2 + t2 - t3 - h11;
     h00 = 1.f - h01;
@@ -60,7 +62,7 @@ static inline f32 getValueU16(const GSanimTrackData *track, u16 idx, u32 fracBit
     return GET_USHORT(track, idx) / (f32)(1 << fracBits);
 }
 
-// TODO: animInterpolateS8, U8, S16 and U16 differ from the original in the register of the second value index.
+// TODO: animInterpolateS8, U8 and S16 differ from the original in the register of the second value index.
 void animInterpolateS8(f32 cursor, GSanimTrackData *track, GSkeyframe *kf1, GSkeyframe *kf2, u32 fracBits) {
     u16 valueIdx = kf1->mValueIdx;
     switch (kf1->mInterpType) {
@@ -143,9 +145,8 @@ void animInterpolateU16(f32 cursor, GSanimTrackData *track, GSkeyframe *kf1, GSk
             track->mCachedUShort = value * (f32)(1 << fracBits);
         } break;
         case GS_INTERP_CUBIC: {
-            f32 t = (cursor - kf1->mTime) / (kf2->mTime - kf1->mTime);
             f32 h11, h01, h00, h10;
-            calcHermiteBasis(t, h00, h01, h10, h11);
+            calcHermiteBasis((cursor - kf1->mTime) / (kf2->mTime - kf1->mTime), h00, h01, h10, h11);
             f32 value = h00 * getValueU16(track, valueIdx, fracBits);
             value += h01 * getValueU16(track, kf2->mValueIdx, fracBits);
             value += h10 * GET_FLOAT_CONTROL(track, kf1->mControlIdxR);

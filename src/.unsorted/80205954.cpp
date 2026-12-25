@@ -594,8 +594,8 @@ BOOL fn_802070E4(_UnkParticleStruct_1 *effect) {
     sStart.mLifetime = 1.0f;
     fn_8020764C(effect);
     lbl_8063F4B0 = effect;
-    effect->_13c.set(0.0f, 0.0f, 0.0f);
     effect->_148 = (effect->_148 & 0x38) | 5;
+    effect->_13c.set(0.0f, 0.0f, 0.0f);
     Unk802078B8FC *data = (Unk802078B8FC *)effect->mNode->mData;
     if (data->mFlags & 0x2000) {
         GSrenderTarget::_unkFunc_1(GShierarchyModule::getInstance()->get_138());
