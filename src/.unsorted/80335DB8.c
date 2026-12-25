@@ -1,15 +1,12 @@
-#include ".unsorted/8031C124.hpp"
-#include ".unsorted/80336CA4.hpp"
-#include ".unsorted/8033F008.hpp"
+#include ".unsorted/80336CA4.h"
+#include ".unsorted/8033F008.h"
 
-#include <cstdlib>
-#include <cstring>
-
-extern "C" {
+#include <stdlib.h>
+#include <string.h>
 
 // TODO Makes an array.
 Unk80335EE8 *fn_80335DB8(s32 elementSize, s32 count, Unk80335DB8FreeCallback freeCallback) {
-    Unk80335EE8 *array = static_cast<Unk80335EE8 *>(fn_80339314(sizeof(Unk80335EE8)));
+    Unk80335EE8 *array = (Unk80335EE8 *)fn_80339314(sizeof(Unk80335EE8));
 
     if (count == 0) {
         count = 8;
@@ -65,7 +62,7 @@ void *fn_80335EF0(Unk80335EE8 *array, s32 index) {
     if (index < 0 || index >= array->_00) {
         return NULL;
     }
-    return static_cast<u8 *>(array->_14) + array->_08 * index;
+    return (u8 *)array->_14 + array->_08 * index;
 }
 
 // Puts an element in an array, in front of the element with that index.
@@ -95,7 +92,7 @@ static inline void *searchSorted(const void *element,
     *found = FALSE;
     while (first <= last) {
         middle = (first + last) >> 1;
-        result = compareCallback(static_cast<u8 *>(list) + middle * elementSize, element);
+        result = compareCallback((u8 *)list + middle * elementSize, element);
         if (result == 0) {
             *found = TRUE;
         }
@@ -106,7 +103,7 @@ static inline void *searchSorted(const void *element,
             last = middle - 1;
         }
     }
-    return static_cast<u8 *>(list) + first * elementSize;
+    return (u8 *)list + first * elementSize;
 }
 
 // Finds an element in a list, or returns NULL.
@@ -115,8 +112,8 @@ search(const void *element, void *list, s32 count, s32 elementSize, Unk80336430C
     s32 i;
 
     for (i = 0; i < count; i++) {
-        if (compareCallback(element, static_cast<u8 *>(list) + elementSize * i) == 0) {
-            return static_cast<u8 *>(list) + elementSize * i;
+        if (compareCallback(element, (u8 *)list + elementSize * i) == 0) {
+            return (u8 *)list + elementSize * i;
         }
     }
     return NULL;
@@ -132,9 +129,9 @@ void fn_80335F20(Unk80335EE8 *array, const void *element) {
 // TODO Adds an element to a sorted array.
 void fn_80336044(Unk80335EE8 *array, const void *element, Unk80336430CompareCallback compareCallback) {
     BOOL found;
-    u8 *place = static_cast<u8 *>(searchSorted(element, array->_14, array->_00, array->_08, compareCallback, &found));
+    u8 *place = (u8 *)searchSorted(element, array->_14, array->_00, array->_08, compareCallback, &found);
 
-    insertElement(array, element, (place - static_cast<u8 *>(array->_14)) / array->_08);
+    insertElement(array, element, (place - (u8 *)array->_14) / array->_08);
 }
 
 // TODO Takes an element out of an array without its callback.
@@ -185,7 +182,7 @@ s32 fn_80336430(Unk80335EE8 *array,
         place = search(element, fn_80335EF0(array, firstIndex), array->_00 - firstIndex, array->_08, compareCallback);
     }
     if (place != NULL && found) {
-        return (static_cast<u8 *>(place) - static_cast<u8 *>(array->_14)) / array->_08;
+        return ((u8 *)place - (u8 *)array->_14) / array->_08;
     }
     return -1;
 }
@@ -222,5 +219,3 @@ void fn_80336708(Unk80335EE8 *array) {
         fn_80336270(array, i);
     }
 }
-
-} // extern "C"

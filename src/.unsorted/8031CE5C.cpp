@@ -1,6 +1,6 @@
 #include ".unsorted/8031C124.hpp"
-#include ".unsorted/80336CA4.hpp"
-#include ".unsorted/8033F008.hpp"
+#include ".unsorted/80336CA4.h"
+#include ".unsorted/8033F008.h"
 
 #include <cstring>
 

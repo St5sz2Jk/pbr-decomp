@@ -1,16 +1,22 @@
 #pragma once
 
-#include ".unsorted/8033F008.hpp"
+#include ".unsorted/8033F008.h"
 
 #include <revolution/so/SOBasic.h>
 #include <revolution/types.h>
 
+typedef struct Unk80339694Block Unk80339694Block;
+typedef struct Unk8033D5AC Unk8033D5AC;
+typedef struct Unk80610928 Unk80610928;
+typedef struct Unk80610B78 Unk80610B78;
+typedef struct Unk80610BD0 Unk80610BD0;
+
 // Errors of the functions of an Unk8033C430.
-enum Unk8033C430Error {
+typedef enum Unk8033C430Error {
     UNK_8033C430_NONE       = 0,
     UNK_8033C430_NO_POINTER = 1, // a parameter is NULL, or the number of bits is too high
     UNK_8033C430_ENDED      = 3  // data is added after the end
-};
+} Unk8033C430Error;
 
 // What fn_80339694 encrypts.
 // size: 0x80
@@ -19,6 +25,41 @@ struct Unk80339694Block {
     /* 0x01 */ u8 _01;
     /* 0x02 */ u8 _02[0x7E]; // random bytes that are not 0, a byte 0, and the data
 };
+
+// What fn_80342440 and fn_80342C80 set. The names are those of the keys they send.
+typedef enum Unk80342440Info {
+    UNK_80342440_NICK             = 0x700,
+    UNK_80342440_UNIQUENICK       = 0x701,
+    UNK_80342440_EMAIL            = 0x702,
+    UNK_80342440_PASSWORD         = 0x703,
+    UNK_80342440_FIRSTNAME        = 0x704,
+    UNK_80342440_LASTNAME         = 0x705,
+    UNK_80342440_ICQUIN           = 0x706,
+    UNK_80342440_HOMEPAGE         = 0x707,
+    UNK_80342440_ZIPCODE          = 0x708,
+    UNK_80342440_COUNTRYCODE      = 0x709,
+    UNK_80342440_BIRTHDAY         = 0x70A,
+    UNK_80342440_SEX              = 0x70B,
+    UNK_80342440_CPUBRANDID       = 0x70C,
+    UNK_80342440_CPUSPEED         = 0x70D,
+    UNK_80342440_MEMORY           = 0x70E,
+    UNK_80342440_VIDEOCARD1STRING = 0x70F,
+    UNK_80342440_VIDEOCARD1RAM    = 0x710,
+    UNK_80342440_VIDEOCARD2STRING = 0x711,
+    UNK_80342440_VIDEOCARD2RAM    = 0x712,
+    UNK_80342440_CONNECTIONID     = 0x713,
+    UNK_80342440_CONNECTIONSPEED  = 0x714,
+    UNK_80342440_HASNETWORK       = 0x715,
+    UNK_80342440_OSSTRING         = 0x716,
+    UNK_80342440_AIM              = 0x717,
+    UNK_80342440_PIC              = 0x718,
+    UNK_80342440_OCC              = 0x719,
+    UNK_80342440_IND              = 0x71A,
+    UNK_80342440_INC              = 0x71B,
+    UNK_80342440_MAR              = 0x71C,
+    UNK_80342440_CHC              = 0x71D,
+    UNK_80342440_I1               = 0x71E
+} Unk80342440Info;
 
 // Status of a friend.
 // size: 0x210
@@ -65,7 +106,9 @@ static inline u32 rotateLeft(u32 value, s32 bits) {
 }
 
 // The library is C code. 8033F008.hpp has the other prototypes of this range.
+#ifdef __cplusplus
 extern "C" {
+#endif
 void fn_80336F54(u32 *state, u8 *block);
 s32 fn_80337D40(s32 socket, s32 arg1);
 s32 fn_80337D74(s32 socket, SOSockAddrIn *address, s32 *length);
@@ -78,6 +121,8 @@ char *fn_80338F74(char *text);
 u32 fn_80339020();
 s32 fn_803394D4();
 s32 fn_80339694(const Unk80339694 *key, const u8 *data, u32 length, u8 *destination);
+char *fn_8033CDDC(const Unk8033CDDC *arg0);
+s32 fn_8033CDE4(const Unk8033CDDC *arg0);
 BOOL fn_803397B0(Unk8033BF10 *number, u32 count);
 BOOL fn_80339868(const Unk8033BF10 *number0, const Unk8033BF10 *number1, u32 *count);
 s32 fn_80339904(const u32 *words0, u32 count0, const u32 *words1, u32 count1);
@@ -127,7 +172,7 @@ Unk8033FC68Result fn_8033D06C(Unk8033DB54 **connection,
                               void *param);
 Unk8033FC68Result
 fn_8033D13C(Unk8033DB54 **connection, s32 profileId, s32 arg2, BOOL wait, Unk8033CE74Callback callback, void *param);
-Unk8033FC68Result fn_8033D21C(Unk8033DB54 **connection, s32 arg1, const char *arg2);
+Unk8033FC68Result fn_8033D21C(Unk8033DB54 **connection, Unk80342440Info info, const char *value);
 Unk8033FC68Result fn_8033D28C(Unk8033DB54 **connection, s32 profileId, const char *reason);
 Unk8033FC68Result fn_8033D3FC(Unk8033DB54 **connection, s32 profileId);
 Unk8033FC68Result fn_8033D46C(Unk8033DB54 **connection, s32 profileId);
@@ -158,11 +203,12 @@ Unk8033FC68Result fn_8034046C(Unk8033DB54 **connection,
                               const char *arg6,
                               const char *arg7,
                               s32 arg8,
-                              s32 arg9,
+                              BOOL arg9,
                               BOOL wait,
                               Unk8033CE74Callback callback,
                               void *param);
-Unk8033FC68Result fn_80342C80(Unk8033DB54 **connection, s32 arg1, const char *arg2);
+Unk8033FC68Result fn_80342440(Unk8033DB54 **connection, Unk80342440Info info, s32 value);
+Unk8033FC68Result fn_80342C80(Unk8033DB54 **connection, Unk80342440Info info, const char *value);
 Unk8033FC68Result
 fn_80343854(Unk8033DB54 **connection, s32 profileId, s32 arg2, BOOL wait, Unk8033CE74Callback callback, void *param);
 Unk8033FC68Result fn_80344C7C(Unk8033DB54 **connection);
@@ -179,4 +225,6 @@ Unk8033FC68Result fn_80345FD0(Unk8033DB54 **connection,
                               BOOL wait,
                               Unk8033CE74Callback callback,
                               void *param);
+#ifdef __cplusplus
 }
+#endif

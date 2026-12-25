@@ -1,35 +1,31 @@
-#include ".unsorted/802ED204.hpp"
-#include ".unsorted/8031C124.hpp"
-#include ".unsorted/80336CA4.hpp"
-#include ".unsorted/8033F008.hpp"
+#include ".unsorted/80336CA4.h"
+#include ".unsorted/8033F008.h"
 
-#include <cctype>
-#include <cstring>
+#include <ctype.h>
 #include <revolution/os.h>
 #include <revolution/os/OSMutex.h>
 #include <revolution/os/OSThread.h>
 #include <revolution/so/SOOption.h>
+#include <string.h>
 
 // Address of a host that fn_803380D8 asked for.
 // size: 0x14
-struct Unk803380D8 {
+typedef struct Unk803380D8 {
     /* 0x00 */ SOHostEnt _00;
     /* 0x10 */ char *_10; // name of the host
-};
+} Unk803380D8;
 
 // Element of the answer of SOGetInterfaceOpt.
 // size: 0xC
-struct Unk80610988 {
+typedef struct Unk80610988 {
     /* 0x0 */ u32 _0; // IP address
     /* 0x4 */ u32 _4;
     /* 0x8 */ u32 _8;
-};
+} Unk80610988;
 
 #define SOCKET_ERROR -1
 #define HOST_COUNT 31
 #define HOST_TRY_COUNT 15
-
-extern "C" {
 
 Unk80610928 lbl_80610928;
 extern s32 lbl_80640364;
@@ -243,7 +239,7 @@ SOHostEnt *fn_803380D8(const char *name) {
         return NULL;
     }
     if (lbl_80640358 == NULL) {
-        lbl_80640358 = static_cast<Unk803380D8 **>(allocateBlock(HOST_COUNT * sizeof(Unk803380D8 *)));
+        lbl_80640358 = (Unk803380D8 **)allocateBlock(HOST_COUNT * sizeof(Unk803380D8 *));
         memset(lbl_80640358, 0, HOST_COUNT * sizeof(Unk803380D8 *));
     }
     hash = hashHost(name);
@@ -271,19 +267,19 @@ SOHostEnt *fn_803380D8(const char *name) {
     if (host == NULL) {
         return NULL;
     }
-    lbl_80640358[hash] = static_cast<Unk803380D8 *>(allocateBlock(sizeof(Unk803380D8)));
+    lbl_80640358[hash] = (Unk803380D8 *)allocateBlock(sizeof(Unk803380D8));
     for (i = 0; host->addrList[i] != NULL; i++) {}
     lbl_80640358[hash]->_00.addrType = SO_PF_INET;
     lbl_80640358[hash]->_00.length = host->length;
     lbl_80640358[hash]->_00.name = NULL;
     lbl_80640358[hash]->_00.aliases = NULL;
-    lbl_80640358[hash]->_00.addrList = static_cast<u8 **>(allocateBlock((i + 1) * sizeof(u8 *)));
+    lbl_80640358[hash]->_00.addrList = (u8 **)allocateBlock((i + 1) * sizeof(u8 *));
     for (i = 0; host->addrList[i] != NULL; i++) {
-        lbl_80640358[hash]->_00.addrList[i] = static_cast<u8 *>(allocateBlock(host->length));
+        lbl_80640358[hash]->_00.addrList[i] = (u8 *)allocateBlock(host->length);
         memcpy(lbl_80640358[hash]->_00.addrList[i], host->addrList[i], host->length);
     }
     lbl_80640358[hash]->_00.addrList[i] = NULL;
-    lbl_80640358[hash]->_10 = static_cast<char *>(allocateBlock(strlen(name) + 1));
+    lbl_80640358[hash]->_10 = (char *)allocateBlock(strlen(name) + 1);
     strcpy(lbl_80640358[hash]->_10, name);
     return host;
 }
@@ -375,7 +371,7 @@ SOHostEnt *fn_803388DC() {
     lbl_80610938.addrType = SO_PF_INET;
     lbl_80610938.length = count;
     for (i = 0; i < count; i++) {
-        lbl_80610948[i] = reinterpret_cast<u8 *>(&lbl_80610988[i]);
+        lbl_80610948[i] = (u8 *)&lbl_80610988[i];
     }
     lbl_80610948[i] = NULL;
     lbl_80610938.addrList = lbl_80610948;
@@ -414,19 +410,19 @@ s64 fn_80338B08(s64 *time) {
 
 // A thread and its stack.
 // size: 0x320
-struct Unk80338C14Thread {
+typedef struct Unk80338C14Thread {
     /* 0x000 */ OSThread _000;
     /* 0x318 */ u8 *_318;
-};
+} Unk80338C14Thread;
 
 // A search for the address of a host by a thread.
 // size: 0x330
-struct Unk80338C14 {
+typedef struct Unk80338C14 {
     /* 0x00 */ char *_00; // name of the host
     /* 0x04 */ u32 _04;   // address, or -1
     /* 0x08 */ BOOL _08;  // whether the thread is done
     /* 0x10 */ Unk80338C14Thread _10;
-};
+} Unk80338C14;
 
 // Frees the stack of a thread.
 static inline void freeStack(Unk80338C14Thread *thread) {
@@ -454,7 +450,7 @@ static inline char *copyString(const char *text) {
     if (text == NULL) {
         return NULL;
     }
-    copy = static_cast<char *>(allocateBlock(strlen(text) + 1));
+    copy = (char *)allocateBlock(strlen(text) + 1);
     if (copy != NULL) {
         strcpy(copy, text);
     }
@@ -465,7 +461,7 @@ static inline char *copyString(const char *text) {
 void fn_80338B58(void *param) {
     static OSMutex lbl_80610AA0;
     static BOOL lbl_80640360; // whether lbl_80610AA0 is ready
-    Unk80338C14 *lookup = static_cast<Unk80338C14 *>(param);
+    Unk80338C14 *lookup = (Unk80338C14 *)param;
     SOHostEnt *host;
 
     if (!lbl_80640360) {
@@ -477,7 +473,7 @@ void fn_80338B58(void *param) {
     if (host != NULL) {
         SOInAddr address;
 
-        address.addr = *reinterpret_cast<u32 *>(host->addrList[0]);
+        address.addr = *(u32 *)host->addrList[0];
         lookup->_04 = fn_80337F70(SOInetNtoA(address));
     } else {
         lookup->_04 = -1;
@@ -491,7 +487,7 @@ s32 lbl_80640364;      // last error of a socket
 
 // TODO Starts the search for the address of a host. Returns 0, or -1 without memory.
 s32 fn_80338C14(const char *name, void **result) {
-    Unk80338C14 *lookup = static_cast<Unk80338C14 *>(allocateBlock(sizeof(Unk80338C14)));
+    Unk80338C14 *lookup = (Unk80338C14 *)allocateBlock(sizeof(Unk80338C14));
 
     if (lookup == NULL) {
         return -1;
@@ -502,9 +498,9 @@ s32 fn_80338C14(const char *name, void **result) {
         return -1;
     }
     lookup->_08 = FALSE;
-    lookup->_10._318 = static_cast<u8 *>(allocateBlock(THREAD_STACK_SIZE));
+    lookup->_10._318 = (u8 *)allocateBlock(THREAD_STACK_SIZE);
     OSCreateThread(&lookup->_10._000,
-                   reinterpret_cast<void *(*)(void *)>(fn_80338B58),
+                   (void *(*)(void *))fn_80338B58,
                    lookup,
                    lookup->_10._318 + THREAD_STACK_SIZE,
                    THREAD_STACK_SIZE,
@@ -517,7 +513,7 @@ s32 fn_80338C14(const char *name, void **result) {
 
 // TODO Stops the search for the address of a host.
 void fn_80338D48(void *param) {
-    Unk80338C14 *lookup = static_cast<Unk80338C14 *>(param);
+    Unk80338C14 *lookup = (Unk80338C14 *)param;
 
     cancelThread(lookup->_10);
     freeBlock(lookup->_00);
@@ -528,7 +524,7 @@ void fn_80338D48(void *param) {
 // TODO Returns the address that a search found, or 0 while it runs.
 u32 fn_80338E10(void *param) {
     u32 address;
-    Unk80338C14 *lookup = static_cast<Unk80338C14 *>(param);
+    Unk80338C14 *lookup = (Unk80338C14 *)param;
 
     if (!lookup->_08) {
         return 0;
@@ -715,5 +711,3 @@ void fn_80339338(void *block) {
         lbl_80610928.mFree(block);
     }
 }
-
-} // extern "C"

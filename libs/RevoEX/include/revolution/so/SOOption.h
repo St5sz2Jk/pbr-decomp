@@ -17,6 +17,11 @@ typedef struct IPAddrEntry {
 int SOGetSockOpt(int s, int level, int optname, void* optval, int* optlen);
 int SOSetSockOpt(int s, int level, int optname, const void* optval, int optlen);
 int SOGetInterfaceOpt(void* unk, int level, int optname, void* optval, int* optlen);
+// TODO Names: opens, listens and accepts
+int fn_802F61FC(int pf, int type, int protocol);
+int fn_802F6374(int s, int arg1);
+int fn_802F6428(int s, void* sockAddr);
+int SOGetSockName(int s, void* sockAddr);
 
 #ifdef __cplusplus
 }

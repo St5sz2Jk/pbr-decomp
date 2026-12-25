@@ -1,19 +1,15 @@
-#include ".unsorted/802ED204.hpp"
-#include ".unsorted/8031C124.hpp"
-#include ".unsorted/80336CA4.hpp"
-#include ".unsorted/8033F008.hpp"
+#include ".unsorted/80336CA4.h"
+#include ".unsorted/8033F008.h"
 
-#include <cstdio>
-#include <cstring>
 #include <revolution/so/SOOption.h>
+#include <stdio.h>
+#include <string.h>
 
 #define SOCKET_ERROR -1
 
-extern "C" {
-
-char lbl_80610AF8[64]; // name of the game
-char lbl_80610B38[64]; // host in place of "%s.available.gs.nintendowifi.net". No code writes it
-Unk80610B78 lbl_80610B78;
+char lbl_80610AF8[64] = {0}; // name of the game
+char lbl_80610B38[64] = {0}; // host in place of "%s.available.gs.nintendowifi.net". No code writes it
+Unk80610B78 lbl_80610B78 = {0};
 
 // 0 until fn_803394D4 ends. It stores 2 if bit 0 of the answer is set, else 3 if bit 1 is set, else 1. It also stores 1
 // when it has no socket, or no answer 2000 ms after it sent its packet again.
@@ -38,7 +34,7 @@ static inline BOOL getServerAddress(const char *gameName, SOSockAddrIn *address)
         if (host == NULL) {
             return FALSE;
         }
-        address->addr.addr = *reinterpret_cast<u32 *>(host->addrList[0]);
+        address->addr.addr = *(u32 *)host->addrList[0];
     }
     return TRUE;
 }
@@ -131,5 +127,3 @@ s32 fn_803394D4() {
     }
     return 0;
 }
-
-} // extern "C"

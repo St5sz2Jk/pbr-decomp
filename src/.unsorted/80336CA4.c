@@ -1,13 +1,9 @@
-#include ".unsorted/80336CA4.hpp"
+#include ".unsorted/80336CA4.h"
 
-#include ".unsorted/8031C124.hpp"
-
-#include <cstdio>
-#include <cstring>
+#include <stdio.h>
+#include <string.h>
 
 #define DIGEST_SIZE 16u
-
-extern "C" {
 
 u8 lbl_8044A3E0[0x40] = {0x80}; // what follows the data
 
@@ -52,10 +48,10 @@ static inline void writeWords(u8 *bytes, u32 *words, int size) {
     int j;
 
     for (i = 0, j = 0; j < size; i++, j += 4) {
-        bytes[j + 0] = static_cast<u8>(words[i] & 0xFF);
-        bytes[j + 1] = static_cast<u8>((words[i] >> 8) & 0xFF);
-        bytes[j + 2] = static_cast<u8>((words[i] >> 16) & 0xFF);
-        bytes[j + 3] = static_cast<u8>((words[i] >> 24) & 0xFF);
+        bytes[j + 0] = (u8)(words[i] & 0xFF);
+        bytes[j + 1] = (u8)((words[i] >> 8) & 0xFF);
+        bytes[j + 2] = (u8)((words[i] >> 16) & 0xFF);
+        bytes[j + 3] = (u8)((words[i] >> 24) & 0xFF);
     }
 }
 
@@ -206,9 +202,7 @@ void fn_80337A0C(const char *data, s32 length, char *text) {
     u8 digest[DIGEST_SIZE];
 
     fn_80336CA4(&state);
-    fn_80336CE4(&state, reinterpret_cast<const u8 *>(data), length);
+    fn_80336CE4(&state, (const u8 *)data, length);
     fn_80336DD0(digest, &state);
     writeDigits(text, digest);
 }
-
-} // extern "C"

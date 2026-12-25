@@ -1,6 +1,6 @@
 #include ".unsorted/8031C124.hpp"
-#include ".unsorted/80336CA4.hpp"
-#include ".unsorted/8033F008.hpp"
+#include ".unsorted/80336CA4.h"
+#include ".unsorted/8033F008.h"
 
 #include <cstring>
 #include <revolution/os.h>
@@ -252,7 +252,7 @@ void fn_8032196C(Unk8033DB54 **arg0, void *arg1, void *param) {
 
                 fn_8031CB34(DWC_LOGIN, "    login id is authenticated. set lastname field.\n");
                 fn_80332CA8(&lbl_80640310->_1C->_04, lbl_80640310->_0C, name);
-                if (fn_80321288(fn_8033D21C(arg0, 1797, name)) != 0) {
+                if (fn_80321288(fn_8033D21C(arg0, UNK_80342440_LASTNAME, name)) != 0) {
                     return;
                 }
                 lbl_80640310->_04 = 4;

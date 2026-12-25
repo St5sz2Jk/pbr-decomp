@@ -1,109 +1,186 @@
 #pragma once
 
-#include <cstdio>
 #include <revolution/so/SOBasic.h>
 #include <revolution/types.h>
+#include <stdio.h>
 
-struct Unk803231FC;
-struct Unk80336828;
-struct Unk8033DB54;
-struct Unk80345578;
-struct Unk80349DE8;
-struct Unk80349DB8;
-struct Unk8034E5C0;
-struct Unk8034E6D4;
-struct Unk8034E714;
-struct Unk80350C2C;
-struct Unk80351284;
-struct Unk8035A8F4;
-struct Unk8035CC1C;
-struct Unk8035D660;
-struct Unk8035E8B0;
-struct Unk8035F028;
+typedef struct Unk803231FC Unk803231FC;
+typedef struct Unk80335EE8 Unk80335EE8;
+typedef struct Unk80336828 Unk80336828;
+typedef struct Unk80336CA4 Unk80336CA4;
+typedef struct Unk80339694 Unk80339694;
+typedef struct Unk8033BF10 Unk8033BF10;
+typedef struct Unk8033C2A4 Unk8033C2A4;
+typedef struct Unk8033C430 Unk8033C430;
+typedef struct Unk8033CDDC Unk8033CDDC;
+typedef struct Unk8033CE74 Unk8033CE74;
+typedef struct Unk8033DB54 Unk8033DB54;
+typedef struct Unk8033E4C0 Unk8033E4C0;
+typedef struct Unk8033E7E0 Unk8033E7E0;
+typedef struct Unk8033E8C8 Unk8033E8C8;
+typedef struct Unk8033EB84 Unk8033EB84;
+typedef struct Unk8033ECF8 Unk8033ECF8;
+typedef struct Unk8033F178 Unk8033F178;
+typedef struct Unk8033F31C Unk8033F31C;
+typedef struct Unk8033FC68 Unk8033FC68;
+typedef struct Unk8033FD28 Unk8033FD28;
+typedef struct Unk8033FDF8 Unk8033FDF8;
+typedef struct Unk8034046C Unk8034046C;
+typedef struct Unk80340D04 Unk80340D04;
+typedef struct Unk80343854 Unk80343854;
+typedef struct Unk80343A90 Unk80343A90;
+typedef struct Unk80343EDC Unk80343EDC;
+typedef struct Unk80344F40 Unk80344F40;
+typedef struct Unk80345290 Unk80345290;
+typedef struct Unk80345578 Unk80345578;
+typedef struct Unk80345674 Unk80345674;
+typedef struct Unk80345ABC Unk80345ABC;
+typedef struct Unk80345BD0 Unk80345BD0;
+typedef struct Unk80345C38 Unk80345C38;
+typedef struct Unk80345EE4 Unk80345EE4;
+typedef struct Unk80346AC0 Unk80346AC0;
+typedef struct Unk80346AC0Match Unk80346AC0Match;
+typedef struct Unk80346E98 Unk80346E98;
+typedef struct Unk803471CCPlayer Unk803471CCPlayer;
+typedef struct Unk80346F10 Unk80346F10;
+typedef struct Unk803471CC Unk803471CC;
+typedef struct Unk803476CC Unk803476CC;
+typedef struct Unk803479D8 Unk803479D8;
+typedef struct Unk80347D3C Unk80347D3C;
+typedef struct Unk80347E24 Unk80347E24;
+typedef struct Unk80348950 Unk80348950;
+typedef struct Unk80349A8C Unk80349A8C;
+typedef struct Unk80349DB8 Unk80349DB8;
+typedef struct Unk80349DE8 Unk80349DE8;
+typedef struct Unk8034AD44 Unk8034AD44;
+typedef struct Unk8034CE0C Unk8034CE0C;
+typedef struct Unk8034E2E0 Unk8034E2E0;
+typedef struct Unk8034E5C0 Unk8034E5C0;
+typedef struct Unk8034E6D4 Unk8034E6D4;
+typedef struct Unk8034E714 Unk8034E714;
+typedef struct Unk8034F1C8 Unk8034F1C8;
+typedef struct Unk80350ABC Unk80350ABC;
+typedef struct Unk80350C2C Unk80350C2C;
+typedef struct Unk80351284 Unk80351284;
+typedef struct Unk80352550 Unk80352550;
+typedef struct Unk80352550Message Unk80352550Message;
+typedef struct Unk80354240 Unk80354240;
+typedef struct Unk803542DC Unk803542DC;
+typedef struct Unk80354720 Unk80354720;
+typedef struct Unk803571CC Unk803571CC;
+typedef struct Unk80359C10 Unk80359C10;
+typedef struct Unk80359D64 Unk80359D64;
+typedef struct Unk8035A5CC Unk8035A5CC;
+typedef struct Unk8035A8F4 Unk8035A8F4;
+typedef struct Unk8035A8F4Address Unk8035A8F4Address;
+typedef struct Unk8035A8F4Addresses Unk8035A8F4Addresses;
+typedef struct Unk8035B548 Unk8035B548;
+typedef struct Unk8035C848 Unk8035C848;
+typedef struct Unk8035C928 Unk8035C928;
+typedef struct Unk8035CC1C Unk8035CC1C;
+typedef struct Unk8035D538 Unk8035D538;
+typedef struct Unk8035D660 Unk8035D660;
+typedef struct Unk8035E8B0 Unk8035E8B0;
+typedef struct Unk8035ED94 Unk8035ED94;
+typedef struct Unk8035F028 Unk8035F028;
+typedef struct Unk8035F028Key Unk8035F028Key;
+typedef struct Unk8035F12C Unk8035F12C;
+typedef struct Unk80402560 Unk80402560;
 
 // Errors of fn_80337FA8. After the first three, the data is sent or read later.
-enum Unk80337FA8Error {
+typedef enum Unk80337FA8Error {
     UNK_80337FA8_6  = -6,
     UNK_80337FA8_26 = -26,
     UNK_80337FA8_76 = -76,
     UNK_80337FA8_56 = -56 // the connection is closed
-};
+} Unk80337FA8Error;
 
 // Result of the functions of a server connection.
-enum Unk8033FC68Result {
+typedef enum Unk8033FC68Result {
     UNK_8033FC68_SUCCESS       = 0,
     UNK_8033FC68_OUT_OF_MEMORY = 1,
     UNK_8033FC68_2             = 2, // fn_8033F1A0 returns it when fn_803458D0 does not find the profile
     UNK_8033FC68_SOCKET_ERROR  = 3, // also for data that is not understood
     UNK_8033FC68_SERVER_ERROR  = 4  // the server refused the connection or sent an error
-};
+} Unk8033FC68Result;
 
 // Boolean of the library. The type is deduced from the code: the compiler drops `? TRUE : FALSE` after a condition, but
 // `? :` between two enumerators gives the neg, or and srwi of the DOL.
-enum Unk80345CC4Bool {
+typedef enum Unk80345CC4Bool {
     UNK_80345CC4_FALSE = 0,
     UNK_80345CC4_TRUE  = 1
-};
+} Unk80345CC4Bool;
 
 // Number stored with the text of an error. The server sends others after "\err\".
-enum Unk80348408Error {
+typedef enum Unk80348408Error {
     UNK_80348408_UNEXPECTED_DATA = 0x1,
     UNK_80348408_SOCKET_ERROR    = 0x5,
+    UNK_80348408_CLOSED          = 0x7,
+    UNK_80348408_106             = 0x106,
     UNK_80348408_REFUSED         = 0x107,
-    UNK_80348408_201             = 0x201 // the profile id is given to the callback
-};
+    UNK_80348408_108             = 0x108, // the server is not the right one
+    UNK_80348408_D01             = 0xD01, // the connection of a search failed
+    UNK_80348408_D02             = 0xD02, // the time limit of a search ended
+    UNK_80348408_201             = 0x201  // the profile id is given to the callback
+} Unk80348408Error;
 
 // State of a server connection.
-enum Unk80341390State {
+typedef enum Unk80341390State {
     UNK_80341390_CLOSED       = 0,
     UNK_80341390_CONNECTING   = 1,
     UNK_80341390_CONNECTED    = 2,
     UNK_80341390_LOGGED_IN    = 3, // "\logout\" is only sent in this state
     UNK_80341390_DISCONNECTED = 4,
     UNK_80341390_5            = 5 // fn_8033DEC8 does not report that the server closed the connection
-};
+} Unk80341390State;
 
 // What fn_80348138 finds about a socket that connects.
-enum Unk80348138State {
+typedef enum Unk80348138State {
     UNK_80348138_WAITING   = 0,
     UNK_80348138_CONNECTED = 3,
     UNK_80348138_FAILED    = 4
-};
+} Unk80348138State;
 
 // What a request asks for.
-enum Unk80343EDCType {
+typedef enum Unk80343EDCType {
     UNK_80343EDC_LOGIN   = 0, // "\login\"
     UNK_80343EDC_NPR     = 1, // answered by "\npr\"
     UNK_80343EDC_PROFILE = 2, // "\getprofile\"
     UNK_80343EDC_SEARCH  = 3, // has its own socket
     UNK_80343EDC_RN      = 4, // answered by "\rn\"
     UNK_80343EDC_DPR     = 5  // answered by "\dpr\"
-};
+} Unk80343EDCType;
 
 // What fn_8033FDF8 frees with the data of a call.
-enum Unk8033FD28Type {
+typedef enum Unk8033FD28Type {
     UNK_8033FD28_NOTHING = 0,
     UNK_8033FD28_ERROR   = 1,  // Unk8033FC68. fn_80340000 makes these calls whatever the request
     UNK_8033FD28_2       = 2,  // member of Unk8033E4C0
     UNK_8033FD28_3       = 3,  // members of Unk80346F10
     UNK_8033FD28_4       = 4,  // member of Unk803471CC
+    UNK_8033FD28_5       = 5,  // Unk8033EB84: nothing
+    UNK_8033FD28_6       = 6,  // Unk8033E7E0: nothing
     UNK_8033FD28_7       = 7,  // member of Unk8033FDF8. No code passes this type to fn_8033FD28
     UNK_8033FD28_8       = 8,  // member of Unk803476CC
     UNK_8033FD28_9       = 9,  // members of Unk803479D8
+    UNK_8033FD28_10      = 10, // Unk8033E8C8: nothing
     UNK_8033FD28_11      = 11, // member of Unk8033E4C0
     UNK_8033FD28_12      = 12  // Unk8033E8C8: nothing, but fn_8033F1A0 is called
-};
+} Unk8033FD28Type;
 
 // State of a connection to a peer.
-enum Unk80344F40State {
+typedef enum Unk80344F40State {
     UNK_80344F40_CREATED           = 100,
     UNK_80344F40_PROFILE_REQUESTED = 101,
+    UNK_80344F40_102               = 102, // the profile is known
+    UNK_80344F40_103               = 103, // the socket connects
+    UNK_80344F40_104               = 104, // waits for the first message or its answer
     UNK_80344F40_OPEN              = 105,
     UNK_80344F40_CLOSED            = 106
-};
+} Unk80344F40State;
 
 // Result of the functions that open a socket, start a connection or send a message.
-enum Unk8034D060Result {
+typedef enum Unk8034D060Result {
     UNK_8034D060_SUCCESS       = 0,
     UNK_8034D060_OUT_OF_MEMORY = 1,
     UNK_8034D060_REFUSED       = 2, // the other side ended it, or fn_8034BC4C closed it, before it was open
@@ -115,24 +192,24 @@ enum Unk8034D060Result {
     UNK_8034D060_NOT_OPEN      = 8, // the state is not UNK_80349DB8_OPEN
     UNK_8034D060_BAD_LENGTH    = 9, // the length in front of the message is not its own
     UNK_8034D060_SEND_FAILED   = 10
-};
+} Unk8034D060Result;
 
 // Why the connection is closed, for the function at 0x30.
-enum Unk80348DCCReason {
+typedef enum Unk80348DCCReason {
     UNK_80348DCC_OWN_END     = 0, // this side ended it
     UNK_80348DCC_OTHER_END   = 1, // the other side ended it, or fn_8034BC4C or fn_8034BE64 closed it
     UNK_80348DCC_BAD_MESSAGE = 2, // a message that cannot be right
     UNK_80348DCC_NO_SPACE    = 4  // no space for a message in a buffer
-};
+} Unk80348DCCReason;
 
 // What each message of a socket starts with. fn_8034D060 takes any other value as a number of bytes.
-enum Unk80349DE8Prefix {
+typedef enum Unk80349DE8Prefix {
     UNK_80349DE8_LENGTH_IN_FRONT = 2, // length of the rest of the message, as a u16
     UNK_80349DE8_NO_ADDRESS      = 3  // nothing in front, and the socket is not bound to an address
-};
+} Unk80349DE8Prefix;
 
 // State of a connection.
-enum Unk80349DB8State {
+typedef enum Unk80349DB8State {
     UNK_80349DB8_STARTED_HERE    = 0,
     UNK_80349DB8_ANSWER_SENT     = 1, // a message of type UNK_8034C1C4_ANSWER was sent
     UNK_80349DB8_STARTED_BY_PEER = 2,
@@ -141,18 +218,18 @@ enum Unk80349DB8State {
     UNK_80349DB8_OPEN            = 5,
     UNK_80349DB8_CLOSING         = 6, // a message of type UNK_8034C1C4_REFUSE or UNK_8034C1C4_END was sent
     UNK_80349DB8_CLOSED          = 7
-};
+} Unk80349DB8State;
 
 // State of a connection as fn_80349D84 returns it.
-enum Unk80349D84State {
+typedef enum Unk80349D84State {
     UNK_80349D84_STARTING = 0,
     UNK_80349D84_OPEN     = 1,
     UNK_80349D84_CLOSING  = 2,
     UNK_80349D84_CLOSED   = 3
-};
+} Unk80349D84State;
 
 // Type of a message, the byte after lbl_8063E580. Messages with a type below 8 have a number and are kept.
-enum Unk8034C1C4Type {
+typedef enum Unk8034C1C4Type {
     UNK_8034C1C4_DATA                = 0,
     UNK_8034C1C4_QUESTION            = 1, // 32 bytes for which fn_80348644 computes the answer
     UNK_8034C1C4_QUESTION_AND_ANSWER = 2,
@@ -167,71 +244,71 @@ enum Unk8034C1C4Type {
     UNK_8034C1C4_TIME                = 102, // "time" and the value of fn_80338FD8
     UNK_8034C1C4_TIME_BACK           = 103, // the same message, sent back
     UNK_8034C1C4_NO_CONNECTION       = 104
-};
+} Unk8034C1C4Type;
 
 // Result of the functions that start to report a server.
-enum Unk8034DE38Result {
+typedef enum Unk8034DE38Result {
     UNK_8034DE38_SUCCESS      = 0,
     UNK_8034DE38_NO_SOCKET    = 1,
     UNK_8034DE38_SOCKET_ERROR = 2, // the socket cannot be bound to a port, or its port cannot be read
     UNK_8034DE38_NO_HOST      = 3  // the address of the master server is not found
-};
+} Unk8034DE38Result;
 
 // Whose keys fn_8034EEB4 sends. For the last two, the callback at 0x98 returns a number of elements, and the callback
 // of the values gets the index of one.
-enum Unk8034EEB4Type {
+typedef enum Unk8034EEB4Type {
     UNK_8034EEB4_SERVER    = 0, // callback at 0x88
     UNK_8034EEB4_INDEXED_1 = 1, // callback at 0x8C
     UNK_8034EEB4_INDEXED_2 = 2, // callback at 0x90
     UNK_8034EEB4_COUNT     = 3
-};
+} Unk8034EEB4Type;
 
 // Bits of the byte after the keys in a packet of fn_8034F518.
-enum Unk8034F518Flag {
+typedef enum Unk8034F518Flag {
     UNK_8034F518_SPLIT = 0x1 // fn_8034F1C8 cuts the answer into several packets
-};
+} Unk8034F518Flag;
 
 // What fn_8035008C reports.
-enum Unk8035008CType {
+typedef enum Unk8035008CType {
     UNK_8035008C_AGAIN  = 0, // every 60 seconds
     UNK_8035008C_CHANGE = 1,
     UNK_8035008C_END    = 2,
     UNK_8035008C_START  = 3 // repeated until the master server answers
-};
+} Unk8035008CType;
 
 // Result of the callbacks of Unk80350C2C.
-enum Unk80350C2CResult {
+typedef enum Unk80350C2CResult {
     UNK_80350C2C_SUCCESS  = 1,
     UNK_80350C2C_NO_SPACE = 2, // the destination is too small
     UNK_80350C2C_FAILED   = 3
-};
+} Unk80350C2CResult;
 
 // First byte of what is sent on an encrypted connection.
-enum Unk80352998Type {
+typedef enum Unk80352998Type {
     UNK_80352998_ENCRYPTED = 0x14, // what follows is encrypted
     UNK_80352998_SKIPPED   = 0x15,
     UNK_80352998_SETUP     = 0x16, // handled by fn_80352BB0
     UNK_80352998_DATA      = 0x17
-};
+} Unk80352998Type;
 
 // Result of fn_80351444.
-enum Unk80351444Result {
+typedef enum Unk80351444Result {
     UNK_80351444_DATA    = 0,
     UNK_80351444_NOTHING = 1,
     UNK_80351444_CLOSED  = 2,
     UNK_80351444_FAILED  = 3
-};
+} Unk80351444Result;
 
 // Result of the functions that send data.
-enum Unk80351638Result {
+typedef enum Unk80351638Result {
     UNK_80351638_FAILED = 0,
     UNK_80351638_SENT   = 1,
     UNK_80351638_LATER  = 2, // some of the data waits to be sent
     UNK_80351638_3      = 3  // only from fn_803556F0, when 0x17C of the request is set
-};
+} Unk80351638Result;
 
 // Result of an http request.
-enum Unk80353C6CResult {
+typedef enum Unk80353C6CResult {
     UNK_80353C6C_SUCCESS       = 0,
     UNK_80353C6C_OUT_OF_MEMORY = 1,
     UNK_80353C6C_BUFFER_FULL   = 2, // the buffer cannot grow
@@ -251,10 +328,10 @@ enum Unk80353C6CResult {
     UNK_80353C6C_TOO_LONG      = 16, // the number in "Content-Length:" is not below 2147483647
     UNK_80353C6C_ENCRYPTION    = 17,
     UNK_80353C6C_18            = 18 // the request ends once there is nothing left to read
-};
+} Unk80353C6CResult;
 
 // State of an http request. fn_80353D2C calls one function for each of them.
-enum Unk80353D2CState {
+typedef enum Unk80353D2CState {
     UNK_80353D2C_START         = 0,
     UNK_80353D2C_FIND_HOST     = 1,
     UNK_80353D2C_WAIT_HOST     = 2, // a thread looks for the address of the host
@@ -266,46 +343,46 @@ enum Unk80353D2CState {
     UNK_80353D2C_STATUS        = 8, // waits for the first line of the answer
     UNK_80353D2C_HEADERS       = 9,
     UNK_80353D2C_DATA          = 10
-};
+} Unk80353D2CState;
 
 // Type of an element that is sent with an http request.
-enum Unk803542DCType {
+typedef enum Unk803542DCType {
     UNK_803542DC_TEXT   = 0,
     UNK_803542DC_FILE   = 1,
     UNK_803542DC_2      = 2,
     UNK_803542DC_BUFFER = 3 // Unk8033CDDC
-};
+} Unk803542DCType;
 
 // What is done with the data that an http request receives.
-enum Unk803567B0Kind {
+typedef enum Unk803567B0Kind {
     UNK_803567B0_KEEP = 0, // kept in the buffer at 0xE4
     UNK_803567B0_1    = 1, // any data is an error
     UNK_803567B0_GIVE = 2  // only given to the callback at 0x40
-};
+} Unk803567B0Kind;
 
 // How a server is asked for its keys.
-enum Unk8035CC1CKind {
+typedef enum Unk8035CC1CKind {
     UNK_8035CC1C_TEXT   = 0, // with "\basic\\info\" or "\status\"
     UNK_8035CC1C_BINARY = 1  // with bytes that start with 0xFE and 0xFD
-};
+} Unk8035CC1CKind;
 
 // What the function at 0x44 of a Unk8035CC1C is called for.
-enum Unk8035CC1CEvent {
+typedef enum Unk8035CC1CEvent {
     UNK_8035CC1C_ANSWER    = 0,
     UNK_8035CC1C_NO_ANSWER = 1,
     UNK_8035CC1C_END       = 2, // no server is left to ask
     UNK_8035CC1C_NUMBER    = 3  // the number that UNK_8035D660_NUMBER_FIRST stands for came
-};
+} Unk8035CC1CEvent;
 
 // What fn_8035CD38 asks a server for.
-enum Unk8035CD38Type {
+typedef enum Unk8035CD38Type {
     UNK_8035CD38_SOME_KEYS = 0,
     UNK_8035CD38_ALL_KEYS  = 1,
     UNK_8035CD38_NOTHING   = 2 // fn_8035C99C sends no packet for it
-};
+} Unk8035CD38Type;
 
 // Bits at 0x14 of a server.
-enum Unk8035D660State {
+typedef enum Unk8035D660State {
     UNK_8035D660_SOME_KEYS     = 0x01, // some keys are known
     UNK_8035D660_ALL_KEYS      = 0x02, // all keys are known
     UNK_8035D660_ASK_SOME_KEYS = 0x04, // UNK_8035CD38_SOME_KEYS
@@ -317,10 +394,10 @@ enum Unk8035D660State {
     UNK_8035D660_ASK           = UNK_8035D660_ASK_SOME_KEYS | UNK_8035D660_ASK_ALL_KEYS,
     UNK_8035D660_ANY_ASK       = UNK_8035D660_ASK | UNK_8035D660_ASK_NOTHING,
     UNK_8035D660_KEYS          = UNK_8035D660_SOME_KEYS | UNK_8035D660_ALL_KEYS
-};
+} Unk8035D660State;
 
 // Bits at 0x15 of a server: the first byte of the server in the list, which tells fn_803605F0 what follows.
-enum Unk803605F0Flag {
+typedef enum Unk803605F0Flag {
     UNK_803605F0_1               = 0x01, // without it, fn_8035E084 calls fn_8035CD38 with UNK_8035CD38_NOTHING
     UNK_803605F0_PRIVATE_ADDRESS = 0x02,
     UNK_803605F0_ADDRESS_10      = 0x08, // address at 0x10 of the server
@@ -328,10 +405,10 @@ enum Unk803605F0Flag {
     UNK_803605F0_PRIVATE_PORT    = 0x20,
     UNK_803605F0_SOME_KEYS       = 0x40, // value of each key of Unk8035F028::_008
     UNK_803605F0_ALL_KEYS        = 0x80  // names and values
-};
+} Unk803605F0Flag;
 
 // What the function of fn_8035E3B8 is called for.
-enum Unk8035E3B8Event {
+typedef enum Unk8035E3B8Event {
     UNK_8035E3B8_ADDED   = 0,
     UNK_8035E3B8_KEYS    = 1, // keys of the server came
     UNK_8035E3B8_NO_KEYS = 2, // no keys came
@@ -339,62 +416,62 @@ enum Unk8035E3B8Event {
     UNK_8035E3B8_END     = 4, // the list is complete and no server is left to ask
     UNK_8035E3B8_ERROR   = 5, // 0x6B0 of the list is the text of the error
     UNK_8035E3B8_NUMBER  = 6
-};
+} Unk8035E3B8Event;
 
 // Bits of the options of fn_8035E4DC.
-enum Unk8035E4DCOption {
+typedef enum Unk8035E4DCOption {
     UNK_8035E4DC_LIMIT = 0x80 // fn_8035F880 sends the limit
-};
+} Unk8035E4DCOption;
 
 // What fn_8035E86C returns.
-enum Unk8035E86CState {
+typedef enum Unk8035E86CState {
     UNK_8035E86C_CLOSED  = 0,
     UNK_8035E86C_LIST    = 1, // the list is read
     UNK_8035E86C_SERVERS = 2, // servers are asked for their keys
     UNK_8035E86C_OPEN    = 3
-};
+} Unk8035E86CState;
 
 // Type of a message of type UNK_80352998_SETUP, the byte after the header.
-enum Unk80352BB0Type {
+typedef enum Unk80352BB0Type {
     UNK_80352BB0_ANSWER           = 2,  // answer to the first message
     UNK_80352BB0_KEY              = 11, // list. The first element holds the public key of the other side
     UNK_80352BB0_LAST             = 14, // the other side waits for UNK_80352BB0_ENCRYPTED_NUMBER
     UNK_80352BB0_ENCRYPTED_NUMBER = 16, // _6A4 of the state, encrypted with the public key
     UNK_80352BB0_HASHES           = 20  // two hashes of all the messages
-};
+} Unk80352BB0Type;
 
 // What fn_80356894 reads next in an answer with "Transfer-Encoding: chunked".
-enum Unk80356894State {
+typedef enum Unk80356894State {
     UNK_80356894_SIZE     = 0, // line with the size of a part
     UNK_80356894_DATA     = 1, // data of the part
     UNK_80356894_DATA_END = 2, // end of the line after the data
     UNK_80356894_END      = 3  // a size of 0 came
-};
+} Unk80356894State;
 
 // Type of the value of an Unk803571CC.
-enum Unk803571CCType {
+typedef enum Unk803571CCType {
     UNK_803571CC_INTEGER = 0,
     UNK_803571CC_FLOAT   = 1,
     UNK_803571CC_STRING  = 2
-};
+} Unk803571CCType;
 
 // Type of an Unk80359C10, from the text that starts the answer.
-enum Unk80359C10Type {
+typedef enum Unk80359C10Type {
     UNK_80359C10_PAUTHR  = 0,
     UNK_80359C10_GETPDR  = 1,
     UNK_80359C10_SETPDR  = 2,
     UNK_80359C10_GETPIDR = 3
-};
+} Unk80359C10Type;
 
 // Type of a message that fn_8035A5CC reads.
-enum Unk8035A5CCType {
+typedef enum Unk8035A5CCType {
     UNK_8035A5CC_ANSWER  = 2,
     UNK_8035A5CC_ADDRESS = 11 // an IP address and a port
-};
+} Unk8035A5CCType;
 
 // What fn_8035A8F4 finds in the received addresses. "No answer" is said of the messages of type UNK_8035A5CC_ANSWER
 // with the numbers 2 and 3.
-enum Unk8035A8F4Kind {
+typedef enum Unk8035A8F4Kind {
     UNK_8035A8F4_OWN_ADDRESS           = 0, // the first received address is the own address
     UNK_8035A8F4_OWN_ADDRESS_NO_ANSWER = 1, // the same, but at least one of the two answers did not come
     UNK_8035A8F4_SAME_PORT             = 2, // the second and the third received port are the same
@@ -402,29 +479,29 @@ enum Unk8035A8F4Kind {
     UNK_8035A8F4_SAME_PORT_NO_ANSWER_3 = 4,
     UNK_8035A8F4_OTHER_PORT            = 5, // the second and the third received port are different
     UNK_8035A8F4_UNKNOWN               = 6
-};
+} Unk8035A8F4Kind;
 
 // Which answers came, only for UNK_8035A8F4_OTHER_PORT.
-enum Unk8035A8F4Answers {
+typedef enum Unk8035A8F4Answers {
     UNK_8035A8F4_ANSWERS_2_AND_3 = 0,
     UNK_8035A8F4_NO_ANSWER       = 1,
     UNK_8035A8F4_ANSWER_3        = 2,
     UNK_8035A8F4_ANSWER_2        = 3,
     UNK_8035A8F4_ANSWERS_UNUSED  = 4
-};
+} Unk8035A8F4Answers;
 
 // What fn_8035A8F4 finds in the first three received ports.
-enum Unk8035A8F4Ports {
+typedef enum Unk8035A8F4Ports {
     UNK_8035A8F4_PORTS_UNKNOWN       = 0,
     UNK_8035A8F4_PORTS_OWN           = 1, // each is the own port
     UNK_8035A8F4_PORTS_SAME          = 2, // all are the same
     UNK_8035A8F4_PORTS_NEXT          = 3, // the third is the second plus 1
     UNK_8035A8F4_PORTS_OWN_THEN_NEXT = 4  // the same, and the first is the own port
-};
+} Unk8035A8F4Ports;
 
 // State of an Unk8035B548. The comments tell what fn_8035B5F4 does when the time at 0x2C is over. 0x24 is the number of
 // tries, and 0x28 the largest one.
-enum Unk8035B548State {
+typedef enum Unk8035B548State {
     UNK_8035B548_0   = 0, // calls fn_8035AE78 again, and ends it after the last try
     UNK_8035B548_1   = 1, // ends it
     UNK_8035B548_2   = 2, // sends a message of type 7 again; after the last try, one of type 13, for UNK_8035B548_5
@@ -432,31 +509,31 @@ enum Unk8035B548State {
     UNK_8035B548_END = 4, // removes it from lbl_80640410, without waiting for the time
     UNK_8035B548_5   = 5, // sends a message of type 13 again, and ends it after the last try
     UNK_8035B548_6   = 6  // nothing. fn_8035C138 stores it for a message of type 14, then UNK_8035B548_END
-};
+} Unk8035B548State;
 
 // How fn_8035E948 compares the values of two servers.
-enum Unk8035ED94Type {
+typedef enum Unk8035ED94Type {
     UNK_8035ED94_INTEGER                 = 0,
     UNK_8035ED94_FLOAT                   = 1,
     UNK_8035ED94_STRING                  = 2,
     UNK_8035ED94_STRING_CASE_INSENSITIVE = 3
-};
+} Unk8035ED94Type;
 
 // State of a list of servers.
-enum Unk8035F028State {
+typedef enum Unk8035F028State {
     UNK_8035F028_LOCAL  = 0, // servers of the local network are searched
     UNK_8035F028_CLOSED = 1,
     UNK_8035F028_OPEN   = 2, // the list is complete and the connection is kept
     UNK_8035F028_LIST   = 3  // the list is read
-};
+} Unk8035F028State;
 
 // Bits at 0x7D0 of a list of servers.
-enum Unk8035F028Flag {
+typedef enum Unk8035F028Flag {
     UNK_8035F028_NUMBER_FIRST = 0x80 // UNK_8035D660_NUMBER_FIRST for each server
-};
+} Unk8035F028Flag;
 
 // What the function at 0x488 of a list of servers is called for.
-enum Unk8035F028Event {
+typedef enum Unk8035F028Event {
     UNK_8035F028_ADDED        = 0,
     UNK_8035F028_UPDATED      = 1,
     UNK_8035F028_REMOVED      = 2,
@@ -465,10 +542,10 @@ enum Unk8035F028Event {
     UNK_8035F028_ERROR        = 5, // 0x6B0 of the list is the text of the error
     UNK_8035F028_OWN_ADDRESS  = 6, // 0x6A4 of the list is set
     UNK_8035F028_7            = 7  // fn_8035E084 takes it, but no code passes it
-};
+} Unk8035F028Event;
 
 // Result of the functions of a list of servers.
-enum Unk8035F028Result {
+typedef enum Unk8035F028Result {
     UNK_8035F028_SUCCESS           = 0,
     UNK_8035F028_NO_SOCKET         = 1,
     UNK_8035F028_NO_HOST           = 2, // fn_803380D8 does not find the host
@@ -476,7 +553,7 @@ enum Unk8035F028Result {
     UNK_8035F028_BAD_DATA          = 4,
     UNK_8035F028_OUT_OF_MEMORY     = 5,
     UNK_8035F028_TOO_LONG          = 6 // a parameter of fn_8035F880 has more than 256 characters
-};
+} Unk8035F028Result;
 
 typedef void (*Unk80335DB8FreeCallback)(void *element);
 typedef int (*Unk80336430CompareCallback)(const void *element0, const void *element1);
@@ -603,6 +680,30 @@ struct Unk8033E8C8 {
     /* 0x4 */ s32 _4;
 };
 
+// Data of a call of type UNK_8033FD28_6.
+// size: 0x40C
+struct Unk8033E7E0 {
+    /* 0x0 */ s32 _0; // profile id
+    /* 0x4 */ s32 _4;
+    /* 0x8 */ char _8[1025];
+};
+
+// Data of a call of type UNK_8033FD28_5.
+// size: 0xC
+struct Unk8033EB84 {
+    /* 0x0 */ s32 _0; // profile id
+    /* 0x4 */ s32 _4;
+    /* 0x8 */ s32 _8; // index of the state
+};
+
+// Data of a call for the function at index 5.
+// size: 0x108
+struct Unk8033ECF8 {
+    /* 0x0 */ s32 _0; // profile id
+    /* 0x4 */ s32 _4;
+    /* 0x8 */ char _8[256];
+};
+
 // State of a profile. fn_8033E350 allocates it.
 // size: 0x18
 struct Unk8033F178 {
@@ -640,12 +741,24 @@ struct Unk8033FDF8 {
     /* 0x10 */ void *_10;
 };
 
+// Data of a request of type UNK_80343EDC_LOGIN.
+// size: 0x308
+struct Unk8034046C {
+    /* 0x000 */ char _000[128]; // challenge of the server
+    /* 0x080 */ char _080[33];  // own challenge
+    /* 0x0A1 */ char _0A1[33];  // hash of the password
+    /* 0x0C2 */ char _0C2[256]; // token
+    /* 0x1C2 */ char _1C2[256]; // challenge
+    /* 0x2C2 */ char _2C2[65];  // CD key
+    /* 0x304 */ BOOL _304;      // whether the user is new
+};
+
 // Answer to a request of type UNK_80343EDC_LOGIN.
 // size: 0x20
 struct Unk80340D04 {
     /* 0x00 */ Unk8033FC68Result _00;
     /* 0x04 */ s32 _04; // profile id
-    /* 0x08 */ u8 _unk8[0x18];
+    /* 0x08 */ char _08[21];
 };
 
 // Answer to a request of type UNK_80343EDC_PROFILE.
@@ -731,11 +844,11 @@ struct Unk80343EDC {
 // size: 0x48
 struct Unk80344F40 {
     /* 0x00 */ Unk80344F40State _00;
-    /* 0x04 */ BOOL _04; // whether this side started it
-    /* 0x08 */ s32 _08;  // socket
-    /* 0x0C */ s32 _0C;  // profile id
-    /* 0x10 */ s64 _10;  // time in seconds at which fn_80344C7C gives it up
-    /* 0x18 */ u8 _unk18[0x4];
+    /* 0x04 */ BOOL _04;         // whether this side started it
+    /* 0x08 */ s32 _08;          // socket
+    /* 0x0C */ s32 _0C;          // profile id
+    /* 0x10 */ s64 _10;          // time in seconds at which fn_80344C7C gives it up
+    /* 0x18 */ s32 _18;          // how often the peer refused
     /* 0x1C */ Unk8033F31C _1C;  // received
     /* 0x2C */ Unk8033F31C _2C;  // to be sent
     /* 0x3C */ Unk80335EE8 *_3C; // Unk80345290 to be sent after _2C
@@ -795,7 +908,7 @@ struct Unk80345C38 {
 };
 
 // What a request of type UNK_80343EDC_SEARCH sends.
-enum Unk80345EE4Type {
+typedef enum Unk80345EE4Type {
     UNK_80345EE4_SEARCH       = 1, // "\search\"
     UNK_80345EE4_VALID        = 2, // "\valid\"
     UNK_80345EE4_NICKS        = 3, // "\nicks\"
@@ -804,7 +917,7 @@ enum Unk80345EE4Type {
     UNK_80345EE4_NEWUSER      = 6, // "\newuser\"
     UNK_80345EE4_OTHERS       = 7, // "\others\"
     UNK_80345EE4_UNIQUESEARCH = 8  // "\uniquesearch\"
-};
+} Unk80345EE4Type;
 
 // Data of a request of type UNK_80343EDC_SEARCH.
 // size: 0x14C
@@ -818,57 +931,91 @@ struct Unk80345EE4 {
     /* 0x05C */ char _05C[51];    // sent after "\email\"
     /* 0x08F */ char _08F[31];    // sent after "\firstname\"
     /* 0x0AE */ char _0AE[31];    // sent after "\lastname\"
-    /* 0x0CD */ u8 _unkCD[0x67];
-    /* 0x134 */ s32 _134; // sent after "\icquin\"
-    /* 0x138 */ s32 _138; // sent after "\skip\"
-    /* 0x13C */ u8 _unk13C[0x4];
+    /* 0x0CD */ char _0CD[31];    // password, sent after "\passenc\"
+    /* 0x0EC */ char _0EC[65];    // sent after "\cdkey\"
+    /* 0x130 */ u8 _unk130[0x4];
+    /* 0x134 */ s32 _134;  // sent after "\icquin\"
+    /* 0x138 */ s32 _138;  // sent after "\skip\"
+    /* 0x13C */ s32 _13C;  // sent after "\productid\"
     /* 0x140 */ BOOL _140; // set while fn_80347BEC handles it
     /* 0x144 */ BOOL _144; // to be freed by fn_80347BEC
-    /* 0x148 */ u8 _unk148[0x4];
+    /* 0x148 */ u32 _148;  // time at which it started
 };
 
 // Data of a call of type UNK_8033FD28_3. fn_80346260 allocates it, like the next three.
 // size: 0x44
 struct Unk80346F10 {
-    /* 0x00 */ u8 _unk0[0x38];
+    /* 0x00 */ Unk8033FC68Result _00;
+    /* 0x04 */ char _04[51];
     /* 0x38 */ s32 _38; // length of the two arrays
     /* 0x3C */ char **_3C;
     /* 0x40 */ char **_40;
 };
 
 // Whether fn_80346260 has more answers to a search.
-enum Unk80346AC0More {
+typedef enum Unk80346AC0More {
     UNK_80346AC0_MORE = 0x600,
     UNK_80346AC0_DONE = 0x601
+} Unk80346AC0More;
+
+// Profile found by a search.
+// size: 0xAC
+struct Unk80346AC0Match {
+    /* 0x00 */ s32 _00;      // profile id
+    /* 0x04 */ char _04[31]; // nick
+    /* 0x23 */ char _23[21]; // "uniquenick"
+    /* 0x38 */ char _38[31]; // first name
+    /* 0x57 */ char _57[31]; // last name
+    /* 0x76 */ char _76[51]; // email address
+};
+
+// Data of a call for a request of type UNK_80345EE4_VALID.
+// size: 0x3C
+struct Unk80346E98 {
+    /* 0x00 */ Unk8033FC68Result _00;
+    /* 0x04 */ char _04[51]; // email address
+    /* 0x38 */ BOOL _38;
+};
+
+// Player in the answer to a request of type UNK_80345EE4_PMATCH.
+// size: 0x128
+struct Unk803471CCPlayer {
+    /* 0x00 */ s32 _00;       // profile id
+    /* 0x04 */ char _04[31];  // nick
+    /* 0x24 */ s32 _24;       // number after "\statuscode\"
+    /* 0x28 */ char _28[256]; // text after "\status\"
 };
 
 // Answer to a search that fn_80345FD0 starts.
 // size: 0x10
 struct Unk80346AC0 {
-    /* 0x0 */ u8 _unk0[0x8];
+    /* 0x0 */ Unk8033FC68Result _0;
+    /* 0x4 */ s32 _4;             // length of the array
     /* 0x8 */ Unk80346AC0More _8; // fn_80346260 searches again if the callback keeps UNK_80346AC0_MORE
-    /* 0xC */ u8 _unkC[0x4];
+    /* 0xC */ Unk80346AC0Match *_C;
 };
 
 // Data of a call of type UNK_8033FD28_4, also the answer to a request of type UNK_80343EDC_SEARCH that failed.
 // size: 0x10
 struct Unk803471CC {
     /* 0x0 */ Unk8033FC68Result _0;
-    /* 0x4 */ u8 _unk4[0x8];
-    /* 0xC */ void *_C;
+    /* 0x4 */ s32 _4;
+    /* 0x8 */ s32 _8; // length of the array
+    /* 0xC */ Unk803471CCPlayer *_C;
 };
 
 // Data of a call of type UNK_8033FD28_8.
 // size: 0xC
 struct Unk803476CC {
-    /* 0x0 */ u8 _unk0[0x8];
-    /* 0x8 */ void *_8;
+    /* 0x0 */ Unk8033FC68Result _0;
+    /* 0x4 */ s32 _4; // length of the array
+    /* 0x8 */ Unk80346AC0Match *_8;
 };
 
 // Data of a call of type UNK_8033FD28_9.
 // size: 0xC
 struct Unk803479D8 {
-    /* 0x0 */ u8 _unk0[0x4];
+    /* 0x0 */ Unk8033FC68Result _0;
     /* 0x4 */ s32 _4; // length of the array
     /* 0x8 */ char **_8;
 };
@@ -930,9 +1077,9 @@ struct Unk8033DB54 {
     /* 0x45C */ Unk8033F31C _45C;  // written by fn_80342440
     /* 0x46C */ Unk8033F31C _46C;  // written by fn_80342440
     /* 0x47C */ u8 _unk47C[0x8];
-    /* 0x484 */ s32 _484; // second parameter of fn_8033DB54
-    /* 0x488 */ s32 _488; // third parameter of fn_8033DB54
-    /* 0x48C */ u8 _unk48C[0x1C];
+    /* 0x484 */ s32 _484;      // second parameter of fn_8033DB54
+    /* 0x488 */ s32 _488;      // third parameter of fn_8033DB54
+    /* 0x48C */ char _48C[25]; // received after "\lt\"
 };
 
 // Byte buffer that is filled from its start.
@@ -1554,8 +1701,24 @@ struct Unk8035E8B0 {
     /* 0x83C */ void *_83C; // last parameter of _838
 };
 
+// size: >= 0x8
+struct Unk8033CDDC {
+    /* 0x0 */ char *_0; // data to send
+    /* 0x4 */ s32 _4;   // length of _0
+};
+
 // The library is C code.
+#ifdef __cplusplus
 extern "C" {
+#endif
+s32 fn_80335DB4();
+s32 fn_80337FA8(s32 socket);
+void fn_803392F8(void *(*allocate)(u32 size),
+                 void (*free)(void *block),
+                 void *(*reallocate)(void *block, u32 size),
+                 void *(*allocateAligned)(u32 align, u32 size));
+s32 fn_8035858C();
+s32 fn_803585A4();
 
 Unk80335EE8 *fn_80335DB8(s32 elementSize, s32 count, Unk80335DB8FreeCallback freeCallback);
 void fn_80335E54(Unk80335EE8 *array);
@@ -1608,6 +1771,8 @@ s32 fn_80337FB0(s32 socket, BOOL *readable, BOOL *writable, BOOL *failed);
 SOHostEnt *fn_803380D8(const char *name);
 BOOL fn_80338654(s32 socket, BOOL blocking);
 BOOL fn_803386CC(s32 socket, s32 size);
+BOOL fn_80338728(s32 socket, s32 size);
+s32 fn_803387E8(s32 socket);
 BOOL fn_8033884C(s32 socket);
 SOHostEnt *fn_803388DC();
 s64 fn_80338B08(s64 *time);
@@ -1647,6 +1812,11 @@ void fn_8033FC68(Unk8033DB54 **connection, Unk8033FC68Result result, Unk80345CC4
 Unk8033FC68Result fn_8033FD28(
     Unk8033DB54 **connection, Unk8033CE74 callback, void *callData, const Unk80343EDC *request, Unk8033FD28Type type);
 void fn_8033FDF8(Unk8033DB54 **connection, Unk8033FD28 *call);
+Unk8033FC68Result fn_8034232C(Unk8033DB54 **connection, Unk8033F31C *buffer);
+Unk8033FC68Result fn_8033E350(Unk8033DB54 **connection, const char *text);
+Unk8033FC68Result fn_80340120(Unk8033DB54 **connection, Unk80343EDC *request);
+Unk8033FC68Result fn_803406C0(Unk8033DB54 **connection, Unk8034046C *login);
+Unk8033FC68Result fn_80340AE4(Unk8033DB54 **connection, const Unk8034046C *login);
 Unk8033FC68Result fn_80340D04(Unk8033DB54 **connection, Unk80343EDC *request, const char *text);
 Unk8033FC68Result fn_80341390(Unk8033DB54 **connection);
 BOOL fn_80341430(Unk8033DB54 **connection, Unk80345578 *profile, void *);
@@ -1669,8 +1839,11 @@ void fn_8034405C(Unk8033DB54 **connection, Unk80343EDC *request);
 BOOL fn_803440A8(Unk8033DB54 **connection, Unk80343EDC **request, s32 id);
 BOOL fn_803440F8(Unk8033DB54 **connection);
 Unk8033FC68Result fn_80344138(Unk8033DB54 **connection, Unk80343EDC *request, const char *text);
+Unk8033FC68Result fn_803441E4(Unk8033DB54 **connection, Unk80344F40 *peer);
 Unk8033FC68Result fn_80344544(Unk8033DB54 **connection, Unk80344F40 *peer);
+Unk8033FC68Result fn_80344744(Unk8033DB54 **connection, Unk80344F40 *peer);
 void fn_80344AEC(Unk8033DB54 **, Unk80344F40 *peer);
+void fn_80344B68(Unk8033DB54 **connection, Unk80344F40 *peer);
 Unk80344F40 *fn_80344ED0(Unk8033DB54 **connection, s32 profileId);
 void fn_80344F08(void *element);
 Unk80344F40 *fn_80344F40(Unk8033DB54 **connection, s32 profileId, BOOL here);
@@ -1689,6 +1862,7 @@ Unk8033FC68Result fn_80345924(Unk8033DB54 **connection, Unk80343EDC *request, co
 void fn_80345A64(Unk8033DB54 **connection, s32 profileId);
 void fn_80345AB0(Unk8033DB54 **connection, Unk80345578 *profile);
 BOOL fn_80345ABC(Unk8033DB54 **, Unk80345578 *profile, void *param);
+Unk8033FC68Result fn_80345B48(Unk8033DB54 **connection, const char *nick, const char *email, Unk80345578 **profile);
 BOOL fn_80345BD0(void *element, void *param);
 BOOL fn_80345BF0(Unk8033DB54 **connection, Unk80345BF0Callback callback, void *param);
 BOOL fn_80345C38(Unk8033DB54 **, Unk80345578 *profile, void *param);
@@ -1703,6 +1877,7 @@ void fn_80347F50(char *destination, const char *source, s32 size);
 BOOL fn_80347F94(Unk8033DB54 **connection, const char *text, BOOL report);
 BOOL fn_8034808C(const char *text, const char *key, char *value, s32 size);
 Unk8033FC68Result fn_80348138(Unk8033DB54 **connection, s32 socket, Unk80348138State *state);
+Unk8033FC68Result fn_80348224(Unk8033DB54 **connection, const char *text, s32 *index, char *key, char *value);
 void fn_80348408(Unk8033DB54 **connection, s32 errorCode, const char *text);
 void fn_80348458(Unk8033DB54 **connection, const char *text);
 void fn_80348494(const char *source, char *destination);
@@ -2114,4 +2289,6 @@ Unk8035F028Result fn_803621E4(Unk8035F028 *list, u32 address, u16 port, const vo
 Unk8035F028Result fn_803622E8(Unk8035F028 *list, u32 address, u16 port, u32 cookie);
 Unk8035F028Result fn_80362390(Unk8035F028 *list);
 Unk8035F028Result fn_80362518(Unk8035F028 *list);
+#ifdef __cplusplus
 }
+#endif

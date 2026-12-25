@@ -1,6 +1,6 @@
 #pragma once
 
-#include ".unsorted/8033F008.hpp"
+#include ".unsorted/8033F008.h"
 
 #include <cctype>
 #include <revolution/nand.h>
@@ -640,12 +640,6 @@ struct Unk8033408C {
     /* 0x5728 */ OSTime _5728; // start of the request
 };
 
-// size: >= 0x8
-struct Unk8033CDDC {
-    /* 0x0 */ char *_0; // data to send
-    /* 0x4 */ s32 _4;   // length of _0
-};
-
 // The library is C code.
 // Hash of a text, without regard to case.
 static inline u32 hashText(const char *text) {
@@ -990,14 +984,6 @@ void *fn_80334A98(u32 size);
 void fn_80334AB0(void *block);
 void fn_80334ACC(s32 result, NANDCommandBlock *block);
 void fn_80335C34();
-s32 fn_80335DB4();
-s32 fn_80337FA8(s32 arg0);
-void fn_803392F8(void *(*allocate)(u32 size),
-                 void (*free)(void *block),
-                 void *(*reallocate)(void *block, u32 size),
-                 void *(*allocateAligned)(u32 align, u32 size));
-s32 fn_8035858C();
-s32 fn_803585A4();
 
 // Reverses the bytes of a value.
 static inline u16 swap16(u16 v) {

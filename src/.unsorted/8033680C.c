@@ -1,8 +1,7 @@
-#include ".unsorted/8031C124.hpp"
-#include ".unsorted/80336CA4.hpp"
-#include ".unsorted/8033F008.hpp"
+#include ".unsorted/80336CA4.h"
+#include ".unsorted/8033F008.h"
 
-extern "C" {
+#include <assert.h>
 
 // TODO fn_80336828 with buckets of 4 elements.
 Unk80336828 *fn_8033680C(s32 elementSize,
@@ -20,10 +19,15 @@ Unk80336828 *fn_80336828(s32 elementSize,
                          Unk80336828HashCallback hashCallback,
                          Unk80336430CompareCallback compareCallback,
                          Unk80335DB8FreeCallback freeCallback) {
-    Unk80336828 *table = static_cast<Unk80336828 *>(fn_80339314(sizeof(Unk80336828)));
+    Unk80336828 *table;
     s32 i;
 
-    table->_00 = static_cast<Unk80335EE8 **>(fn_80339314(bucketCount * sizeof(Unk80335EE8 *)));
+    assert(hashCallback != NULL);
+    assert(compareCallback != NULL);
+    assert(elementSize != 0);
+    assert(bucketCount != 0);
+    table = (Unk80336828 *)fn_80339314(sizeof(Unk80336828));
+    table->_00 = (Unk80335EE8 **)fn_80339314(bucketCount * sizeof(Unk80335EE8 *));
     for (i = 0; i < bucketCount; i++) {
         table->_00[i] = fn_80335DB8(elementSize, bucketSize, freeCallback);
     }
@@ -134,5 +138,3 @@ void *fn_80336C28(Unk80336828 *table, Unk80336664Callback callback, void *param)
     }
     return NULL;
 }
-
-} // extern "C"
