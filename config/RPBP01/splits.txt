@@ -1267,6 +1267,9 @@ libs/MetroTRK/src/debugger/embedded/MetroTRK/Processor/ppc/Generic/mpc_7xx_603e.
 libs/MetroTRK/src/debugger/embedded/MetroTRK/Export/mslsupp.c:
 	.text       start:0x801D8FC0 end:0x801D9138
 
+libs/MetroTRK/src/debugger/embedded/MetroTRK/Processor/ppc/Generic/__exception.s:
+	.init       start:0x80004188 end:0x800060BC
+
 libs/MetroTRK/src/debugger/embedded/MetroTRK/Os/dolphin/dolphin_trk.c:
 	.init       start:0x800060BC end:0x800060E8
 	.text       start:0x801D9138 end:0x801D9454
@@ -1605,6 +1608,7 @@ src/.unsorted/8021C220.cpp:
 src/.unsorted/8021CAA0.cpp:
 	.text       start:0x8021CAA0 end:0x8021D0E0
 	.ctors      start:0x803E20E8 end:0x803E20EC
+	.sbss       start:0x8063F540 end:0x8063F548
 
 src/.unsorted/8021D0E0.cpp:
 	.text       start:0x8021D0E0 end:0x8021D424
@@ -3345,7 +3349,10 @@ libs/RVL_SDK/src/vf/pf_fat16.c:
 	.text       start:0x80311C58 end:0x803121D0
 
 libs/RVL_SDK/src/vf/pf_fat32.c:
-	.text       start:0x803121D0 end:0x80312814
+	.text       start:0x803121D0 end:0x80312810
+
+libs/RVL_SDK/src/vf/pf_fatfs.c:
+	.text       start:0x80312810 end:0x80312814
 
 libs/RVL_SDK/src/vf/pf_file.c:
 	.text       start:0x80312814 end:0x80315C30
