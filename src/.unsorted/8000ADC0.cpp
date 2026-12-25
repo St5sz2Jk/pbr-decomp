@@ -8933,26 +8933,34 @@ void fn_80021F34(Unk8063E970 *bp, int k) {
     }
 }
 
+// fn_80021FE8 and fn_8002267C have the calls of a helper expanded; the unit has dont_inline on.
+#pragma push
+#pragma dont_inline off
+// TODO Name
+static inline Unk80035CB0 *getCurrent() {
+    return fn_80035D9C();
+}
+
 // TODO Marks the queued messages that match the current event.
-// TODO Does not match yet: the object of the loop and the address of entry i swap registers r28 and r29.
 void fn_80021FE8(Unk8063E970 *p) {
     Unk80035CB0 *b;
-    Unk80035CB0 *a = fn_80035D9C();
-    b = fn_80035D9C();
+    Unk80035CB0 *a = getCurrent();
+    b = getCurrent();
     fn_8000C52C(lbl_80408A04, fn_80035ED8(b), fn_80035EA8(a));
-    if (p->_1170 > 0) {
-        Unk80035CB0 *q = fn_80035D9C();
-        if (q) {
-            s8 i;
-            for (i = (u8)p->_2668 + 1; i < p->_1170; i++) {
-                if (p->_123c[i] == 0x1f && p->_11d8[i] == fn_80035ED8(q) && p->_11ec[i] == fn_80035EA8(q)) {
-                    fn_8000C52C(lbl_80408890, i);
-                    p->_2668 = i;
-                }
+    if (p->_1170 <= 0) {
+        return;
+    }
+    Unk80035CB0 *q = getCurrent();
+    if (q != NULL) {
+        for (s8 i = p->_2668 + 1; i < p->_1170; i++) {
+            if (p->_123c[i] == 0x1f && p->_11d8[i] == fn_80035ED8(q) && p->_11ec[i] == fn_80035EA8(q)) {
+                fn_8000C52C(lbl_80408890, i);
+                p->_2668 = i;
             }
         }
     }
 }
+#pragma pop
 
 // TODO Handles message msg.
 void fn_800220F0(Unk8063E970 *p, u32 m) {
@@ -9100,19 +9108,20 @@ void fn_8002255C(Unk8063E970 *arg0, int arg1) {
     }
 }
 
+#pragma push
+#pragma dont_inline off
 // TODO Name: handles commentary event TPC_JIKKYO_DAMAGE (lbl_80405FC0 + 0x2BBF) for damage count _9db0
-// TODO Does not match yet: the second object of the opening print takes r27 instead of r30.
 void fn_8002267C(Unk8063E970 *arg0) {
     char *str = lbl_80405FC0;
     Unk80035CB0 *second;
-    Unk80035CB0 *first = fn_80035D9C();
-    second = fn_80035D9C();
+    Unk80035CB0 *first = getCurrent();
+    second = getCurrent();
     fn_8000C52C(str + 0x2bbf, arg0->_9db0, fn_80035ED8(second), fn_80035EA8(first));
     arg0->_9db0++;
     if (arg0->_1170 == 0) {
         return;
     }
-    Unk80035CB0 *current = fn_80035D9C();
+    Unk80035CB0 *current = getCurrent();
     if (current == NULL) {
         return;
     }
@@ -9165,6 +9174,7 @@ void fn_8002267C(Unk8063E970 *arg0) {
         }
     }
 }
+#pragma pop
 
 // TODO Name: handles commentary event TPC_JIKKYO_HINSHI (string at lbl_80408C47)
 void fn_80022938(Unk8063E970 *arg0) {
