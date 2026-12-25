@@ -793,8 +793,6 @@ void fn_80081268() {
 }
 
 // TODO Name: update of the scene outside the drawing, for the states that load files.
-// TODO Does not match yet: mHomeMenuActive is loaded twice, because GSvideo::_unkCondition1 is not const (0x1858 bytes
-// instead of 0x1850).
 void fn_80081308() {
     if (GSrender::sInstance->getHomeMenuActive() || GSrender::sInstance->_unkCondition1()) {
         return;

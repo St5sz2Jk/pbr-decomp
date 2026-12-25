@@ -41,7 +41,7 @@ void Unk8025716C::fn_8025AE34() {
 void *Unk8025716C::fn_8025AE7C(void *param) {
     Unk8025716C *player = static_cast<Unk8025716C *>(param);
     while (true) {
-        if (!GSrender::sInstance->_unkCondition1() && !GSrender::sInstance->mHomeMenuActive) {
+        if (!GSrender::sInstance->_unkCondition1() && !GSrender::sInstance->getHomeMenuActive()) {
             Unk8025ACEC *frame = player->fn_8025ACEC();
             player->fn_8025AFDC(frame);
             player->fn_8025AD58(frame);
@@ -58,7 +58,7 @@ void *Unk8025716C::fn_8025AEF8(void *param) {
     u32 count = 0;
     frame._0 = player->_198;
     while (true) {
-        if (!GSrender::sInstance->_unkCondition1() && !GSrender::sInstance->mHomeMenuActive) {
+        if (!GSrender::sInstance->_unkCondition1() && !GSrender::sInstance->getHomeMenuActive()) {
             frame._4 = count;
             player->fn_8025AFDC(&frame);
             u32 number = (count + player->_90) % player->mNumFrames;

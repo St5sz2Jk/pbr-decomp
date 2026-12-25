@@ -463,6 +463,22 @@ struct GSrenderState {
     /* 0x153c */ GStexture *mTextures[8];
 };
 
+enum GSresetState {
+    GS_RESET_NONE,
+    GS_RESET_PRESSED,
+    GS_RESET_CALLBACK, // the button is released
+    GS_RESET_READY,
+};
+
+enum GSresetAction {
+    GS_RESET_RESTART,
+    GS_RESET_REBOOT,
+    GS_RESET_RETURN_TO_MENU,
+    GS_RESET_SHUTDOWN,
+};
+
+typedef u32 (*GSresetCallback)(void *arg);
+
 // NOTE(samm) Name known from RTTI
 class GSrender : public GSvideo {
 private:
@@ -489,11 +505,13 @@ private:
     /* 0x1714 */ GStexture *_1714;
     /* 0x1718 */ bool _1718;
     /* 0x1719 */ bool _1719;
-    u8 _171a;
-    u8 _171b;
-    u32 _171c;
-    u32 _1720;
-    u32 _1724;
+    // The reset button only works if it is set.
+    /* 0x171a */ bool mResetEnabled;
+    /* 0x171b */ u8 mResetState; // enum GSresetState
+    /* 0x171c */ GSresetAction mResetAction;
+    // Called in each frame before the reset, until it returns 1.
+    /* 0x1720 */ GSresetCallback mResetCallback;
+    /* 0x1724 */ void *mResetCallbackArg;
     /* 0x1728 */ GSrenderFunc2 _1728;
     /* 0x172c */ GSrenderFunc2 _172c;
     /* 0x1730 */ GSrenderFunc3 _1730;
@@ -1176,6 +1194,13 @@ public:
     void fn_80237FB4(bool hasColor, u8 textureCount, bool hasNormal);
     void fn_8023801C(GSvertexFormat *format);
     void fn_802380BC(GSvertexFormat *format);
+
+    // TODO Name; does mResetAction
+    void fn_80240388();
+    // TODO Name; clears the state of the reset button
+    void fn_8024041C();
+    // TODO Name; reads the reset button in each frame
+    void fn_80240440();
     void loadLights() NO_INLINE;
     void setVertexFormat(GSvertexFormat *format);
     void loadModelViewMatrix();

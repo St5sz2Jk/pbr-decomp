@@ -47,11 +47,11 @@ GSrender::GSrender(GSrenderStruct1 *param1) : GSvideo(param1->mNumBuffers, param
     _1714 = NULL;
     _1718 = false;
     _1719 = true;
-    _171a = 0;
-    _171b = 0;
-    _171c = 0;
-    _1720 = 0;
-    _1724 = 0;
+    mResetEnabled = false;
+    mResetState = GS_RESET_NONE;
+    mResetAction = GS_RESET_RESTART;
+    mResetCallback = NULL;
+    mResetCallbackArg = NULL;
     _1728 = NULL;
     _172c = NULL;
     _1730 = NULL;

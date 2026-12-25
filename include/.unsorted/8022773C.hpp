@@ -34,7 +34,7 @@ public:
         return 0;
     }
 
-    // Name of the module. Returns NULL unless a module overrides it; 80050324 has the definition.
+    // Name of the module. Returns NULL unless a module overrides it; 80052060 has the definition.
     /* 0x30 */ virtual const char *fn_8000AA98();
 };
 

@@ -152,16 +152,6 @@ static inline u32 getPartySlot(u32 cell) {
     }
 }
 
-// TODO Replace with a getter of this quotient in GSvideo once its header has one.
-class VideoAccess : public GSrender {
-public:
-    // The seconds that the video has run for.
-    static f64 getTime() {
-        VideoAccess *video = static_cast<VideoAccess *>(GSrender::sInstance);
-        return video->_a0 / video->getRefreshRate();
-    }
-};
-
 static inline void playAnimation(u32 layout, u32 animation, u32 speed = 0) {
     fn_80253DB0(fn_800EA380(layout), animation, speed);
 }
@@ -675,7 +665,7 @@ void fn_800EA3A8(f32) {
                     } else {
                         fn_8000B170(SOUND_MOVED, 0, 1.f);
                         screen->_00ce_4_3 = 1;
-                        screen->_0090 = VideoAccess::getTime();
+                        screen->_0090 = GSrender::sInstance->getTime();
                         screen->_00aa = 7;
                         playAnimation(2, 15);
                         playAnimation(6, 6);
@@ -688,7 +678,7 @@ void fn_800EA3A8(f32) {
                     } else {
                         fn_8000B170(SOUND_MOVED, 0, 1.f);
                         screen->_00ce_4_3 = 2;
-                        screen->_0090 = VideoAccess::getTime();
+                        screen->_0090 = GSrender::sInstance->getTime();
                         screen->_00aa = 7;
                         playAnimation(2, 15);
                         playAnimation(6, 6);
@@ -803,7 +793,7 @@ void fn_800EA3A8(f32) {
         // 11 and 12 show the choices for one kind of search, 13 is fn_800F3E9C, and 14 hides them.
         case 11:
             if (getAnimationState(2) == ANIMATION_DONE) {
-                screen->_0098 = VideoAccess::getTime();
+                screen->_0098 = GSrender::sInstance->getTime();
                 switch (screen->_00a8) {
                     case UNK_8047DAE0_SEARCH_SPECIES:
                     case UNK_8047DAE0_SEARCH_NICKNAME:  screen->_0098 = 0; break;
@@ -972,7 +962,7 @@ void fn_800EA3A8(f32) {
                 } else if (input == 2) {
                     fn_8000B170(SOUND_MOVED, 0, 1.f);
                     screen->_00ce_4_3 = 1;
-                    screen->_0090 = VideoAccess::getTime();
+                    screen->_0090 = GSrender::sInstance->getTime();
                     playAnimation(13, 2);
                     playAnimation(5, 2);
                     screen->_00aa = 17;
@@ -980,7 +970,7 @@ void fn_800EA3A8(f32) {
                 } else if (input == 3) {
                     fn_8000B170(SOUND_MOVED, 0, 1.f);
                     screen->_00ce_4_3 = 2;
-                    screen->_0090 = VideoAccess::getTime();
+                    screen->_0090 = GSrender::sInstance->getTime();
                     playAnimation(13, 2);
                     playAnimation(5, 3);
                     screen->_00aa = 17;
@@ -1128,7 +1118,7 @@ void fn_800ED1FC() {
 void fn_800ED200(s16 handle) {
     Unk8047DAE0 *screen = &lbl_8047DAE0;
     u32 isShown;
-    f32 progress = (f32)(VideoAccess::getTime() - screen->_0090) / 0.5f;
+    f32 progress = (f32)(GSrender::sInstance->getTime() - screen->_0090) / 0.5f;
     f32 position = 0.f;
     fn_80253E4C(handle, 8, &isShown);
     if (!isShown) {
@@ -1182,7 +1172,7 @@ void fn_800ED200(s16 handle) {
 void fn_800ED418(s16 handle) {
     Unk8047DAE0 *screen = &lbl_8047DAE0;
     u32 isShown;
-    f32 progress = (f32)(VideoAccess::getTime() - screen->_0090) / 0.5f;
+    f32 progress = (f32)(GSrender::sInstance->getTime() - screen->_0090) / 0.5f;
     fn_80253E4C(handle, 8, &isShown);
     if (!isShown) {
         return;
@@ -1228,7 +1218,7 @@ void fn_800ED418(s16 handle) {
 void fn_800ED608(s16 handle) {
     Unk8047DAE0 *screen = &lbl_8047DAE0;
     u32 isShown;
-    f32 progress = (f32)(VideoAccess::getTime() - screen->_0098) / 0.3f;
+    f32 progress = (f32)(GSrender::sInstance->getTime() - screen->_0098) / 0.3f;
     fn_80253E4C(handle, 8, &isShown);
     if (!isShown) {
         return;
@@ -1261,7 +1251,7 @@ void fn_800ED730(s16 handle) {
     }
     f32 position = 0.f;
     if (screen->_0098 == 0) {
-        f32 progress = (f32)(VideoAccess::getTime() - screen->_00a0) / 0.5f;
+        f32 progress = (f32)(GSrender::sInstance->getTime() - screen->_00a0) / 0.5f;
         if (screen->_00a0 == 0) {
             if (handle == fn_800EA380(10)) {
                 position = -480.f;
@@ -1298,7 +1288,7 @@ void fn_800ED730(s16 handle) {
             screen->_00a0 = 0;
         }
     } else {
-        f32 progress = (f32)(VideoAccess::getTime() - screen->_0098) / 0.5f;
+        f32 progress = (f32)(GSrender::sInstance->getTime() - screen->_0098) / 0.5f;
         if (screen->_0098 == 0) {
             fn_80253E10(handle, 3, position);
             return;
@@ -3604,7 +3594,7 @@ void fn_800F3E9C(u32) {
                 } else if (screen->_2748[UNK_8047DAE0_SEARCH_SPECIES] != 0) {
                     screen->_2748[UNK_8047DAE0_SEARCH_SPECIES] = 0;
                     screen->_00ac = 15;
-                    lbl_8063EF28 = VideoAccess::getTime();
+                    lbl_8063EF28 = GSrender::sInstance->getTime();
                 } else {
                     isDone = TRUE;
                 }
@@ -3630,7 +3620,7 @@ void fn_800F3E9C(u32) {
                 } else if (screen->_2748[UNK_8047DAE0_SEARCH_NICKNAME] != 0) {
                     screen->_2748[UNK_8047DAE0_SEARCH_NICKNAME] = 0;
                     screen->_00ac = 15;
-                    lbl_8063EF28 = VideoAccess::getTime();
+                    lbl_8063EF28 = GSrender::sInstance->getTime();
                 } else {
                     isDone = TRUE;
                 }
@@ -3644,7 +3634,7 @@ void fn_800F3E9C(u32) {
                         screen->_2748[UNK_8047DAE0_SEARCH_LEVEL] = 0;
                         screen->_00ac = 15;
                         u16 list = screen->_00d0_13_11;
-                        lbl_8063EF28 = VideoAccess::getTime();
+                        lbl_8063EF28 = GSrender::sInstance->getTime();
                         lbl_8063EF32 = list;
                     } else {
                         isDone = TRUE;
@@ -3664,7 +3654,7 @@ void fn_800F3E9C(u32) {
                     }
                     screen->_2736[list] = count;
                     screen->_2748[UNK_8047DAE0_SEARCH_LEVEL] = input;
-                    lbl_8063EF28 = VideoAccess::getTime();
+                    lbl_8063EF28 = GSrender::sInstance->getTime();
                     lbl_8063EF32 = list;
                     screen->_00ac = 15;
                     fn_8005A4CC(1);
@@ -3682,7 +3672,7 @@ void fn_800F3E9C(u32) {
                     if (screen->_2748[UNK_8047DAE0_SEARCH_HELD_ITEM] != 0) {
                         screen->_2748[UNK_8047DAE0_SEARCH_HELD_ITEM] = 0;
                         screen->_00ac = 15;
-                        lbl_8063EF28 = VideoAccess::getTime();
+                        lbl_8063EF28 = GSrender::sInstance->getTime();
                         lbl_8063EF32 = screen->_00d0_13_11;
                     } else {
                         isDone = TRUE;
@@ -3733,7 +3723,7 @@ void fn_800F3E9C(u32) {
                     }
                     screen->_2736[list] = count;
                     screen->_2748[UNK_8047DAE0_SEARCH_HELD_ITEM] = input;
-                    lbl_8063EF28 = VideoAccess::getTime();
+                    lbl_8063EF28 = GSrender::sInstance->getTime();
                     lbl_8063EF32 = list;
                     screen->_00ac = 15;
                 } else if (input == 17) {
@@ -3791,7 +3781,7 @@ void fn_800F3E9C(u32) {
                     }
                     fn_8005A4CC(1);
                     screen->_00d0_8_7 = 1;
-                    screen->_00a0 = VideoAccess::getTime();
+                    screen->_00a0 = GSrender::sInstance->getTime();
                     playAnimation(9, 10);
                     screen->_00ac = 10;
                 } else if (input == 3) {
@@ -3801,7 +3791,7 @@ void fn_800F3E9C(u32) {
                     }
                     fn_8005A4CC(1);
                     screen->_00d0_8_7 = 2;
-                    screen->_00a0 = VideoAccess::getTime();
+                    screen->_00a0 = GSrender::sInstance->getTime();
                     playAnimation(9, 10);
                     screen->_00ac = 10;
                 } else if (input >= 10 && input <= 14) {
@@ -3850,7 +3840,7 @@ void fn_800F3E9C(u32) {
                 }
                 fn_8005A4CC(3);
                 screen->_00d0_8_7 = 1;
-                screen->_00a0 = VideoAccess::getTime();
+                screen->_00a0 = GSrender::sInstance->getTime();
                 playAnimation(9, 10);
                 screen->_00ac = 11;
             } else if (input == 21) {
@@ -3861,7 +3851,7 @@ void fn_800F3E9C(u32) {
                 }
                 fn_8005A4CC(3);
                 screen->_00d0_8_7 = 2;
-                screen->_00a0 = VideoAccess::getTime();
+                screen->_00a0 = GSrender::sInstance->getTime();
                 playAnimation(9, 10);
                 screen->_00ac = 11;
             }
@@ -3927,7 +3917,7 @@ void fn_800F3E9C(u32) {
                     if (screen->_2748[UNK_8047DAE0_SEARCH_GENDER] != 0) {
                         screen->_2748[UNK_8047DAE0_SEARCH_GENDER] = 0;
                         screen->_00ac = 15;
-                        lbl_8063EF28 = VideoAccess::getTime();
+                        lbl_8063EF28 = GSrender::sInstance->getTime();
                         lbl_8063EF32 = screen->_00d0_13_11;
                     } else {
                         isDone = TRUE;
@@ -3963,7 +3953,7 @@ void fn_800F3E9C(u32) {
                     fn_8005A4CC(1);
                     screen->_2736[list] = count;
                     screen->_2748[UNK_8047DAE0_SEARCH_GENDER] = input;
-                    lbl_8063EF28 = VideoAccess::getTime();
+                    lbl_8063EF28 = GSrender::sInstance->getTime();
                     lbl_8063EF32 = list;
                     screen->_00ac = 15;
                 }
@@ -3980,7 +3970,7 @@ void fn_800F3E9C(u32) {
                     if (screen->_2748[UNK_8047DAE0_SEARCH_MARKINGS] != 0) {
                         screen->_2748[UNK_8047DAE0_SEARCH_MARKINGS] = 0;
                         screen->_00ac = 15;
-                        lbl_8063EF28 = VideoAccess::getTime();
+                        lbl_8063EF28 = GSrender::sInstance->getTime();
                         lbl_8063EF32 = screen->_00d0_13_11;
                     } else {
                         isDone = TRUE;
@@ -4008,7 +3998,7 @@ void fn_800F3E9C(u32) {
                     fn_8005A4CC(1);
                     screen->_2736[list] = count;
                     screen->_2748[UNK_8047DAE0_SEARCH_MARKINGS] = input;
-                    lbl_8063EF28 = VideoAccess::getTime();
+                    lbl_8063EF28 = GSrender::sInstance->getTime();
                     lbl_8063EF32 = list;
                     screen->_00ac = 15;
                 }
@@ -4025,7 +4015,7 @@ void fn_800F3E9C(u32) {
                     if (screen->_2748[UNK_8047DAE0_SEARCH_TYPE] != 0) {
                         screen->_2748[UNK_8047DAE0_SEARCH_TYPE] = 0;
                         screen->_00ac = 15;
-                        lbl_8063EF28 = VideoAccess::getTime();
+                        lbl_8063EF28 = GSrender::sInstance->getTime();
                         lbl_8063EF32 = screen->_00d0_13_11;
                     } else {
                         isDone = TRUE;
@@ -4059,7 +4049,7 @@ void fn_800F3E9C(u32) {
                     fn_8005A4CC(1);
                     screen->_2736[list] = count;
                     screen->_2748[UNK_8047DAE0_SEARCH_TYPE] = input;
-                    lbl_8063EF28 = VideoAccess::getTime();
+                    lbl_8063EF28 = GSrender::sInstance->getTime();
                     lbl_8063EF32 = list;
                     screen->_00ac = 15;
                 }
@@ -4071,7 +4061,7 @@ void fn_800F3E9C(u32) {
             break;
         // The result stays for half a second.
         case 15:
-            if (VideoAccess::getTime() - lbl_8063EF28 >= 0.5) {
+            if (GSrender::sInstance->getTime() - lbl_8063EF28 >= 0.5) {
                 isDone = TRUE;
                 screen->_00d0_13_11 = lbl_8063EF32;
             }
@@ -4091,7 +4081,7 @@ void fn_800F3E9C(u32) {
                 playAnimation(2, 17);
                 playAnimation(3, 17);
                 break;
-            default: screen->_0098 = VideoAccess::getTime(); break;
+            default: screen->_0098 = GSrender::sInstance->getTime(); break;
         }
         completeSearches16(screen, screen->_00d0_13_11);
         fn_800F7A70(screen->_00d0_15_14);

@@ -1233,8 +1233,6 @@ void Unk8048773C::fn_8015B7F0(Unk8015AAF0 *track, u16 index) {
 }
 
 // TODO Counts _22 down from `arg1` once per call unless the home menu is active; returns 1 at the end.
-// TODO Does not match yet: mHomeMenuActive is read twice, because GSvideo::_unkCondition1 is not const (0x9C bytes
-// instead of 0x94).
 bool Unk8048773C::fn_8015B80C(Unk8015AAF0 *track, u16 arg1, s16 arg2) {
     if (track->_1E == -1) {
         return 1;

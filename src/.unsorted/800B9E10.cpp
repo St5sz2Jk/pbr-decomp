@@ -3,6 +3,7 @@
 #include ".unsorted/8000ADC0.hpp"
 #include ".unsorted/80036F88.hpp"
 #include ".unsorted/8003E03C.hpp"
+#include ".unsorted/800513B8.hpp"
 #include ".unsorted/800559D4.hpp"
 #include ".unsorted/800598F8.hpp"
 #include ".unsorted/8005A588.hpp"
@@ -3623,7 +3624,6 @@ static inline GSscene *getScene(const Unk80036F88 *object) {
 }
 
 // TODO Turns the trainer model and moves the camera with the Wii Remote. key is the button that the screen returns.
-// TODO Does not match yet: mHomeMenuActive is loaded twice, because GSvideo::_unkCondition1 is not const.
 void fn_800C4460(s32 key) {
     Unk800513B8 menu;
     u32 buttons = fn_80059A6C(0x40000000, 0, 0, 1);

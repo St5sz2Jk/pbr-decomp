@@ -1108,8 +1108,6 @@ void fn_8013D004(BOOL arg0) {
 }
 
 // TODO Name: first callback of _680, the state machine of the screen.
-// TODO Does not match yet: mHomeMenuActive is loaded twice, because GSvideo::_unkCondition1 is not const (0x1D68 bytes
-// instead of 0x1D60).
 void fn_8013D0F0(f32) {
     if (GSrender::sInstance->getHomeMenuActive() || GSrender::sInstance->_unkCondition1()) {
         return;

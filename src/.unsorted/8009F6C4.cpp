@@ -87,16 +87,6 @@ static void fn_800A9F5C(s16 handle, Unk8025402C *element);
 /* 0x8063D4F8 */ static Unk8063D4F8 *lbl_8063D4F8 = &lbl_8047BDE0;
 /* 0x8063D4FC */ static u16 lbl_8063D4FC[2] = {0xFF0D, 0};
 
-// TODO Replace with a getter of this quotient in GSvideo: with a getter of _a0 alone, two functions do not match.
-class VideoAccess : public GSrender {
-public:
-    // The seconds that the video has run for.
-    static f64 getTime() {
-        VideoAccess *video = static_cast<VideoAccess *>(GSrender::sInstance);
-        return video->_a0 / video->getRefreshRate();
-    }
-};
-
 // TODO Name: called by fn_8009F700. Clears the chosen rules and the page.
 void fn_8009F6C4() {
     lbl_8063D4F8->_100 = 0.0;
@@ -471,7 +461,7 @@ static void fn_800A04EC(f32 deltaTime) {
                             fn_80253DB0(lbl_8063D4F8->_040[4], 6, 0);
                             fn_80253DB0(lbl_8063D4F8->_040[8], 6, 0);
                             lbl_8063D4F8->_0fc = 0xD;
-                            lbl_8063D4F8->_100 = VideoAccess::getTime();
+                            lbl_8063D4F8->_100 = GSrender::sInstance->getTime();
                             lbl_8063D4F8->_108_26_25 = 1;
                         }
                         break;
@@ -486,7 +476,7 @@ static void fn_800A04EC(f32 deltaTime) {
                             fn_80253DB0(lbl_8063D4F8->_040[4], 6, 0);
                             fn_80253DB0(lbl_8063D4F8->_040[8], 6, 0);
                             lbl_8063D4F8->_0fc = 0xD;
-                            lbl_8063D4F8->_100 = VideoAccess::getTime();
+                            lbl_8063D4F8->_100 = GSrender::sInstance->getTime();
                             lbl_8063D4F8->_108_26_25 = 2;
                             fn_8000B170(0x223, 0, 1.0f);
                         }
@@ -700,7 +690,7 @@ static void fn_800A04EC(f32 deltaTime) {
             }
             break;
         case 0xD:
-            if (VideoAccess::getTime() - lbl_8063D4F8->_100 >= 0.25) {
+            if (GSrender::sInstance->getTime() - lbl_8063D4F8->_100 >= 0.25) {
                 if (lbl_8063D4F8->_108_26_25 == 1) {
                     lbl_8063D4F8->_108_28_27 = (lbl_8063D4F8->_108_28_27 - 1);
                 } else {
@@ -2692,7 +2682,7 @@ static void fn_800A7AE4(s16 handle, Unk8025402C *element) {
 
 // TODO Name: callback of layouts 2, 3 and 4. Moves the pages to the side.
 static void fn_800A7C8C(s16 handle) {
-    f32 time = static_cast<f32>(VideoAccess::getTime() - lbl_8063D4F8->_100) / 0.25f;
+    f32 time = static_cast<f32>(GSrender::sInstance->getTime() - lbl_8063D4F8->_100) / 0.25f;
     f32 x;
     if (handle == lbl_8063D4F8->_040[2]) {
         x = 480.0f * lbl_8063D4F8->_108_28_27;

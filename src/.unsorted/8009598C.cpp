@@ -3,7 +3,7 @@
 #include ".unsorted/8000748C.hpp"
 #include ".unsorted/8000ADC0.hpp"
 #include ".unsorted/8005018C.hpp"
-#include ".unsorted/80050324.hpp"
+#include ".unsorted/800513B8.hpp"
 #include ".unsorted/800559D4.hpp"
 #include ".unsorted/800598F8.hpp"
 #include ".unsorted/8005A588.hpp"
@@ -857,8 +857,6 @@ void fn_80097E74(s16 handle, Unk8025402C *element) {
 
 // TODO Name: text callback of lbl_8047AA88[16], the layout of the wheel of rewards: turns it, and darkens the colors
 // of its parts
-// TODO Does not match yet: the test of 0x82 of GSrender is done twice instead of once. It matches when
-// GSvideo::_unkCondition1 is const.
 void fn_80098318(s16 handle, Unk8025402C *element) {
     u32 id;
     BOOL isPart = FALSE;
@@ -1062,8 +1060,6 @@ void fn_800986EC(s16 handle, Unk8025402C *element) {
 
 // TODO Name: text callback of lbl_8047AA88[3], the layout of the wheel of twelve Pokemon: turns it, and gives its
 // parts the colors of the types of the Pokemon
-// TODO Does not match yet: the test of 0x82 of GSrender is done twice instead of once. It matches when
-// GSvideo::_unkCondition1 is const.
 void fn_80098818(s16 handle, Unk8025402C *element) {
     // The two elements of each part that have the color of the first type of the Pokemon, then of the second type.
     /* 0x803FBB80 */ static const u8 lbl_803FBB80[12][2] = {

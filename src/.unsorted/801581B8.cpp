@@ -40,16 +40,6 @@ static void fn_80158C68(s16 handle, Unk802540F8 *element);
 /* 0x804876F0 */ static u16 lbl_804876F0[32];
 /* 0x8063D5A0 */ static Unk801581B8 *lbl_8063D5A0 = &lbl_804875B0;
 
-// TODO Replace with an accessor of GSvideo once its header has one.
-class VideoAccess : public GSrender {
-public:
-    // The seconds that the video has run for.
-    static f64 getTime() {
-        VideoAccess *video = static_cast<VideoAccess *>(GSrender::sInstance);
-        return video->_a0 / video->getRefreshRate();
-    }
-};
-
 // TODO Name: called once, by fn_800559D4. Marks the screen as closed.
 void fn_801581B8() {
     lbl_8063D5A0->_08 = NULL;
@@ -134,13 +124,13 @@ static void fn_80158450(f32) {
             break;
         case STATE_OPENED:
             lbl_8063D5A0->_1C = STATE_SHOWN;
-            lbl_8063D5A0->_00 = VideoAccess::getTime();
+            lbl_8063D5A0->_00 = GSrender::sInstance->getTime();
             lbl_8063D5A0->_1D_7 = 1;
             fn_8000B170(SOUND_ID, 0, 1.0f);
             break;
         case STATE_SHOWN: {
             BOOL arg3 = fn_80162A90(0x261) == 2;
-            if (VideoAccess::getTime() - lbl_8063D5A0->_00 >= 7.5) {
+            if (GSrender::sInstance->getTime() - lbl_8063D5A0->_00 >= 7.5) {
                 lbl_8063D5A0->_1C = STATE_CLOSING;
                 fn_80056274();
             } else if (fn_80059A6C(0x4000000, 0, 0, arg3) || fn_80059A6C(0x4000000, 1, 0, arg3)) {

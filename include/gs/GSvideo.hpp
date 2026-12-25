@@ -163,7 +163,7 @@ public:
         return _7a;
     }
 
-    bool _unkCondition1() {
+    bool _unkCondition1() const {
         return mHomeMenuActive || _83;
     }
 
@@ -179,6 +179,11 @@ public:
 
     u8 getRefreshRate() {
         return mRefreshRate;
+    }
+
+    // The seconds that the video has run for.
+    f64 getTime() {
+        return _a0 / getRefreshRate();
     }
 
     u32 getRetraceCount() {
@@ -218,6 +223,11 @@ public:
         return sInstance ? __OSf32tou16(sInstance->mRenderMode.efbHeight) : 480;
     }
 
+    // TODO Name; the number of retraces since the last frame
+    f32 get_90() const {
+        return _90;
+    }
+
     // TODO Name; the time since the last frame in seconds
     f32 getDeltaTime() const {
         f32 time = _90 / (f32)mRefreshRate;
@@ -249,7 +259,4 @@ public:
     void setScissor(u32, u32, u32, u32);
     void setScissorBoxOffset(s32, s32);
     f32 fn_8023FFEC() const;
-
-    void fn_8024041C();
-    void fn_80240440();
 };

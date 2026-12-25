@@ -4,7 +4,7 @@
 #include ".unsorted/800097D8.hpp"
 #include ".unsorted/8000ADC0.hpp"
 #include ".unsorted/8005018C.hpp"
-#include ".unsorted/80050324.hpp"
+#include ".unsorted/80052060.hpp"
 #include ".unsorted/800559D4.hpp"
 #include ".unsorted/800598F8.hpp"
 #include ".unsorted/8006E554.hpp"
@@ -826,8 +826,6 @@ void fn_80105298() {
 }
 
 // TODO The states of the main menu.
-// TODO Does not match yet: states 0x14D, 0x15D and 0x229 read GSvideo::mHomeMenuActive twice, which a const
-// GSvideo::_unkCondition1 avoids.
 void fn_80106128(f32) {
     fn_8011B19C();
     if (!fn_8011A970()) {

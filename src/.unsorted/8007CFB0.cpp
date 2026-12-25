@@ -3,7 +3,7 @@
 #include ".unsorted/800097D8.hpp"
 #include ".unsorted/8000ADC0.hpp"
 #include ".unsorted/80024924.hpp"
-#include ".unsorted/80050324.hpp"
+#include ".unsorted/80052060.hpp"
 #include ".unsorted/800559D4.hpp"
 #include ".unsorted/800598F8.hpp"
 #include ".unsorted/8005A588.hpp"
@@ -129,8 +129,6 @@ u8 fn_8007D3EC() {
 }
 
 // TODO Name: first callback of lbl_8063ECC4, the state machine of the screen
-// TODO Does not match yet: mHomeMenuActive is loaded twice, because GSvideo::_unkCondition1 is not const (0x1690 bytes
-// instead of 0x1688).
 void fn_8007D3F8(f32) {
     u32 cursor = 1;
     if (GSrender::sInstance->getHomeMenuActive() || GSrender::sInstance->_unkCondition1()) {

@@ -4507,8 +4507,6 @@ void fn_80069600(s16 handle, Unk8025402C *element) {
 void fn_80069668(s16, Unk802540F8 *) {}
 
 // TODO Name: update for all the choices when _0B4->_000c is 1 and _0B4->_001b is 2. _064[22] is its step.
-// TODO Does not match yet: mHomeMenuActive is read twice, because _unkCondition1 is not const (0x10E8 bytes instead of
-// 0x10E0).
 void fn_8006966C(f32) {
     if (GSrender::sInstance->getHomeMenuActive() || GSrender::sInstance->_unkCondition1()) {
         return;

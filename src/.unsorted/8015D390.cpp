@@ -1,7 +1,7 @@
 #include ".unsorted/8015D390.hpp"
 
 #include ".unsorted/8000ADC0.hpp"
-#include ".unsorted/80050324.hpp"
+#include ".unsorted/80052060.hpp"
 #include ".unsorted/800598F8.hpp"
 #include ".unsorted/8005A588.hpp"
 #include ".unsorted/8007CFB0.hpp"
@@ -321,7 +321,7 @@ void fn_8015D500(BOOL showMessages) {
     lbl_80488300._28_30 = TRUE;
 }
 
-// TODO Runs the load started by fn_8015D500. Does not match yet: GSvideo::_unkCondition1 is not const.
+// TODO Runs the load started by fn_8015D500.
 BOOL fn_8015D580() {
     switch (lbl_8063F00C) {
         case LOAD_READ_DIR:
@@ -796,7 +796,7 @@ void fn_8015E634(int arg0, BOOL showMessages) {
     }
 }
 
-// TODO Runs the save started by fn_8015E634. Does not match yet: GSvideo::_unkCondition1 is not const.
+// TODO Runs the save started by fn_8015E634.
 BOOL fn_8015E784() {
     switch (lbl_8063F010) {
         case SAVE_CREATE_INIT_BANNER:
