@@ -1,5 +1,6 @@
 #pragma once
 
+#include <ctype.h>
 #include ".unsorted/8033F008.h"
 
 #include <revolution/so/SOBasic.h>
@@ -106,6 +107,17 @@ static inline u32 rotateLeft(u32 value, s32 bits) {
 }
 
 // The library is C code. 8033F008.hpp has the other prototypes of this range.
+// The library is C code.
+// Hash of a text, without regard to case.
+static inline u32 hashText(const char *text) {
+    u32 hash = 0;
+    while (*text != '\0') {
+        hash = hash * 0x9CCF9319 + tolower(*text);
+        text++;
+    }
+    return hash;
+}
+
 #ifdef __cplusplus
 extern "C" {
 #endif

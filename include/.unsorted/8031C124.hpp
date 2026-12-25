@@ -640,17 +640,6 @@ struct Unk8033408C {
     /* 0x5728 */ OSTime _5728; // start of the request
 };
 
-// The library is C code.
-// Hash of a text, without regard to case.
-static inline u32 hashText(const char *text) {
-    u32 hash = 0;
-    while (*text != '\0') {
-        hash = hash * 0x9CCF9319 + tolower(*text);
-        text++;
-    }
-    return hash;
-}
-
 extern "C" {
 s32 fn_8031C124(const u8 *src, u32 srcSize, char *dst, u32 dstSize);
 s32 fn_8031C2B4(const char *src, u32 srcSize, void *dst, u32 dstSize);
