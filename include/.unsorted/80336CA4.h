@@ -1,8 +1,8 @@
 #pragma once
 
-#include <ctype.h>
 #include ".unsorted/8033F008.h"
 
+#include <ctype.h>
 #include <revolution/so/SOBasic.h>
 #include <revolution/types.h>
 

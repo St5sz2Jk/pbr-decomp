@@ -14,14 +14,18 @@
 #define ALL_KEYS 0xFF        // in place of a number of keys
 #define ANSWER_HEADER_SIZE 5 // bytes at the start of each packet of an answer
 #define LAST_PART 7
+#define HEADER_SIZE 7    // bytes at the start of each message that comes
+#define NEEDS_CHECK 0x80 // bit of _110: a number is asked back before a question is answered
 
-extern Unk8034E5C0 *lbl_8063E5A8; // lbl_8044B608
-extern Unk8034E5C0 lbl_8044B608;
-extern u32 lbl_80620C90[OWN_ADDRESS_COUNT]; // own IP addresses
-extern char lbl_80620CA8[64];               // host in place of "%s.master.gs.nintendowifi.net". No code writes it
-extern s32 lbl_80640378;                    // number of addresses in lbl_80620C90
-extern const char *lbl_8044BB78[254];       // names of the keys
-extern char lbl_80620CE8[256];
+Unk8034E5C0 lbl_8044B608 = {-1};
+Unk8034E5C0 *lbl_8063E5A8 = &lbl_8044B608; // server for the functions that get none
+u32 lbl_80620C90[OWN_ADDRESS_COUNT] = {0}; // own IP addresses
+char lbl_80620CA8[64] = {0};               // host in place of "%s.master.gs.nintendowifi.net". No code writes it
+s32 lbl_80640378 = 0;                      // number of addresses in lbl_80620C90
+extern const char *lbl_8044BB78[254];      // names of the keys
+char lbl_80620CE8[256] = {0};
+char lbl_80620DE8[256] = {0}; // for a function that the linker stripped
+char lbl_80620EE8[256] = {0}; // the same
 
 // TODO Name: starts to report a server on a socket that is already open
 Unk8034DE38Result fn_8034DE38(Unk8034E5C0 **result,
@@ -690,6 +694,207 @@ void fn_8034F6D8(Unk8034E5C0 *server, char *data, s32 length) {
     }
 }
 
+// Starts the check of an address: sends a random number that has to come back with the next question.
+static inline BOOL startCheck(Unk8034E5C0 *server, Unk8034E714 *message, const SOSockAddrIn *address) {
+    s32 i = 0;
+    u32 now = fn_80338FD8();
+
+    if (!(server->_110 & NEEDS_CHECK)) {
+        fn_8034E714(message, 0);
+        return TRUE;
+    }
+    for (; i < (s32)ARRAY_LENGTH(server->_114); i++) {
+        if (server->_114[i]._0.addr.addr == 0) {
+            server->_114[i]._0 = *address;
+            server->_114[i]._8 = SOHtoNl(rand() << 16 | rand());
+            server->_114[i]._C = now;
+            fn_8034E714(message, server->_114[i]._8);
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+// Checks the number of startCheck.
+static inline BOOL endCheck(Unk8034E5C0 *server, u32 number, const SOSockAddrIn *address) {
+    s32 i;
+
+    for (i = 0; i < (s32)ARRAY_LENGTH(server->_114); i++) {
+        if (address->addr.addr == server->_114[i]._0.addr.addr && address->port == server->_114[i]._0.port) {
+            if (number == server->_114[i]._8) {
+                server->_114[i]._0.addr.addr = 0;
+                server->_114[i]._0.port = 0;
+                return TRUE;
+            }
+            SOInAddr ip;
+            ip.addr = address->addr.addr;
+            SOInetNtoA(ip);
+            return FALSE;
+        }
+    }
+    return FALSE;
+}
+
+// Returns whether a number was received before, and keeps it.
+static inline BOOL isKnown(Unk8034E5C0 *server, s32 number) {
+    s32 i;
+
+    for (i = 0; i < (s32)ARRAY_LENGTH(server->_0D8); i++) {
+        if (number == server->_0D8[i]) {
+            return TRUE;
+        }
+    }
+    server->_100 = (server->_100 + 1) % (s32)ARRAY_LENGTH(server->_0D8);
+    server->_0D8[server->_100] = number;
+    return FALSE;
+}
+
+// Reads the own public address, and reports it when it changed.
+static inline void readOwnAddress(Unk8034E5C0 *server, const char *text) {
+    u32 ip;
+    u32 number;
+    u16 port;
+
+    sscanf(text, "%08X%04X", &ip, &number);
+    port = number;
+    ip = SOHtoNl(ip);
+    if (ip != 0 && port != 0) {
+        if (server->_104 != ip || server->_108 != port) {
+            server->_104 = ip;
+            server->_108 = port;
+            server->_0A8(ip, port, server->_10C);
+        }
+    }
+}
+
+// Tells whether the last character of a message is 0.
+static inline BOOL isEnded(const char *text, s32 length) {
+    return text[length - 1] == '\0';
+}
+
+// TODO Name: handles a message
+void fn_8034F81C(Unk8034E5C0 *server, char *data, s32 length, const SOSockAddrIn *address) {
+    Unk8034E714 message;
+    char type;
+    char *id;
+    char *position;
+    s32 i;
+
+    message.mLength = 0;
+    if (server == NULL) {
+        server = lbl_8063E5A8;
+    }
+    if (data[0] == ';') {
+        if (server->_0D4 != NULL) {
+            server->_0D4(data, length, address);
+        }
+        return;
+    }
+    if (length < HEADER_SIZE) {
+        return;
+    }
+    if ((u8)data[0] != 0xFE || (u8)data[1] != 0xFD) {
+        return;
+    }
+    if (server->_0B8 > 0) {
+        server->_0B8 = 0;
+    }
+    type = data[2];
+    id = &data[3];
+    position = &data[HEADER_SIZE];
+    length -= HEADER_SIZE;
+    message.mData[0] = type;
+    memcpy(&message.mData[1], id, 4);
+    message.mLength = 5;
+    switch (type) {
+        case 9:
+            if (!startCheck(server, &message, address)) {
+                return;
+            }
+            break;
+        case 0:
+            if ((server->_110 & NEEDS_CHECK) == NEEDS_CHECK) {
+                if (length < 4) {
+                    return;
+                }
+                u32 number = SONtoHl(*(u32 *)position);
+                position += 4;
+                length -= 4;
+                if (!endCheck(server, number, address)) {
+                    return;
+                }
+            }
+            fn_8034F518(server, &message, (const u8 *)position, length, address);
+            return;
+        case 1: {
+            char text[65];
+            u32 flags;
+            for (i = 0; i < 4; i++) {
+                if (id[i] != (char)server->_084[i]) {
+                    return;
+                }
+            }
+            if (length >= 15) {
+                sscanf(position + length - 15, "%02x", &flags);
+                server->_110 = flags;
+                if (server->_0A8 != NULL) {
+                    readOwnAddress(server, position + length - 13);
+                }
+            }
+            if (length >= 1 && length <= (s32)sizeof(text) && isEnded(position, length)) {
+                strcpy(text, position);
+                fn_8034EAC8((const u8 *)server->_044, strlen(server->_044), (u8 *)text, length - 1);
+                fn_8034E930((const u8 *)text, length - 1, message.mData + message.mLength);
+                message.mLength += strlen(message.mData + message.mLength) + 1;
+            }
+            break;
+        }
+        case 2:
+            if (length > 32) {
+                length = 32;
+            }
+            message.mData[0] = 5;
+            memcpy(message.mData + message.mLength, position, length);
+            message.mLength += length;
+            break;
+        case 4:
+            if (server->_0B8 == -1) {
+                return;
+            }
+            for (i = 0; i < 4; i++) {
+                if (id[i] != (char)server->_084[i]) {
+                    return;
+                }
+            }
+            if (length < 2) {
+                return;
+            }
+            server->_0B8 = -1;
+            server->_09C(position[0], &position[1], server->_10C);
+            return;
+        case 6:
+            for (i = 0; i < 4; i++) {
+                if (id[i] != (char)server->_084[i]) {
+                    return;
+                }
+            }
+            if (length < 4) {
+                return;
+            }
+            message.mData[0] = 7;
+            memcpy(message.mData + message.mLength, position, 4);
+            message.mLength += 4;
+            memcpy(&i, position, 4);
+            if (!isKnown(server, i)) {
+                fn_8034F6D8(server, position + 4, length - 4);
+            }
+            break;
+        case 8:  return;
+        default: return;
+    }
+    fn_80337E94(server->_000, message.mData, message.mLength, 0, address, sizeof(*address));
+}
+
 // TODO Name: sends a message of type 8 to the master server
 void fn_80350018(Unk8034E5C0 *server) {
     Unk8034E714 message;
@@ -700,4 +905,64 @@ void fn_80350018(Unk8034E5C0 *server) {
     message.mLength = 1 + sizeof(server->_084);
     fn_80337E94(server->_000, message.mData, message.mLength, 0, &server->_0CC, sizeof(server->_0CC));
     server->_0B0 = fn_80338FD8();
+}
+
+// TODO Name: reports the server to the master server
+void fn_8035008C(Unk8034E5C0 *server, Unk8035008CType type) {
+    Unk8034E714 message;
+    Unk8034E714 full;
+    s32 i;
+
+    message.mLength = 0;
+    message.mData[0] = 3;
+    memcpy(&message.mData[1], server->_084, sizeof(server->_084));
+    message.mLength = 1 + sizeof(server->_084);
+    for (i = 0; i < lbl_80640378; i++) {
+        char text[20];
+        SOInAddr address;
+        sprintf(text, "localip%d", i);
+        addText(&message, text);
+        address.addr = lbl_80620C90[i];
+        addText(&message, SOInetNtoA(address));
+    }
+    addText(&message, "localport");
+    fn_8034E714(&message, server->_0C0);
+    addText(&message, "natneg");
+    addText(&message, server->_0C8 ? "1" : "0");
+    if (type != UNK_8035008C_AGAIN) {
+        addText(&message, "statechanged");
+        fn_8034E714(&message, type);
+    }
+    addText(&message, "gamename");
+    addText(&message, server->_004);
+    if (server->_0A8 != NULL) {
+        addText(&message, "publicip");
+        fn_8034E714(&message, server->_104);
+        addText(&message, "publicport");
+        fn_8034E714(&message, server->_108);
+    }
+    if (type != UNK_8035008C_END) {
+        memcpy(full.mData, message.mData, message.mLength);
+        full.mLength = message.mLength;
+        fn_8034EEB4(server, &full, UNK_8034EEB4_SERVER, ALL_KEYS, NULL);
+        fn_8034EEB4(server, &full, UNK_8034EEB4_INDEXED_1, ALL_KEYS, NULL);
+        fn_8034EEB4(server, &full, UNK_8034EEB4_INDEXED_2, ALL_KEYS, NULL);
+        if ((s32)(sizeof(full.mData) - full.mLength) < 1) {
+            // The players and teams do not fit.
+            full.mLength = message.mLength;
+            fn_8034EEB4(server, &full, UNK_8034EEB4_SERVER, ALL_KEYS, NULL);
+            fn_8034EEB4(server, &full, UNK_8034EEB4_INDEXED_1, 0, NULL);
+            fn_8034EEB4(server, &full, UNK_8034EEB4_INDEXED_2, 0, NULL);
+        }
+        memcpy(message.mData, full.mData, full.mLength);
+        message.mLength = full.mLength;
+    } else if ((s32)(sizeof(message.mData) - message.mLength) >= 1) {
+        message.mData[message.mLength++] = '\0';
+    }
+    fn_80337E94(server->_000, message.mData, message.mLength, 0, &server->_0CC, sizeof(server->_0CC));
+    server->_0AC = fn_80338FD8();
+    server->_0B0 = server->_0AC;
+    if (type != UNK_8035008C_AGAIN) {
+        server->_0B4 = FALSE;
+    }
 }

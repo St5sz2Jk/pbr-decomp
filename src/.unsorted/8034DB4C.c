@@ -8,8 +8,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-extern s32 lbl_80640370; // buffer that fn_8034DB4C used last
-extern char lbl_80620C60[2][22];
+s32 lbl_80640370 = 0; // buffer that fn_8034DB4C used last
+char lbl_80620C60[2][22];
 
 // TODO Name: writes an IP address and a port, in one of two buffers when string is NULL
 const char *fn_8034DB4C(u32 address, u16 port, char *string) {

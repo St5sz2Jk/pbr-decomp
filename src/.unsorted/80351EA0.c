@@ -15,8 +15,11 @@
 #define HASH_PADDING_SIZE 48
 #define SECOND_HASH_PADDING_SIZE 40
 
-extern const Unk80402560 lbl_80402560[1];
-extern const u8 lbl_80402570[9]; // nine bytes that fn_80352BB0 expects in front of the key
+const Unk80402560 lbl_80402560[1] = {
+    {4, 0x10, 0x10}
+};
+const u8 lbl_80402570[9] = {
+    0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x01}; // nine bytes that fn_80352BB0 expects in front of the key
 
 // TODO Name: sets whether a connection is encrypted. An encryption that has started cannot be removed, and
 // "https://" needs one

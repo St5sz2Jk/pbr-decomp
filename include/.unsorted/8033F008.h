@@ -92,6 +92,10 @@ typedef enum Unk80337FA8Error {
     UNK_80337FA8_6  = -6,
     UNK_80337FA8_26 = -26,
     UNK_80337FA8_76 = -76,
+    UNK_80337FA8_15 = -15, // from here on for messages without a connection
+    UNK_80337FA8_23 = -23,
+    UNK_80337FA8_35 = -35,
+    UNK_80337FA8_42 = -42,
     UNK_80337FA8_56 = -56 // the connection is closed
 } Unk80337FA8Error;
 
@@ -357,7 +361,9 @@ typedef enum Unk803542DCType {
 typedef enum Unk803567B0Kind {
     UNK_803567B0_KEEP = 0, // kept in the buffer at 0xE4
     UNK_803567B0_1    = 1, // any data is an error
-    UNK_803567B0_GIVE = 2  // only given to the callback at 0x40
+    UNK_803567B0_GIVE = 2, // only given to the callback at 0x40
+    UNK_803567B0_HEAD = 3, // only the headers are asked
+    UNK_803567B0_4    = 4  // the request is over after the headers
 } Unk803567B0Kind;
 
 // How a server is asked for its keys.
@@ -1126,8 +1132,8 @@ struct Unk80349DE8 {
     /* 0x0C */ Unk80336828 *_0C; // connections by address and port
     /* 0x10 */ Unk80335EE8 *_10; // connections in state UNK_80349DB8_CLOSED
     /* 0x14 */ BOOL _14;         // to be freed when _1C is 0 again
-    /* 0x18 */ u8 _unk18[0x4];
-    /* 0x1C */ s32 _1C; // number of functions of the socket and its connections that are running
+    /* 0x18 */ BOOL _18;         // whether fn_8034DABC was called
+    /* 0x1C */ s32 _1C;          // number of functions of the socket and its connections that are running
     /* 0x20 */ Unk80349A88Callback _20;
     /* 0x24 */ Unk803499F0Callback _24;
     /* 0x28 */ Unk80349154Callback _28;
@@ -1177,7 +1183,7 @@ struct Unk80349DB8 {
 // size: 0x10
 struct Unk8034E2E0 {
     /* 0x0 */ SOSockAddrIn _0; // the IP address is 0 when the element is free
-    /* 0x8 */ s32 _8;          // random number
+    /* 0x8 */ u32 _8;          // random number
     /* 0xC */ u32 _C;          // time
 };
 
@@ -1512,7 +1518,9 @@ struct Unk80359C10 {
 struct Unk80359D64 {
     /* 0x00 */ u8 _unk0[0xC];
     /* 0x0C */ Unk80336828 **_0C; // Unk803571CC
-    /* 0x10 */ u8 _unk10[0x14];
+    /* 0x10 */ u8 _unk10[0xC];
+    /* 0x1C */ Unk80335EE8 *_1C; // s32, a number for each player
+    /* 0x20 */ Unk80335EE8 *_20; // s32, a number for each team
 };
 
 // IP address and port.
@@ -1910,6 +1918,7 @@ BOOL fn_80349154(Unk80349DE8 *socket,
 BOOL fn_80349250(Unk80349DE8 *socket, u32 address, u16 port, void *message, s32 length, BOOL *handled);
 Unk8034D060Result fn_8034931C(Unk80349DE8 *socket, Unk80349DB8 **connection, u32 address, u16 port);
 Unk8034D060Result fn_80349370(Unk80349DE8 *socket, Unk80349DB8 **connection, u32 address, u16 port);
+Unk8034D060Result fn_803493C4(Unk80349DB8 *connection, const void *message, s32 length, const Unk80349A8C *callbacks);
 BOOL fn_80349498(Unk80349DB8 *connection, const Unk80349A8C *callbacks);
 void fn_8034953C(Unk80349DB8 *connection, const void *message, s32 length);
 BOOL fn_803495A4(Unk80349DB8 *connection, const void *message, s32 length);
@@ -1966,7 +1975,7 @@ BOOL fn_8034BC4C(Unk80349DE8 *socket, u32 address, u16 port);
 BOOL fn_8034BE64(Unk80349DE8 *socket, u32 address, u16 port, BOOL sent);
 BOOL fn_8034BF94(Unk80349DE8 *socket);
 BOOL fn_8034C1C4(Unk80349DB8 *connection, s32 type, s32 length, BOOL *overflow);
-BOOL fn_8034C558(Unk80349DB8 *connection, const char *question);
+BOOL fn_8034C558(Unk80349DB8 *connection, const u8 *question);
 BOOL fn_8034C63C(Unk80349DB8 *connection);
 BOOL fn_8034C704(Unk80349DB8 *connection, const void *message, s32 length);
 BOOL fn_8034C7F8(Unk80349DB8 *connection);
@@ -1996,6 +2005,7 @@ BOOL fn_8034D648(Unk80349DE8 *socket, u32 address, u16 port, const void *message
 BOOL fn_8034D864(void *element, void *param);
 BOOL fn_8034D980(Unk80349DE8 *socket);
 void fn_8034D9CC(Unk80349DE8 *socket);
+void fn_8034DABC(Unk80349DE8 *socket);
 const char *fn_8034DB4C(u32 address, u16 port, char *string);
 BOOL fn_8034DC30(const char *string, u32 *address, u16 *port);
 void fn_8034DDD4(const void **message, s32 *length);
@@ -2111,6 +2121,7 @@ void fn_803541DC(s32 index);
 void fn_80354208(s32 index, u32 time);
 BOOL fn_80354240(const Unk80354240 *elements);
 void fn_80354248(Unk80354240 *elements);
+const char *fn_80354280(Unk80351284 *request);
 s32 fn_803542DC(Unk80351284 *request);
 s32 fn_803543A0(Unk80351284 *request);
 BOOL fn_80354720(Unk80354720 *element);
@@ -2139,6 +2150,7 @@ void fn_80356B00(Unk80351284 *request);
 void fn_80357074(Unk80351284 *request);
 void *fn_803571CC(Unk80336828 **table, const char *name, Unk803571CCType type, const void *value);
 void *fn_8035731C(Unk80336828 **table, const char *name, const void *value);
+void *fn_80357438(Unk80336828 **table, const char *name, const void *value);
 void *fn_803577DC(Unk80336828 **table, const char *name, const void *value);
 void *fn_80357A48(Unk80336828 **table, const char *name, const void *value);
 void *fn_80357CAC(Unk80336828 **table, const char *name, const void *value);
@@ -2146,10 +2158,18 @@ void *fn_80357F18(Unk80336828 **table, const char *name, const char *text);
 void *fn_803580A0(Unk80336828 **table, const char *name, void *value);
 void fn_80358364();
 void fn_80358A58(const char *text, s32);
+void fn_80358F84(char *text, s32 length);
 void fn_80359C10(s32 index, s32 success, s64 time, const char *data, s32 length);
 s32 fn_80359D64(Unk80359D64 *arg0, const char *name, Unk80359D64Callback callback, s32 value);
 f64 fn_80359DF0(Unk80359D64 *arg0, const char *name, Unk80359D64Callback callback, f64 value);
 const char *fn_80359E7C(Unk80359D64 *arg0, const char *name, Unk80359D64Callback callback, const char *value);
+s32 fn_80359F0C(Unk80359D64 *arg0, const char *name, Unk80359D64Callback callback, s32 value, s32 team);
+f64 fn_80359FF0(Unk80359D64 *arg0, const char *name, Unk80359D64Callback callback, f64 value, s32 team);
+const char *fn_8035A0D0(Unk80359D64 *arg0, const char *name, Unk80359D64Callback callback, const char *value, s32 team);
+s32 fn_8035A1AC(Unk80359D64 *arg0, const char *name, Unk80359D64Callback callback, s32 value, s32 player);
+f64 fn_8035A290(Unk80359D64 *arg0, const char *name, Unk80359D64Callback callback, f64 value, s32 player);
+const char *
+fn_8035A370(Unk80359D64 *arg0, const char *name, Unk80359D64Callback callback, const char *value, s32 player);
 const char *fn_8035A44C(u32 address, u16 port, char *string);
 u32 fn_8035A530();
 BOOL fn_8035A5CC(s32 socket, Unk8035A8F4 *result);

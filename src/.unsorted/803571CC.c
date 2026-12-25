@@ -5,9 +5,9 @@
 #include <revolution/os/OSThread.h>
 #include <string.h>
 
-extern s32 lbl_806403B8;           // last integer of the functions from fn_80357438 to fn_80357CAC, and of fn_803580A0
-extern f64 lbl_806403C0;           // last floating-point number of the same functions
-extern Unk80336828 **lbl_806403C8; // table for the functions that get none. No code writes it
+s32 lbl_806403B8 = 0;              // last integer of the functions from fn_80357438 to fn_80357CAC, and of fn_803580A0
+f64 lbl_806403C0 = 0;              // last floating-point number of the same functions
+Unk80336828 **lbl_806403C8 = NULL; // table for the functions that get none. No code writes it
 
 static inline Unk803571CC *findElement(Unk80336828 **table, const char *name) {
     Unk803571CC key;
@@ -92,6 +92,26 @@ void *fn_8035731C(Unk80336828 **table, const char *name, const void *value) {
 static inline void *changeValue(Unk803571CC *element, const void *value) {
     setValue(element, value);
     return getValue(element);
+}
+
+// TODO Name: adds a number or a text to a value of a table and returns the result
+void *fn_80357438(Unk80336828 **table, const char *name, const void *value) {
+    Unk803571CC *element = findElement(table, name);
+
+    if (element == NULL) {
+        return NULL;
+    }
+    if (element->_04 == UNK_803571CC_INTEGER) {
+        lbl_806403B8 = *(const s32 *)value + *(const s32 *)getValue(element);
+        const s32 *result = &lbl_806403B8;
+        return changeValue(element, result);
+    }
+    if (element->_04 == UNK_803571CC_FLOAT) {
+        lbl_806403C0 = *(const f64 *)value + *(const f64 *)getValue(element);
+        const f64 *result = &lbl_806403C0;
+        return changeValue(element, result);
+    }
+    return fn_80357F18(table, name, (const char *)value);
 }
 
 // TODO Name: subtracts a number from a value of a table and returns the result

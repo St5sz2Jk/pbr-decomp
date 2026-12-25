@@ -42,6 +42,58 @@ void fn_80349A90(Unk80349DB8 *connection, const void *message, s32 length) {
     fn_8034953C(connection, message, length);
 }
 
+// TODO Name: starts a connection to an address. With wait, returns once it is open or closed
+Unk8034D060Result fn_80349A94(Unk80349DE8 *socket,
+                              Unk80349DB8 **connection,
+                              const char *address,
+                              const void *message,
+                              s32 length,
+                              u32 timeLimit,
+                              const Unk80349A8C *callbacks,
+                              BOOL wait) {
+    Unk80349DB8 *created;
+    u32 ip;
+    u16 port;
+    Unk8034D060Result result;
+    BOOL isDone;
+
+    if (!fn_8034DC30(address, &ip, &port) || ip == 0 || port == 0) {
+        return UNK_8034D060_BAD_ADDRESS;
+    }
+    if ((SONtoHl(ip) & 0xE0000000) == 0xE0000000) {
+        return UNK_8034D060_BAD_ADDRESS;
+    }
+    result = fn_8034931C(socket, &created, ip, port);
+    if (result != UNK_8034D060_SUCCESS) {
+        return result;
+    }
+    created->_20 = timeLimit;
+    result = fn_803493C4(created, message, length, callbacks);
+    if (result != UNK_8034D060_SUCCESS) {
+        fn_8034D57C(created);
+        return result;
+    }
+    if (!wait) {
+        if (connection != NULL) {
+            *connection = created;
+        }
+        return UNK_8034D060_SUCCESS;
+    }
+    created->_24++;
+    do {
+        fn_80349A3C(socket);
+        isDone = created->_0C >= UNK_80349DB8_OPEN;
+        if (!isDone) {
+            fn_80339024(1);
+        }
+    } while (!isDone);
+    created->_24--;
+    if (created->_0C == UNK_80349DB8_OPEN) {
+        *connection = created;
+    }
+    return created->_18;
+}
+
 // TODO Name: sends a message, or gives it to function 0 of the array at 0x98 when there is one
 Unk8034D060Result fn_80349C3C(Unk80349DB8 *connection, const void *message, s32 length, BOOL numbered) {
     if (connection->_0C != UNK_80349DB8_OPEN) {

@@ -5,8 +5,10 @@
 #include <revolution/os/OSThread.h>
 #include <string.h>
 
-extern s32 lbl_8063E650; // number of bytes to read at once when the speed is limited
-extern s32 lbl_8063E654; // time in ms between two reads when the speed is limited
+s32 lbl_8063E650 = 125;    // number of bytes to read at once when the speed is limited
+s32 lbl_8063E654 = 250;    // time in ms between two reads when the speed is limited
+u16 lbl_80640380 = 0;      // port to connect to with lbl_80640384. No code writes it
+char *lbl_80640384 = NULL; // host to connect to for all requests
 
 void fn_803512E4(void) {}
 

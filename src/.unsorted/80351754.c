@@ -5,10 +5,10 @@
 #include <revolution/os/OSThread.h>
 #include <string.h>
 
-extern s32 lbl_80640388; // number of requests that were made
-extern s32 lbl_8064038C; // number of requests in use
-extern s32 lbl_80640390; // number of elements of lbl_80640394
-extern Unk80351284 **lbl_80640394;
+s32 lbl_80640388 = 0; // number of requests that were made
+s32 lbl_8064038C = 0; // number of requests in use
+s32 lbl_80640390 = 0; // number of elements of lbl_80640394
+Unk80351284 **lbl_80640394 = NULL;
 
 // TODO Name: index of a free request. Adds 4 requests when there is none, and returns -1 without memory
 s32 fn_80351754() {
@@ -233,4 +233,21 @@ void fn_80351C94(Unk80351284 *request) {
         }
     }
     request->_130++;
+}
+
+// TODO Name: ends all requests and frees them
+void fn_80351DD8() {
+    s32 i;
+
+    if (lbl_80640394 == NULL) {
+        return;
+    }
+    fn_80351C08(fn_80351A24);
+    for (i = 0; i < lbl_80640390; i++) {
+        fn_80339338(lbl_80640394[i]);
+    }
+    fn_80339338(lbl_80640394);
+    lbl_80640394 = NULL;
+    lbl_80640390 = 0;
+    lbl_8064038C = 0;
 }

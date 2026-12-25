@@ -7,7 +7,7 @@
 extern s32 lbl_8063E650;   // number of bytes to read at once when the speed is limited
 extern s32 lbl_8063E654;   // time in ms between two reads when the speed is limited
 extern char *lbl_80640384; // host to connect to for all requests
-extern s32 lbl_80640398;   // number of calls of fn_80353EC8 minus those of fn_80353F18
+s32 lbl_80640398 = 0;      // number of calls of fn_80353EC8 minus those of fn_80353F18
 
 // TODO Name: sets the result of a request from the status in the answer
 void fn_80353C6C(Unk80351284 *request) {
@@ -118,6 +118,78 @@ void fn_80353F18() {
 // TODO Name: starts a request whose answer is kept in memory
 s32 fn_80353F74(const char *address, BOOL wait, Unk803511C4Callback callback, void *param) {
     return fn_80353FB8(address, NULL, NULL, 0, NULL, FALSE, wait, NULL, callback, param);
+}
+
+// TODO Name: starts a request, and returns its index or -1. With wait, returns 0 once it is over
+s32 fn_80353FB8(const char *address,
+                const char *headers,
+                char *data,
+                s32 size,
+                Unk80354240 *elements,
+                BOOL limitSpeed,
+                BOOL wait,
+                Unk8035124CCallback dataCallback,
+                Unk803511C4Callback callback,
+                void *param) {
+    Unk80351284 *request;
+    BOOL success;
+
+    if (address == NULL || address[0] == '\0') {
+        return -1;
+    }
+    if (size < 0) {
+        return -1;
+    }
+    if (data != NULL && size == 0) {
+        return -1;
+    }
+    if (lbl_80640398 == 0) {
+        fn_80353EC8();
+    }
+    request = fn_80351860();
+    if (request == NULL) {
+        return -1;
+    }
+    request->_00C = UNK_803567B0_KEEP;
+    request->_014 = fn_80338F04(address);
+    if (request->_014 == NULL) {
+        fn_80351A24(request);
+        return -1;
+    }
+    if (headers != NULL && headers[0] != '\0') {
+        request->_02C = fn_80338F04(headers);
+        if (request->_02C == NULL) {
+            fn_80351A24(request);
+            return -1;
+        }
+    }
+    request->_160 = elements;
+    request->_034 = wait;
+    request->_040 = dataCallback;
+    request->_044 = callback;
+    request->_048 = param;
+    request->_158 = limitSpeed;
+    request->_108 = data != NULL;
+    if (request->_108) {
+        success = fn_80350970(request, &request->_0E4, data, size);
+    } else {
+        success = fn_80350874(request, &request->_0E4, 0x800, 0x800);
+    }
+    if (!success) {
+        fn_80351A24(request);
+        return -1;
+    }
+    if (elements != NULL && !fn_803547DC(request)) {
+        fn_80351A24(request);
+        return -1;
+    }
+    if (wait) {
+        while (!fn_80353D2C(request)) {
+            fn_80339024(10);
+        }
+        return 0;
+    }
+    return request->_004;
 }
 
 // TODO Name: continues each request

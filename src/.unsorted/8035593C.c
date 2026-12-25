@@ -245,6 +245,83 @@ void fn_80355F58(Unk80351284 *request) {
     }
 }
 
+// TODO Name: sends the first line and the headers of a request
+void fn_80356090(Unk80351284 *request) {
+    Unk80350ABC *buffer;
+    const char *method;
+
+    if (request->_054.mLength == 0) {
+        if (request->_190._04 == 0) {
+            buffer = &request->_054;
+        } else {
+            buffer = &request->_078;
+        }
+        if (request->_160 != NULL && !request->_180) {
+            method = "POST ";
+        } else if (request->_00C == UNK_803567B0_HEAD) {
+            method = "HEAD ";
+        } else {
+            method = "GET ";
+        }
+        fn_80350ABC(buffer, method, 0);
+        if (request->_188 != NULL || lbl_80640384 != NULL) {
+            fn_80350ABC(buffer, request->_014, 0);
+        } else {
+            fn_80350ABC(buffer, request->_024, 0);
+        }
+        fn_80350ABC(buffer, " HTTP/1.1\r\n", 0);
+        if (request->_020 == 80) {
+            fn_80350E04(buffer, "Host", request->_018);
+        } else {
+            fn_80350ABC(buffer, "Host: ", 0);
+            fn_80350ABC(buffer, request->_018, 0);
+            fn_80350EAC(buffer, ':');
+            fn_80350FE4(buffer, request->_020);
+            fn_80350ABC(buffer, "\r\n", 2);
+        }
+        if (request->_02C == NULL || strstr(request->_02C, "User-Agent") == NULL) {
+            fn_80350E04(buffer, "User-Agent", "GameSpyHTTP/1.0");
+        }
+        if (request->_038) {
+            fn_80350E04(buffer, "Connection", "Keep-Alive");
+        } else {
+            fn_80350E04(buffer, "Connection", "close");
+        }
+        if (request->_160 != NULL && !request->_180) {
+            char text[16];
+            sprintf(text, "%d", request->_170);
+            fn_80350E04(buffer, "Content-Length", text);
+            fn_80350E04(buffer, "Content-Type", fn_80354280(request));
+        }
+        if (request->_02C != NULL) {
+            fn_80350ABC(buffer, request->_02C, 0);
+        }
+        fn_80350ABC(buffer, "\r\n", 2);
+        if (request->_190._04) {
+            if (!fn_80350C2C(&request->_054, buffer->mData, buffer->mLength)) {
+                request->_120 = TRUE;
+                request->_03C = UNK_80353C6C_ENCRYPTION;
+                return;
+            }
+            fn_80351030(buffer);
+        }
+    }
+
+    if (!fn_80351054(request)) {
+        return;
+    }
+    if (request->_054._10 < request->_054.mLength) {
+        return;
+    }
+    fn_80351030(&request->_054);
+    if (request->_160 != NULL && !request->_180) {
+        request->_010 = UNK_80353D2C_SEND_ELEMENTS;
+    } else {
+        request->_010 = UNK_80353D2C_WAIT_ANSWER;
+    }
+    fn_8035124C(request, NULL, 0);
+}
+
 // TODO Name: state UNK_80353D2C_SEND_ELEMENTS
 void fn_80356364(Unk80351284 *request) {
     s32 sentBefore = request->_16C;
@@ -484,6 +561,163 @@ BOOL fn_80356894(Unk80351284 *request, const char *data, s32 length) {
         return TRUE;
     }
     return fn_803567B0(request, data, length);
+}
+
+// TODO Name: reads the headers of the answer
+void fn_80356B00(Unk80351284 *request) {
+    char data[0x1000];
+    s32 length = sizeof(data);
+    BOOL hasHeaders = TRUE;
+    Unk80351444Result result;
+    char *headers;
+    char *end;
+    char *rest;
+    s32 restLength;
+    char *lengthHeader;
+
+    result = fn_80351444(request, data, &length);
+    if (result == UNK_80351444_FAILED) {
+        return;
+    }
+    if (result == UNK_80351444_NOTHING) {
+        return;
+    }
+    if (result == UNK_80351444_DATA) {
+        if (request->_190._04) {
+            if (!fn_80350ABC(&request->_0C0, data, length)) {
+                return;
+            }
+            if (!fn_803512F4(request)) {
+                request->_120 = TRUE;
+                request->_03C = UNK_80353C6C_ENCRYPTION;
+                return;
+            }
+        } else if (!fn_80350ABC(&request->_09C, data, length)) {
+            return;
+        }
+    }
+
+    headers = request->_09C.mData + request->_11C;
+    if (request->_114 / 100 == 1 && (strncmp(headers, "\r\n", 2) == 0 || strncmp(headers, "\n\n", 2) == 0)) {
+        end = headers;
+        hasHeaders = FALSE;
+    } else {
+        end = strstr(headers, "\r\n\r\n");
+    }
+    if (end == NULL) {
+        end = strstr(headers, "\n\n");
+    }
+    if (end != NULL) {
+        if (hasHeaders == TRUE) {
+            end += 2;
+        }
+        *end = '\0';
+        rest = end + 2;
+        restLength = request->_09C.mLength - (rest - request->_09C.mData);
+        request->_09C.mLength = end - request->_09C.mData + 1;
+        request->_09C._10 = request->_09C.mLength;
+
+        if (request->_114 / 100 == 1) {
+            // The real answer follows.
+            if (restLength != 0) {
+                memmove(request->_09C.mData, rest, restLength + 1);
+                request->_09C.mLength = restLength;
+            } else {
+                fn_80351030(&request->_09C);
+            }
+            if (request->_17C) {
+                request->_17C = FALSE;
+                request->_010 = UNK_80353D2C_SEND_ELEMENTS;
+                fn_8035124C(request, NULL, 0);
+            }
+            request->_010 = UNK_80353D2C_STATUS;
+            fn_8035124C(request, NULL, 0);
+            return;
+        }
+
+        if (request->_114 / 100 == 3) {
+            char *location;
+            if (request->_130 > 10) {
+                request->_120 = TRUE;
+                request->_03C = UNK_80353C6C_404;
+                return;
+            }
+            location = strstr(headers, "Location:");
+            if (location != NULL) {
+                char *locationEnd;
+                location += 9;
+                while (isspace(*location)) {
+                    location++;
+                }
+                for (locationEnd = location; *locationEnd != '\0' && !isspace(*locationEnd); locationEnd++) {}
+                *locationEnd = '\0';
+                if (*location == '/') {
+                    request->_12C = (char *)fn_80339314(strlen(request->_018) + strlen(location) + 14);
+                    if (request->_12C == NULL) {
+                        // BUG: goes on, and writes to NULL.
+                        request->_120 = TRUE;
+                        request->_03C = UNK_80353C6C_OUT_OF_MEMORY;
+                    }
+                    sprintf(request->_12C, "http://%s:%d%s", request->_018, request->_020, location);
+                } else {
+                    request->_12C = fn_80338F04(location);
+                    if (request->_12C == NULL) {
+                        request->_120 = TRUE;
+                        request->_03C = UNK_80353C6C_OUT_OF_MEMORY;
+                    }
+                }
+                return;
+            }
+        }
+
+        lengthHeader = strstr(headers, "Content-Length:");
+        if (lengthHeader != NULL) {
+            char limit[] = "2147483647";
+            char *number = lengthHeader + 16;
+            char *numberEnd = number;
+            s32 limitLength = strlen(limit);
+            s32 numberLength;
+            while (numberEnd != NULL && *numberEnd != '\0' && *numberEnd != '\n' && *numberEnd != '\r' &&
+                   *numberEnd != ' ') {
+                numberEnd++;
+            }
+            numberLength = numberEnd - number;
+            if (numberLength > limitLength) {
+                request->_120 = TRUE;
+                request->_03C = UNK_80353C6C_TOO_LONG;
+                return;
+            }
+            if (limitLength == numberLength && strncmp(number, limit, numberLength) >= 0) {
+                request->_120 = TRUE;
+                request->_03C = UNK_80353C6C_TOO_LONG;
+                return;
+            }
+            request->_128 = atoi(number);
+        }
+        request->_134 = strstr(headers, "Transfer-Encoding: chunked") != NULL;
+        if (request->_134) {
+            request->_138[0] = '\0';
+            request->_144 = 0;
+            request->_148 = 0;
+            request->_14C = UNK_80356894_SIZE;
+        }
+        if (request->_00C == UNK_803567B0_HEAD || request->_00C == UNK_803567B0_4) {
+            request->_120 = TRUE;
+            return;
+        }
+        request->_010 = UNK_80353D2C_DATA;
+        if (lengthHeader != NULL && request->_128 == 0) {
+            request->_120 = TRUE;
+            return;
+        }
+        if (restLength > 0) {
+            fn_80356894(request, rest, restLength);
+        }
+    } else if (result == UNK_80351444_CLOSED) {
+        request->_120 = TRUE;
+        request->_03C = UNK_80353C6C_BAD_ANSWER;
+        request->_050 = fn_80337FA8(request->_04C);
+    }
 }
 
 // TODO Name: state UNK_80353D2C_DATA

@@ -13,7 +13,9 @@
 #define MESSAGE_SHORT_HEADER_SIZE 3 // of a message without a number
 #define MESSAGE_HEADER_SIZE 7
 
-extern u8 lbl_8063E580[2]; // two bytes 0xFE that start the messages
+u8 lbl_8063E580[2] = {0xFE, 0xFE}; // two bytes 0xFE that start the messages
+
+u8 lbl_80610C60[0x10000]; // message that was received
 
 // TODO Name: removes the messages before a number from the buffer at 0x50
 BOOL fn_80349E08(Unk80349DB8 *connection, u16 number) {
@@ -504,6 +506,39 @@ BOOL fn_8034AEF0(Unk80349DB8 *connection, s32 type, u8 *message, s32 length) {
     return TRUE;
 }
 
+// Sends the messages from a number to another again, if they are still in the buffer at 0x50.
+
+// TODO Name: handles a message of type UNK_8034C1C4_MISSING: sends the messages again
+BOOL fn_8034B340(Unk80349DB8 *connection, const u8 *numbers, s32 length) {
+    Unk8034CE0C *message;
+    u16 first;
+    u16 last;
+    s32 count;
+    s32 i;
+
+    assert(connection != NULL);
+    assert(numbers != NULL);
+
+    first = readShort(numbers);
+    if (length == 2) {
+        last = first;
+    } else if (length == 4) {
+        last = readShort(numbers + 2);
+    } else {
+        return closeConnection(connection, UNK_8034D060_BAD_MESSAGE, UNK_80348DCC_BAD_MESSAGE) != FALSE;
+    }
+    count = fn_80335EE8(connection->_60);
+    for (i = 0; i < count; i++) {
+        message = (Unk8034CE0C *)fn_80335EF0(connection->_60, i);
+        if ((s16)(message->_8 - first) >= 0 && (s16)(message->_8 - last) <= 0) {
+            if (!fn_8034CE0C(connection, message)) {
+                return FALSE;
+            }
+        }
+    }
+    return TRUE;
+}
+
 // Handles a message of type UNK_8034C1C4_RECEIVED.
 static inline BOOL receiveReceived(Unk80349DB8 *connection, const u8 *data, s32 length) {
     if (length != 2) {
@@ -699,6 +734,37 @@ BOOL fn_8034BE64(Unk80349DE8 *socket, u32 address, u16 port, BOOL sent) {
     return closeConnection(connection, UNK_8034D060_NO_ANSWER, UNK_80348DCC_OTHER_END) != FALSE;
 }
 
+// TODO Name: reads the messages of a socket
+BOOL fn_8034BF94(Unk80349DE8 *socket) {
+    SOSockAddrIn address;
+    s32 addressLength;
+    s32 length;
+    s32 error;
+
+    while (fn_8033884C(socket->_00)) {
+        addressLength = sizeof(address);
+        length = fn_80337E04(socket->_00, lbl_80610C60, sizeof(lbl_80610C60) - 1, 0, &address, &addressLength);
+        if (length == -1) {
+            error = fn_80337FA8(socket->_00);
+            if (error == UNK_80337FA8_15) {
+                if (!fn_8034BC4C(socket, address.addr.addr, SONtoHs(address.port))) {
+                    return FALSE;
+                }
+            } else if (error == UNK_80337FA8_23) {
+                if (!fn_8034BE64(socket, address.addr.addr, SONtoHs(address.port), FALSE)) {
+                    return FALSE;
+                }
+            } else if (error != UNK_80337FA8_35) {
+                fn_8034DABC(socket);
+                return FALSE;
+            }
+        } else if (!fn_8034B7F0(socket, lbl_80610C60, length, address.addr.addr, SONtoHs(address.port))) {
+            return FALSE;
+        }
+    }
+    return TRUE;
+}
+
 // Adds a message to the array at 0x60.
 static inline BOOL addMessage(Unk80349DB8 *connection, s32 length) {
     u16 number = connection->_64;
@@ -746,7 +812,7 @@ BOOL fn_8034C1C4(Unk80349DB8 *connection, s32 type, s32 length, BOOL *overflow) 
 }
 
 // TODO Name: sends a message of type UNK_8034C1C4_QUESTION
-BOOL fn_8034C558(Unk80349DB8 *connection, const char *question) {
+BOOL fn_8034C558(Unk80349DB8 *connection, const u8 *question) {
     BOOL overflow;
 
     if (!fn_8034C1C4(connection,
