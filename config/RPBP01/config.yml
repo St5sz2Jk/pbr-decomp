@@ -80,3 +80,39 @@ extract:
   - symbol: lbl_803F9170
     header: .unsorted/lbl_803F9170.inc
     header_type: raw
+  - symbol: lbl_8044E5E0
+    header: .unsorted/lbl_8044E5E0.inc
+    header_type: raw
+  - symbol: lbl_8044E9E8
+    header: .unsorted/lbl_8044E9E8.inc
+    header_type: raw
+  - symbol: lbl_8044EA60
+    header: .unsorted/lbl_8044EA60.inc
+    header_type: raw
+  - symbol: lbl_80458DC8
+    header: .unsorted/lbl_80458DC8.inc
+    header_type: raw
+  - symbol: lbl_80458F10
+    header: .unsorted/lbl_80458F10.inc
+    header_type: raw
+  - symbol: lbl_80463888
+    header: .unsorted/lbl_80463888.inc
+    header_type: raw
+  - symbol: lbl_80465F50
+    header: .unsorted/lbl_80465F50.inc
+    header_type: raw
+  - symbol: lbl_80468618
+    header: .unsorted/lbl_80468618.inc
+    header_type: raw
+  - symbol: lbl_8046ACE0
+    header: .unsorted/lbl_8046ACE0.inc
+    header_type: raw
+  - symbol: lbl_8046D3A8
+    header: .unsorted/lbl_8046D3A8.inc
+    header_type: raw
+  - symbol: lbl_8046FA70
+    header: .unsorted/lbl_8046FA70.inc
+    header_type: raw
+  - symbol: lbl_80471F30
+    header: .unsorted/lbl_80471F30.inc
+    header_type: raw

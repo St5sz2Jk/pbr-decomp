@@ -4234,6 +4234,9 @@ libs/nw4r/src/lyt/lyt_arcResourceAccessor.cpp:
 	.data       start:0x8044E598 end:0x8044E5B0
 	.sdata      start:0x8063E800 end:0x8063E808
 
+src/.unsorted/8044E5B0.cpp:
+	.data       start:0x8044E5B0 end:0x80472300
+
 libs/nw4r/src/lyt/lyt_common.cpp:
 	.text       start:0x8038E718 end:0x8038F1CC
 	.bss        start:0x8063CE08 end:0x8063CE28
