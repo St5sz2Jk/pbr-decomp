@@ -1921,17 +1921,17 @@ void fn_80161308() {
     switch (SCGetSoundMode()) {
         case SC_SOUND_MODE_MONO:
             obj->_43 = 0;
-            fn_802544D8(nw4r::snd::OUTPUT_MODE_MONO);
+            GSsound::fn_802544D8(nw4r::snd::OUTPUT_MODE_MONO);
             fn_80259408(FALSE);
             break;
         case SC_SOUND_MODE_STEREO:
             obj->_43 = 1;
-            fn_802544D8(nw4r::snd::OUTPUT_MODE_STEREO);
+            GSsound::fn_802544D8(nw4r::snd::OUTPUT_MODE_STEREO);
             fn_80259408(TRUE);
             break;
         case SC_SOUND_MODE_SURROUND:
             obj->_43 = 1;
-            fn_802544D8(nw4r::snd::OUTPUT_MODE_STEREO);
+            GSsound::fn_802544D8(nw4r::snd::OUTPUT_MODE_STEREO);
             fn_80259408(TRUE);
             lbl_8063F01A = true;
             break;

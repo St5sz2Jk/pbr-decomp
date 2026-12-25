@@ -24,47 +24,6 @@
 #include "common.hpp"
 
 // TODO Replace with proper imports
-extern "C" {
-void *fn_802544D0();
-void fn_802549D0();
-int fn_80255890(void *);
-void fn_802556A8(void *, int, int);
-void fn_802554A0(void *, int, int);
-u32 fn_802557AC(void *, int);
-int fn_802557E0(void *, int);
-void fn_80255520(void *, int, f32);
-u32 fn_80255738(void *, int);
-int fn_80255710(void *, int);
-int fn_802553B8(void *, int, int);
-void fn_80255350(void *, int, int);
-void fn_8025643C(void *, int, int, void *, int);
-int fn_802552AC(void *, int, int);
-u32 fn_80255834(void *, int);
-int fn_80254E70(void *, int, int, int, int);
-int fn_802550F8(void *, int, int, int, int);
-void fn_80254460(void *, void *, int, Unk8000ADC0 *, int);
-u32 fn_80256E24(void *);
-void fn_802565C0(void *, int, int, int, int, int);
-void fn_80256850(void *, int, int, int);
-int fn_80254A30(void *, int, int, int);
-u32 fn_802568BC(void *);
-void fn_80255684(void *, int, f32);
-void fn_8025565C(void *, int, int, f32);
-void fn_80255628(void *, int, int, f32);
-u32 fn_80254B80(void *, int);
-u32 fn_80254B24(void *, int);
-u32 fn_80254C18(void *, int);
-u32 fn_80256890(void *, int);
-void fn_802567E8(void *);
-void fn_80254AD0(void *, int);
-void fn_80256BC0(void *, int);
-void fn_802563D8(void *, int, void *, int);
-void fn_80255C6C(void *, int, f32, f32, f32, f32, f32, f32);
-void fn_80255DF0(void *, int, f32, f32, f32, f32, f32, f32);
-void fn_80255F74(void *, int, f32, f32, f32, f32, f32);
-void fn_80256264(void *, int, f32, f32, f32);
-void fn_802560F0(void *, int, f32, f32, f32);
-}
 
 extern f32 lbl_8063D318;
 extern f32 lbl_8063D31C;
@@ -73,9 +32,9 @@ extern u8 lbl_8063D328;
 extern Unk8039325C *lbl_8063E958;
 extern Unk80392E10 *lbl_8063E954;
 extern f32 lbl_8063D320;
-extern void *lbl_8063E95C;
-extern void *lbl_8063E960;
-extern void *lbl_8063E964;
+extern nw4r::snd::FxBase *lbl_8063E95C;
+extern nw4r::snd::FxBase *lbl_8063E960;
+extern nw4r::snd::FxBase *lbl_8063E964;
 extern char lbl_804084E6[];
 extern char lbl_80408D04[];
 extern char lbl_80408D3C[];
@@ -162,7 +121,7 @@ extern char lbl_80408A51[];
 // TODO Initialises the sound archive a with heap b and creates the three sound tables.
 void fn_8000ADC0(char *a, MEMHeapHandle b) {
     Unk8000ADC0 buf = lbl_803FB738;
-    fn_80254460(a, b, 3, &buf, 0);
+    GSsound::fn_80254460(a, b, 3, buf._0, 0);
     lbl_8063E950 = new Unk803930B8(&lbl_8044E9B8);
     lbl_8063E954 = new Unk80392E10(&lbl_8044EA30);
     lbl_8063E958 = new Unk8039325C(&lbl_80458D98);
@@ -173,8 +132,7 @@ void fn_8000ADC0(char *a, MEMHeapHandle b) {
 
 // TODO Calls fn_802549D0 on the sound system.
 void fn_8000AE8C() {
-    fn_802544D0();
-    fn_802549D0();
+    GSsound::fn_802544D0()->fn_802549D0();
 }
 
 // TODO Picks the output mode from k and applies it to the sound system.
@@ -186,13 +144,13 @@ void fn_8000AEB0(u8 k) {
         case 4:  lbl_8063E980 = 4; break;
         default: lbl_8063E980 = 0; break;
     }
-    fn_80254A30(fn_802544D0(), 0, 0, 0);
+    GSsound::fn_802544D0()->fn_80254A30(0, 0, 0);
     switch (lbl_8063E980) {
-        case 1:  fn_80254A30(fn_802544D0(), 0xac0, 0, 0); break;
-        case 3:  fn_80254A30(fn_802544D0(), 0x1116, 0, 0); break;
-        case 2:  fn_80254A30(fn_802544D0(), 0x657, 0, 0); break;
-        case 4:  fn_80254A30(fn_802544D0(), 0x157f, 0, 0); break;
-        default: fn_80254A30(fn_802544D0(), 1, 0, 0); break;
+        case 1:  GSsound::fn_802544D0()->fn_80254A30(0xac0, 0, 0); break;
+        case 3:  GSsound::fn_802544D0()->fn_80254A30(0x1116, 0, 0); break;
+        case 2:  GSsound::fn_802544D0()->fn_80254A30(0x657, 0, 0); break;
+        case 4:  GSsound::fn_802544D0()->fn_80254A30(0x157f, 0, 0); break;
+        default: GSsound::fn_802544D0()->fn_80254A30(1, 0, 0); break;
     }
 }
 
@@ -215,17 +173,17 @@ void fn_8000B030(int h, int a, int b, f32 f) {
     idx = lbl_8063E954->fn_80393050(a);
     v = lbl_8063E958->fn_80393468(idx);
     if ((f32)__fabs(v - lbl_80640678) > lbl_8064067C) {
-        fn_80255684(fn_802544D0(), h, v);
+        GSsound::fn_802544D0()->fn_80255684(h, v);
     }
     c = lbl_8063E958->fn_803934D0(idx);
     d = lbl_8063E958->fn_80393434(idx);
     v = lbl_8063E958->fn_8039349C(idx);
     if (c && d != 0xff && v > lbl_8064067C) {
         int o = fn_8000BBB4(idx);
-        fn_8025565C(fn_802544D0(), h, o, v);
+        GSsound::fn_802544D0()->fn_8025565C(h, v, o);
     }
     if ((f32)__fabs(lbl_80640678 - f) > lbl_8064067C) {
-        fn_80255628(fn_802544D0(), h, b, f);
+        GSsound::fn_802544D0()->fn_80255628(h, b, f);
     }
 }
 
@@ -237,7 +195,7 @@ int fn_8000B170(int a, int b, f32 f) {
         return 0;
     }
     v = lbl_8063E954->fn_80392FE8(a);
-    r = fn_80254E70(fn_802544D0(), v, b, 0, 0);
+    r = GSsound::fn_802544D0()->fn_80254E70(v, b, 0, 0);
     if (r < 0) {
         return 0;
     }
@@ -255,7 +213,7 @@ int fn_8000B210(int a, int b, f32 f) {
     v = lbl_8063E954->fn_80392FE8(a);
     lbl_8063E954->fn_80393050(a);
     lbl_8063E954->fn_80393084(a);
-    r = fn_802550F8(fn_802544D0(), v, b, 0, 0);
+    r = GSsound::fn_802544D0()->fn_802550F8(v, b, 0, 0);
     if (r < 0) {
         return 0;
     }
@@ -271,19 +229,19 @@ BOOL fn_8000B2C8() {
 // TODO Returns whether fn_802553B8 accepts sound x.
 int fn_8000B2D0(int x) {
     int v = lbl_8063E954->fn_80392FE8(x);
-    return fn_802553B8(fn_802544D0(), v, 0) >= 0;
+    return GSsound::fn_802544D0()->fn_802553B8(v, 0) >= 0;
 }
 
 // TODO Starts sound x through fn_802553B8 and waits up to 120 frames for it; returns 1 when it is ready.
 u32 fn_8000B31C(int x) {
     int v = lbl_8063E954->fn_80392FE8(x);
-    int r = fn_802553B8(fn_802544D0(), v, 0);
+    int r = GSsound::fn_802544D0()->fn_802553B8(v, 0);
     int i;
     if (r < 0) {
         return 0;
     }
     for (i = 0; i < 0x78; i++) {
-        if (fn_80255834(fn_802544D0(), r) == 1) {
+        if (GSsound::fn_802544D0()->fn_80255834(r) == 1) {
             return 1;
         }
         GSthreadManager::sInstance->sleepCurrentThread();
@@ -294,7 +252,7 @@ u32 fn_8000B31C(int x) {
 // TODO Starts sound x through fn_802552AC with value y; returns 1 on success.
 int fn_8000B3B4(int x, int y) {
     int v = lbl_8063E954->fn_80392FE8(x);
-    int r = fn_802552AC(fn_802544D0(), v, y);
+    int r = GSsound::fn_802544D0()->fn_802552AC(v, y);
     if (r < 0) {
         return 0;
     }
@@ -305,99 +263,99 @@ int fn_8000B3B4(int x, int y) {
 // TODO Returns the fn_80255738 state of sound x.
 u32 fn_8000B42C(int x) {
     int v = lbl_8063E954->fn_80392FE8(x);
-    return fn_80255738(fn_802544D0(), v);
+    return GSsound::fn_802544D0()->fn_80255738(v);
 }
 
 // TODO Calls fn_80255350 on sound x with value y.
 void fn_8000B46C(int x, int y) {
     int v = lbl_8063E954->fn_80392FE8(x);
-    fn_80255350(fn_802544D0(), v, y);
+    GSsound::fn_802544D0()->fn_80255350(v, y);
 }
 
 // TODO Calls fn_80255710 on sound x and returns its result.
 int fn_8000B4C0(int x) {
     int v = lbl_8063E954->fn_80392FE8(x);
-    return fn_80255710(fn_802544D0(), v);
+    return GSsound::fn_802544D0()->fn_80255710(v);
 }
 
 // TODO Calls fn_802556A8 on group 1 with x.
 void fn_8000B500(int x) {
-    fn_802556A8(fn_802544D0(), 1, x);
+    GSsound::fn_802544D0()->fn_802556A8(1, x);
 }
 
 // TODO Calls fn_802556A8 on group 0 with x.
 void fn_8000B538(int x) {
-    fn_802556A8(fn_802544D0(), 0, x);
+    GSsound::fn_802544D0()->fn_802556A8(0, x);
 }
 
 // TODO Calls fn_802554A0 on group 2 with x.
 void fn_8000B570(int x) {
-    fn_802554A0(fn_802544D0(), 2, x);
+    GSsound::fn_802544D0()->fn_802554A0(2, x);
 }
 
 // TODO Returns the fn_802557AC value of group 2.
 u32 fn_8000B5A8() {
-    return fn_802557AC(fn_802544D0(), 2);
+    return GSsound::fn_802544D0()->fn_802557AC(2);
 }
 
 // TODO Calls fn_802554A0 on group 0 with x.
 void fn_8000B5D0(int x) {
-    fn_802554A0(fn_802544D0(), 0, x);
+    GSsound::fn_802544D0()->fn_802554A0(0, x);
 }
 
 // TODO Calls fn_802554A0 on group 1 with x.
 void fn_8000B608(int x) {
-    fn_802554A0(fn_802544D0(), 1, x);
+    GSsound::fn_802544D0()->fn_802554A0(1, x);
 }
 
 // TODO Calls fn_802554A0 on group 3 with x.
 void fn_8000B640(int x) {
-    fn_802554A0(fn_802544D0(), 3, x);
+    GSsound::fn_802544D0()->fn_802554A0(3, x);
 }
 
 // TODO Calls fn_802554A0 on group 4 with x.
 void fn_8000B678(int x) {
-    fn_802554A0(fn_802544D0(), 4, x);
+    GSsound::fn_802544D0()->fn_802554A0(4, x);
 }
 
 // TODO Calls fn_802554A0 on group 5 with x.
 void fn_8000B6B0(int x) {
-    fn_802554A0(fn_802544D0(), 5, x);
+    GSsound::fn_802544D0()->fn_802554A0(5, x);
 }
 
 // TODO Calls fn_802554A0 on group 6 with x.
 void fn_8000B6E8(int x) {
-    fn_802554A0(fn_802544D0(), 6, x);
+    GSsound::fn_802544D0()->fn_802554A0(6, x);
 }
 
 // TODO Returns the fn_802557AC value of group 3.
 u32 fn_8000B720() {
-    return fn_802557AC(fn_802544D0(), 3);
+    return GSsound::fn_802544D0()->fn_802557AC(3);
 }
 
 // TODO Stores f in lbl_8063D318 and sets the volume of group 2.
 void fn_8000B748(f32 f) {
     lbl_8063D318 = f;
-    fn_80255520(fn_802544D0(), 2, f);
+    GSsound::fn_802544D0()->fn_80255520(2, f);
 }
 
 // TODO Stores f in lbl_8063D31C and sets the volume of groups 0 and 1.
 void fn_8000B784(f32 f) {
     lbl_8063D31C = f;
-    fn_80255520(fn_802544D0(), 0, f);
-    fn_80255520(fn_802544D0(), 1, f);
+    GSsound::fn_802544D0()->fn_80255520(0, f);
+    GSsound::fn_802544D0()->fn_80255520(1, f);
 }
 
 // TODO Stores f in lbl_8063D320 and sets the volume of group 3.
 void fn_8000B7D0(f32 f) {
     lbl_8063D320 = f;
-    fn_80255520(fn_802544D0(), 3, f);
+    GSsound::fn_802544D0()->fn_80255520(3, f);
 }
 
 // TODO Stores f in lbl_8063D324 and sets the volume of group 5.
 void fn_8000B80C(f32 f) {
     lbl_8063D324 = f;
-    fn_80255520(fn_802544D0(), 5, f);
+    GSsound::fn_802544D0()->fn_80255520(5, f);
 }
 
 // TODO Returns lbl_8063D318.
@@ -415,14 +373,14 @@ f32 fn_8000B858() {
     return lbl_8063D324;
 }
 
-// TODO Fills lbl_8063E95C, lbl_8063E960 and lbl_8063E964 through fn_8025643C.
+// TODO Removes the effects of the three buses and stores them.
 void fn_8000B860() {
-    fn_8025643C(fn_802544D0(), 0, 0xfa, &lbl_8063E95C, 0);
-    fn_8025643C(fn_802544D0(), 1, 0xfa, &lbl_8063E960, 0);
-    fn_8025643C(fn_802544D0(), 2, 0xfa, &lbl_8063E964, 0);
+    GSsound::fn_802544D0()->fn_8025643C(0, 0xfa, &lbl_8063E95C, 0);
+    GSsound::fn_802544D0()->fn_8025643C(1, 0xfa, &lbl_8063E960, 0);
+    GSsound::fn_802544D0()->fn_8025643C(2, 0xfa, &lbl_8063E964, 0);
 }
 
-// TODO Applies the effects 1, 2 and 4 with the stored settings, then clears them.
+// TODO Gives the stored effects back to entries 1, 2 and 4.
 void fn_8000B8C4() {
     fn_8000B914(1, lbl_8063E95C);
     fn_8000B914(2, lbl_8063E960);
@@ -432,8 +390,8 @@ void fn_8000B8C4() {
     lbl_8063E964 = 0;
 }
 
-// TODO Applies effect idx, from settings when given or from the table otherwise.
-void fn_8000B914(int idx, void *settings) {
+// TODO Sets the effect of table entry idx, or gives back the given one.
+void fn_8000B914(int idx, nw4r::snd::FxBase *effect) {
     u8 type = lbl_8063E958->fn_803934D0(idx);
     int output;
     f32 a, b, c, d, e;
@@ -443,8 +401,8 @@ void fn_8000B914(int idx, void *settings) {
         return;
     }
     output = fn_8000BBB4(idx);
-    if (settings) {
-        fn_802563D8(fn_802544D0(), output, settings, 0);
+    if (effect) {
+        GSsound::fn_802544D0()->fn_802563D8(output, effect, 0);
         return;
     }
     common = lbl_8063E958->fn_80393504(idx);
@@ -455,7 +413,7 @@ void fn_8000B914(int idx, void *settings) {
             c = lbl_8063E958->fn_803935A0(idx);
             d = lbl_8063E958->fn_803935D4(idx);
             e = lbl_8063E958->fn_80393608(idx);
-            fn_80255C6C(fn_802544D0(), output, a, b, c, d, e, common);
+            GSsound::fn_802544D0()->fn_80255C6C(output, a, b, c, d, e, common);
             break;
         case 9:
             a = lbl_8063E958->fn_80393538(idx);
@@ -463,25 +421,25 @@ void fn_8000B914(int idx, void *settings) {
             c = lbl_8063E958->fn_803935A0(idx);
             d = lbl_8063E958->fn_803935D4(idx);
             e = lbl_8063E958->fn_80393608(idx);
-            fn_80255DF0(fn_802544D0(), output, a, b, c, d, e, common);
+            GSsound::fn_802544D0()->fn_80255DF0(output, a, b, c, d, e, common);
             break;
         case 10:
             a = lbl_8063E958->fn_80393538(idx);
             b = lbl_8063E958->fn_8039356C(idx);
             c = lbl_8063E958->fn_803935A0(idx);
             d = lbl_8063E958->fn_803935D4(idx);
-            fn_80255F74(fn_802544D0(), output, a, b, c, d, common);
+            GSsound::fn_802544D0()->fn_80255F74(output, a, b, c, d, common);
             break;
         case 11:
             y = lbl_8063E958->fn_8039363C(idx);
             z = lbl_8063E958->fn_80393670(idx);
-            fn_80256264(fn_802544D0(), output, y, z, common);
+            GSsound::fn_802544D0()->fn_80256264(output, y, z, common);
             break;
         case 12:
             x = lbl_8063E958->fn_803936A4(idx);
             y = lbl_8063E958->fn_803936D8(idx);
             z = lbl_8063E958->fn_8039370C(idx);
-            fn_802560F0(fn_802544D0(), output, x, y, z);
+            GSsound::fn_802544D0()->fn_802560F0(output, x, y, z);
             break;
     }
 }
@@ -503,12 +461,12 @@ f32 fn_8000BC20(int x) {
 
 // TODO Returns the fn_80255890 value of the sound system.
 int fn_8000BC2C() {
-    return fn_80255890(fn_802544D0());
+    return GSsound::fn_802544D0()->fn_80255890();
 }
 
 // TODO Returns the fn_802557E0 value of group 3.
 int fn_8000BC50() {
-    return fn_802557E0(fn_802544D0(), 3);
+    return GSsound::fn_802544D0()->fn_802557E0(3);
 }
 
 // TODO Returns the table index of sound x.
@@ -905,9 +863,9 @@ Unk8063E970::Unk8063E970()
     int output = fn_8000BBB4(2);
     f32 volume = fn_8000BC20(2);
     if (volume > 0.0001f) {
-        fn_80256880(&_1070, 1, volume, output);
+        _1070.fn_80256880(1, volume, output);
         for (i = 0; i < 20; i++) {
-            fn_80256880(&_1268[i], 1, volume, output);
+            _1268[i].fn_80256880(1, volume, output);
         }
     }
     OSInitMutex(&_9dc4);
@@ -972,7 +930,7 @@ Unk80019380::~Unk80019380() {}
 void fn_8000CD70(Unk8063E970 *arg0) {
     char *str = lbl_80405FC0;
     lbl_8063E974++;
-    if (fn_80256E24(&arg0->_1070) == 1 && fn_80256C34(&arg0->_1070) == 0) {
+    if (arg0->_1070.fn_80256E24() == 1 && arg0->_1070.fn_80256C34() == 0) {
         fn_80015234(arg0, 0);
     }
     if (arg0->_0004 <= 1) {
@@ -980,12 +938,12 @@ void fn_8000CD70(Unk8063E970 *arg0) {
         return;
     }
     if (arg0->_1170 > 0 && arg0->_2669 < arg0->_1170) {
-        if (fn_80256E24(&arg0->_1268[arg0->_2669]) == 1) {
-            if (fn_80256C34(&arg0->_1268[arg0->_2669]) == 0) {
-                fn_802567E8(&arg0->_1268[arg0->_2669]);
+        if (arg0->_1268[arg0->_2669].fn_80256E24() == 1) {
+            if (arg0->_1268[arg0->_2669].fn_80256C34() == 0) {
+                arg0->_1268[arg0->_2669].fn_802567E8();
                 arg0->_2669++;
             }
-        } else if (arg0->_1070._00 == 0 && arg0->_2669 <= arg0->_2668) {
+        } else if (arg0->_1070.mCount == 0 && arg0->_2669 <= arg0->_2668) {
             if (arg0->_1264 & (1 << arg0->_2669)) {
                 Unk80035CB0 *current = fn_80035D9C();
                 u8 actClient = fn_80035ED8(current);
@@ -1004,10 +962,10 @@ void fn_8000CD70(Unk8063E970 *arg0) {
                             fn_8000C52C(str + 0x141);
                             arg0->_2669++;
                         } else {
-                            fn_802568BC(&arg0->_1268[arg0->_2669]);
+                            arg0->_1268[arg0->_2669].fn_802568BC();
                             if (fn_80009838() == 1) {
                                 fn_8000C52C(str + 0x141);
-                                fn_80256BC0(&arg0->_1268[arg0->_2669], 5);
+                                arg0->_1268[arg0->_2669].fn_80256BC0(5);
                             }
                         }
                     }
@@ -1019,10 +977,10 @@ void fn_8000CD70(Unk8063E970 *arg0) {
                         fn_8000C52C(str + 0x141);
                         arg0->_2669++;
                     } else {
-                        fn_802568BC(&arg0->_1268[arg0->_2669]);
+                        arg0->_1268[arg0->_2669].fn_802568BC();
                         if (fn_80009838() == 1) {
                             fn_8000C52C(str + 0x141);
-                            fn_80256BC0(&arg0->_1268[arg0->_2669], 5);
+                            arg0->_1268[arg0->_2669].fn_80256BC0(5);
                         }
                     }
                 } else {
@@ -1076,8 +1034,8 @@ void fn_8000D26C(Unk8063E970 *bp) {
     char *str = lbl_80405FC0;
     if (bp->_0000) {
         fn_8000C52C(str + 0x1fa, str + 0x1eb);
-        if (fn_80254B80(fn_802544D0(), 1) > 0x100 || fn_80254B80(fn_802544D0(), 2) > 0x100) {
-            fn_8000C52C(str + 0x20e, fn_80254B80(fn_802544D0(), 1), fn_80254B80(fn_802544D0(), 2));
+        if (GSsound::fn_802544D0()->fn_80254B80(1) > 0x100 || GSsound::fn_802544D0()->fn_80254B80(2) > 0x100) {
+            fn_8000C52C(str + 0x20e, GSsound::fn_802544D0()->fn_80254B80(1), GSsound::fn_802544D0()->fn_80254B80(2));
         }
         bp->_9dae = 0;
         bp->_003c = 0;
@@ -1086,13 +1044,13 @@ void fn_8000D26C(Unk8063E970 *bp) {
         bp->_005c = 0;
         bp->_0004 = 1;
         fn_8000C52C(str + 0x23f,
-                    fn_80254B80(fn_802544D0(), 1) >> 10,
-                    fn_80254C18(fn_802544D0(), 1) >> 10,
-                    fn_80254B24(fn_802544D0(), 1) >> 10);
+                    GSsound::fn_802544D0()->fn_80254B80(1) >> 10,
+                    GSsound::fn_802544D0()->fn_80254C18(1) >> 10,
+                    GSsound::fn_802544D0()->fn_80254B24(1) >> 10);
         fn_8000C52C(str + 0x286,
-                    fn_80254B80(fn_802544D0(), 2) >> 10,
-                    fn_80254C18(fn_802544D0(), 2) >> 10,
-                    fn_80254B24(fn_802544D0(), 2) >> 10);
+                    GSsound::fn_802544D0()->fn_80254B80(2) >> 10,
+                    GSsound::fn_802544D0()->fn_80254C18(2) >> 10,
+                    GSsound::fn_802544D0()->fn_80254B24(2) >> 10);
     }
 }
 
@@ -1243,7 +1201,7 @@ void fn_8000D8AC(Unk8063E970 *arg0) {
                 arg0->_0008--;
                 break;
             case 2:
-                if (arg0->_1070._00 == 0) {
+                if (arg0->_1070.mCount == 0) {
                     int id = arg0->_000c[i]._4;
                     int side = arg0->_000c[i]._8 & 1;
                     int value = (u32)arg0->_000c[i]._8 >> 16;
@@ -1256,7 +1214,7 @@ void fn_8000D8AC(Unk8063E970 *arg0) {
                             fn_8000C52C(str + 0x352);
                             fn_80015234(arg0, 0);
                         } else {
-                            if (fn_802568BC(&arg0->_1070) == 1) {
+                            if (arg0->_1070.fn_802568BC() == 1) {
                                 fn_8000C52C(str + 0x385, id);
                             } else {
                                 fn_8000C52C(str + 0x3bb, id);
@@ -1276,7 +1234,7 @@ void fn_8000D8AC(Unk8063E970 *arg0) {
                 arg0->_0008--;
                 break;
             case 3:
-                if (arg0->_1070._00 == 0 && fn_8000B720() == 0) {
+                if (arg0->_1070.mCount == 0 && fn_8000B720() == 0) {
                     int species = arg0->_000c[i]._4;
                     int sound = (s16)fn_80024C88(species, 2);
                     int value = (s16)fn_80024D04(species, 2);
@@ -1291,19 +1249,19 @@ void fn_8000D8AC(Unk8063E970 *arg0) {
                             values[1] = fn_8000BCA4((s16)fn_80024960(1));
                         }
                         for (j = 0; j < n; j++) {
-                            fn_80254A30(fn_802544D0(), values[j], 1, 0xC000);
+                            GSsound::fn_802544D0()->fn_80254A30(values[j], 1, 0xC000);
                             GSthreadManager::sInstance->sleepCurrentThread();
                             fn_8000CD70(arg0);
                         }
-                        fn_802565C0(&arg0->_1070, n, 0, 0, -1, 0);
+                        arg0->_1070.fn_802565C0(n, 0, 0, -1, 0);
                         for (j = 0; j < n; j++) {
-                            fn_80256850(&arg0->_1070, j, sounds[j], 0);
+                            arg0->_1070.fn_80256850(j, sounds[j], 0);
                         }
                         if (fn_80009838() == 1) {
                             fn_8000C52C(str + 0x352);
                             fn_80015234(arg0, 0);
                         } else {
-                            if (fn_802568BC(&arg0->_1070) == 1) {
+                            if (arg0->_1070.fn_802568BC() == 1) {
                                 fn_8000C52C(str + 0x448);
                             } else {
                                 fn_8000C52C(str + 0x47c);
@@ -1389,7 +1347,7 @@ void fn_8000D8AC(Unk8063E970 *arg0) {
 
 // TODO Stops the sounds of the object when one is active.
 void fn_8000DE70(Unk8063E970 *p) {
-    if (p->_1070._00 != 0 || p->_1170 != 0) {
+    if (p->_1070.mCount != 0 || p->_1170 != 0) {
         fn_80015234(p, 0);
         fn_80020BF8(p);
     }
@@ -1480,12 +1438,12 @@ void fn_8000E194(Unk8063E970 *p, int x) {
     int b[8] = {0};
     r = fn_8000EEF4(p, a, b, x);
     fn_80015608(p, r, a, b);
-    if (p->_1070._00 > 0) {
+    if (p->_1070.mCount > 0) {
         if (fn_80009838() == 1) {
             fn_8000C52C(lbl_80406312);
             fn_80015234(p, 0);
         } else {
-            fn_802568BC(&p->_1070);
+            p->_1070.fn_802568BC();
             if (fn_80009838() == 1) {
                 fn_8000C52C(lbl_8040639E);
                 fn_80015234(p, 5);
@@ -1511,7 +1469,7 @@ void fn_8000E2C8(Unk8063E970 *p) {
                 p->_106f = 0xff;
                 p->_004c = t;
                 p->_9db6 = 0;
-                if (p->_1170 > 0 && p->_2669 < p->_1170 && fn_80256E24(&p->_1268[p->_2669]) == 1) {
+                if (p->_1170 > 0 && p->_2669 < p->_1170 && p->_1268[p->_2669].fn_80256E24() == 1) {
                     p->_9db6 = 1;
                     s16 a = lbl_8063E988->fn_8039394C(p->_1174[p->_2669]);
                     s8 b = lbl_8063E988->fn_80393918(p->_1174[p->_2669]);
@@ -1632,7 +1590,7 @@ void fn_8000E4A0(Unk8063E970 *arg0) {
             }
         }
         if (arg0->_106e == 0 && arg0->_106c >= limit && arg0->_0050 > fn_8016FA3C()) {
-            if (fn_80256E24(&arg0->_1070) == 1) {
+            if (arg0->_1070.fn_80256E24() == 1) {
                 fn_8000C52C(lbl_8040665A);
             }
             fn_80015234(arg0, 0);
@@ -3183,7 +3141,7 @@ void fn_80011514(Unk8063E970 *arg0) {
             fn_8000C52C(str + 0x352);
             fn_80015234(arg0, 0);
         } else {
-            fn_802568BC(&arg0->_1070);
+            arg0->_1070.fn_802568BC();
             if (fn_80009838() == 1) {
                 fn_8000C52C(str + 0x3DE);
                 fn_80015234(arg0, 5);
@@ -3463,9 +3421,9 @@ void fn_8001297C(Unk8063E970 *arg0) {
         int j;
         int group;
         int skip;
-        fn_802565C0(&arg0->_1070, count, 0, 0, -1, 0);
+        arg0->_1070.fn_802565C0(count, 0, 0, -1, 0);
         for (j = 0; j < count; j++) {
-            fn_80256850(&arg0->_1070, j, sounds[j], 0);
+            arg0->_1070.fn_80256850(j, sounds[j], 0);
             group = groups[j];
             switch (group) {
                 case 0:
@@ -3477,7 +3435,7 @@ void fn_8001297C(Unk8063E970 *arg0) {
                 default:     skip = 0; break;
             }
             if (!skip && group != -1) {
-                fn_80254A30(fn_802544D0(), group, 1, 0xC000);
+                GSsound::fn_802544D0()->fn_80254A30(group, 1, 0xC000);
                 GSthreadManager::sInstance->sleepCurrentThread();
                 fn_8000CD70(arg0);
             }
@@ -3487,7 +3445,7 @@ void fn_8001297C(Unk8063E970 *arg0) {
             fn_8000C52C(str + 0x352);
             fn_80015234(arg0, 0);
         } else {
-            fn_802568BC(&arg0->_1070);
+            arg0->_1070.fn_802568BC();
             if (fn_80009838() == 1) {
                 fn_8000C52C(str + 0x3DE);
                 fn_80015234(arg0, 5);
@@ -3576,7 +3534,7 @@ void fn_800138FC(Unk8063E970 *arg0) {
     if (arg0->_0040 != 4) {
         return;
     }
-    if (fn_80256E24(&arg0->_1070) == 1) {
+    if (arg0->_1070.fn_80256E24() == 1) {
         fn_80020D44(arg0);
         fn_8000C52C(str + 0xfec);
     }
@@ -4127,7 +4085,7 @@ void fn_800138FC(Unk8063E970 *arg0) {
             fn_8000C52C(str + 0x352);
             fn_80015234(arg0, 0);
         } else {
-            if (fn_802568BC(&arg0->_1070) != 1) {
+            if (arg0->_1070.fn_802568BC() != 1) {
                 fn_8000C52C(str + 0x11bf, id);
             }
             if (fn_80009838() == 1) {
@@ -4190,7 +4148,7 @@ void fn_80014EE8(Unk8063E970 *p, int k, u32 flag) {
             fn_8000C52C(str + 0x352);
             fn_80015234(p, 0);
         } else {
-            if (fn_802568BC(&p->_1070) == 1) {
+            if (p->_1070.fn_802568BC() == 1) {
                 fn_8000C52C(str + 0x1250, id);
             } else {
                 fn_8000C52C(str + 0x128b, id);
@@ -4252,9 +4210,9 @@ int fn_8001515C(void *p, int n, void *x) {
 // TODO Stops the sound at 0x1070 and waits for it, with mode.
 void fn_80015234(Unk8063E970 *p, int x) {
     int i;
-    if (p->_1070._00 != 0) {
+    if (p->_1070.mCount != 0) {
         if (x > 0) {
-            fn_80256BC0(&p->_1070, x);
+            p->_1070.fn_80256BC0(x);
             i = 0;
             while (fn_8000B720() == 1) {
                 if (fn_80009838() != 1) {
@@ -4268,7 +4226,7 @@ void fn_80015234(Unk8063E970 *p, int x) {
             }
         }
         i = 0;
-        while (fn_80256E24(&p->_1070) == 1) {
+        while (p->_1070.fn_80256E24() == 1) {
             if (fn_80009838() != 1) {
                 if (!(i++ < (int)(lbl_80640688 + lbl_80640690 * lbl_8063D988))) {
                     fn_8000C52C(lbl_804072A2);
@@ -4278,10 +4236,10 @@ void fn_80015234(Unk8063E970 *p, int x) {
             GSthreadManager::sInstance->sleepCurrentThread();
             fn_8000CD70(p);
         }
-        fn_802567E8(&p->_1070);
+        p->_1070.fn_802567E8();
         p->_106c = 0;
         p->_106f = 0xff;
-        fn_80254AD0(fn_802544D0(), 1);
+        GSsound::fn_802544D0()->fn_80254AD0(1);
     }
 }
 
@@ -4296,8 +4254,8 @@ void fn_800153A8(Unk8063E970 *p, int n, int c, int x, int y) {
         return;
     }
     {
-        if (p->_1070._00) {
-            if (fn_80256E24(&p->_1070) == 1) {
+        if (p->_1070.mCount) {
+            if (p->_1070.fn_80256E24() == 1) {
                 fn_8000C52C(lbl_804072BB);
             } else {
                 fn_80015234(p, 0);
@@ -4329,11 +4287,11 @@ void fn_800153A8(Unk8063E970 *p, int n, int c, int x, int y) {
             }
             cnt++;
         }
-        fn_802565C0(&p->_1070, cnt, 0, 0, -1, 0);
+        p->_1070.fn_802565C0(cnt, 0, 0, -1, 0);
         for (i = 0; i < cnt; i++) {
             int v;
             int skip;
-            fn_80256850(&p->_1070, i, buf1[i], 0);
+            p->_1070.fn_80256850(i, buf1[i], 0);
             v = buf2[i];
             switch (v) {
                 case 0:
@@ -4345,7 +4303,7 @@ void fn_800153A8(Unk8063E970 *p, int n, int c, int x, int y) {
                 default:     skip = 0; break;
             }
             if (!skip && v != -1) {
-                fn_80254A30(fn_802544D0(), v, 1, 0xC000);
+                GSsound::fn_802544D0()->fn_80254A30(v, 1, 0xC000);
                 GSthreadManager::sInstance->sleepCurrentThread();
                 fn_8000CD70(p);
             }
@@ -4366,8 +4324,8 @@ void fn_80015608(Unk8063E970 *p, int n, int *a, int *b) {
     if (!n) {
         return;
     }
-    if (p->_1070._00) {
-        if (fn_80256E24(&p->_1070) == 1) {
+    if (p->_1070.mCount) {
+        if (p->_1070.fn_80256E24() == 1) {
             fn_8000C52C(lbl_804072BB);
         } else {
             fn_80015234(p, 0);
@@ -4397,9 +4355,9 @@ void fn_80015740(Unk8063E970 *p, int n, int *a) {
     int i;
     int v;
     int skip;
-    fn_802565C0(&p->_1070, n, 0, 0, -1, 0);
+    p->_1070.fn_802565C0(n, 0, 0, -1, 0);
     for (i = 0; i < n; i++) {
-        fn_80256850(&p->_1070, i, fn_8000BC78(a[i]), 0);
+        p->_1070.fn_80256850(i, fn_8000BC78(a[i]), 0);
         v = fn_8000BCA4(a[i]);
         switch (v) {
             case 0:
@@ -4411,7 +4369,7 @@ void fn_80015740(Unk8063E970 *p, int n, int *a) {
             default:     skip = 0; break;
         }
         if (!skip && v != -1) {
-            fn_80254A30(fn_802544D0(), v, 1, 0xC000);
+            GSsound::fn_802544D0()->fn_80254A30(v, 1, 0xC000);
             GSthreadManager::sInstance->sleepCurrentThread();
             fn_8000CD70(p);
         }
@@ -4919,7 +4877,7 @@ u32 fn_80016EE0(Unk8063E970 *arg0, u8 arg1) {
     fn_8000FECC(100);
     if (_15 >= 1) {
         if (fn_8001D204(arg0, arg1) != 1 && arg1 == 0 && entry->_24 != 0 && arg0->_004c >= 2 &&
-            fn_80256E24(&arg0->_1070) == 0) {
+            arg0->_1070.fn_80256E24() == 0) {
             if (arg0->_9db6 == 1) {
                 fn_8000C52C(str + 0x1999);
             } else if (!(arg0->_2670 & 0x10000) && fn_8000FECC(100) < 10 &&
@@ -6208,7 +6166,7 @@ u32 fn_8001A56C(Unk8063E970 *arg0, u8 arg1) {
                     }
                 }
             }
-        } else if (arg1 == 0 && move >= 1 && move <= 0x1D3 && arg0->_004c >= 2 && fn_80256E24(&arg0->_1070) == 0) {
+        } else if (arg1 == 0 && move >= 1 && move <= 0x1D3 && arg0->_004c >= 2 && arg0->_1070.fn_80256E24() == 0) {
             if (power != 0) {
                 if (hitCount == 0) {
                     if (move != 0xFB) {
@@ -6660,7 +6618,7 @@ u32 fn_8001A56C(Unk8063E970 *arg0, u8 arg1) {
         }
     }
     if (((entry->_28 >> 2) & 1) == 1) {
-        if (arg1 == 0 && fn_80256E24(&arg0->_1070) == 1) {
+        if (arg1 == 0 && arg0->_1070.fn_80256E24() == 1) {
             fn_8000C52C(str + 0x1E8C);
         } else if (fn_8001D544(arg0, arg1, queued) == 1) {
             return queued != arg0->_1170;
@@ -6680,7 +6638,7 @@ u32 fn_8001A56C(Unk8063E970 *arg0, u8 arg1) {
             fn_800210FC(arg0, 0x14C, arg1, slot, move, 0, 0xFF, 1);
             return 1;
         }
-        if (arg1 == 0 && fn_80256E24(&arg0->_1070) == 1) {
+        if (arg1 == 0 && arg0->_1070.fn_80256E24() == 1) {
             fn_8000C52C(str + 0x1ED8);
         } else {
             if (sub->_1C == 0x4D2) {
@@ -6944,7 +6902,7 @@ u32 fn_8001A56C(Unk8063E970 *arg0, u8 arg1) {
                     }
                     return 1;
             }
-            if (power == 0 && move >= 1 && move <= 0x1D3 && arg0->_004c >= 2 && fn_80256E24(&arg0->_1070) == 0 &&
+            if (power == 0 && move >= 1 && move <= 0x1D3 && arg0->_004c >= 2 && arg0->_1070.fn_80256E24() == 0 &&
                 ((arg1 == 0 && fn_8000FECC(100) < 50) || (arg1 != 0 && fn_8000FECC(100) < 20))) {
                 if (entry->_0c >= 1) {
                     value = entry->_32[slot];
@@ -7028,7 +6986,7 @@ u32 fn_8001D204(Unk8063E970 *arg0, u8 arg1) {
     if (((entry->_28 >> 20) & 1) == 1) {
         int id;
         s16 value = entry->_32[slot];
-        if (arg0->_1070._00 != 0 && (entry->_28 & 1) == 1 && entry->_24 != 0) {
+        if (arg0->_1070.mCount != 0 && (entry->_28 & 1) == 1 && entry->_24 != 0) {
             id = 0x19F;
         } else {
             id = 0x1A0;
@@ -7044,9 +7002,9 @@ u32 fn_8001D204(Unk8063E970 *arg0, u8 arg1) {
         }
     } else if (((entry->_28 >> 22) & 1) == 1) {
         int id;
-        // Both cases give the same message. The original tests _1070._00 and something else here, as for 0x19F and
+        // Both cases give the same message. The original tests _1070.mCount and something else here, as for 0x19F and
         // 0x1A0; only the first test is left in its code, so the second one is a guess.
-        if (arg0->_1070._00 != 0 && entry->_24 != 0) {
+        if (arg0->_1070.mCount != 0 && entry->_24 != 0) {
             id = 0x19B;
         } else {
             id = 0x19B;
@@ -8458,8 +8416,8 @@ void fn_8002062C(Unk8063E970 *arg0) {
 void fn_80020BF8(Unk8063E970 *p) {
     u32 r;
     int i;
-    if (p->_1070._00 > 0) {
-        u32 v = fn_80256890(&p->_1070, 0);
+    if (p->_1070.mCount > 0) {
+        u32 v = p->_1070.fn_80256890(0);
         if (v >= 0x76b && v <= 0x110b) {
             u32 d = v - 0x76b;
             r = d % 5;
@@ -8475,9 +8433,9 @@ void fn_80020BF8(Unk8063E970 *p) {
         fn_8000C52C(lbl_8040844A, p->_2669, b, a, p->_1174[p->_2669]);
     }
     for (i = 0; i < 0x14; i++) {
-        fn_802567E8(&p->_1268[i]);
+        p->_1268[i].fn_802567E8();
     }
-    fn_80254AD0(fn_802544D0(), 2);
+    GSsound::fn_802544D0()->fn_80254AD0(2);
     p->_1170 = 0;
     p->_1264 = 0;
     p->_2668 = -1;
@@ -8491,7 +8449,7 @@ void fn_80020D44(Unk8063E970 *p) {
     if (p->_1170 != 0) {
         if (p->_2669 < p->_1170) {
             i = 0;
-            while (fn_80256E24(&p->_1268[p->_2669]) == 1) {
+            while (p->_1268[p->_2669].fn_80256E24() == 1) {
                 if (fn_80009838() != 1) {
                     if (!(i++ < (int)(lbl_80640688 + lbl_80640690 * lbl_8063D988))) {
                         fn_8000C52C(lbl_804072A2);
@@ -8535,14 +8493,14 @@ void fn_80020EB8(Unk8063E970 *p, int k) {
             fn_800213D0(p, buf1[i], p->_1214[k], &buf1[i], &buf2[i]);
         }
     }
-    if (p->_1268[k]._00) {
+    if (p->_1268[k].mCount) {
         fn_8000C52C(lbl_804084BD);
     }
-    fn_802565C0(&p->_1268[k], n, 0, 0, -1, 0);
+    p->_1268[k].fn_802565C0(n, 0, 0, -1, 0);
     for (i = 0; i < n; i++) {
         int v;
         int skip;
-        fn_80256850(&p->_1268[k], i, buf1[i], 0);
+        p->_1268[k].fn_80256850(i, buf1[i], 0);
         v = buf2[i];
         switch (v) {
             case 0:
@@ -8554,8 +8512,8 @@ void fn_80020EB8(Unk8063E970 *p, int k) {
             default:     skip = 0; break;
         }
         if (!skip && v != -1) {
-            if (fn_80254A30(fn_802544D0(), v, 2, 0xC000) == 0) {
-                fn_802567E8(&p->_1268[k]);
+            if (GSsound::fn_802544D0()->fn_80254A30(v, 2, 0xC000) == 0) {
+                p->_1268[k].fn_802567E8();
                 break;
             }
             GSthreadManager::sInstance->sleepCurrentThread();
@@ -8590,7 +8548,7 @@ u32 fn_800210FC(Unk8063E970 *m, int id, u8 a, u8 b, u16 w, s16 v, u8 e, u32 flag
     if (m->_1170 >= 20) {
         return 0;
     }
-    if (m->_1070._00 && fn_800241D4(m, id) == 1) {
+    if (m->_1070.mCount && fn_800241D4(m, id) == 1) {
         return 0;
     }
     if (flag == 1) {
@@ -8982,7 +8940,7 @@ void fn_800220F0(Unk8063E970 *p, u32 m) {
     fn_8000C52C(lbl_80408A51, m >> 28, a, k, v);
     switch (k) {
         case 2:
-            if (p->_1070._00 == 0) {
+            if (p->_1070.mCount == 0) {
                 int s = b & 1;
                 int e = 0;
                 switch (++p->_28d4[s]) {
@@ -9005,7 +8963,7 @@ void fn_800220F0(Unk8063E970 *p, u32 m) {
             if (p->_28cf != 0xff) {
                 p->_28cf++;
             }
-            if (p->_1070._00 == 0) {
+            if (p->_1070.mCount == 0) {
                 int flag = 0;
                 if (p->_28cf == 1) {
                     Unk80035CB0 *x = fn_80035D9C();

@@ -3,6 +3,7 @@
 #define NW4R_SND_SOUND_3D_LISTENER_H
 #include <nw4r/types_nw4r.h>
 
+#include <nw4r/db/db_assert.h>
 #include <nw4r/math.h>
 
 namespace nw4r {
@@ -22,22 +23,25 @@ public:
     f32 GetInteriorSize() const {
         return mInteriorSize;
     }
-    void SetInteriorSize(f32 size) {
-        mInteriorSize = size;
+    void SetInteriorSize(f32 interiorSize) {
+        NW4R_ASSERT("Sound3DListener.h", 42, interiorSize > 0.0f);
+        mInteriorSize = interiorSize;
     }
 
     f32 GetMaxVolumeDistance() const {
         return mMaxVolumeDistance;
     }
-    void SetMaxVolumeDistance(f32 distance) {
-        mMaxVolumeDistance = distance;
+    void SetMaxVolumeDistance(f32 maxVolumeDistance) {
+        NW4R_ASSERT("Sound3DListener.h", 50, maxVolumeDistance >= 0.0f);
+        mMaxVolumeDistance = maxVolumeDistance;
     }
 
     f32 GetUnitDistance() const {
         return mUnitDistance;
     }
-    void SetUnitDistance(f32 distance) {
-        mUnitDistance = distance;
+    void SetUnitDistance(f32 unitDistance) {
+        NW4R_ASSERT("Sound3DListener.h", 58, unitDistance > 0.0f);
+        mUnitDistance = unitDistance;
     }
 
 private:

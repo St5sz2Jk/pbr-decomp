@@ -1987,6 +1987,9 @@ src/.unsorted/80254260.cpp:
 src/.unsorted/80254460.cpp:
 	.text       start:0x80254460 end:0x8025716C
 	.ctors      start:0x803E21E8 end:0x803E21EC
+	.data       start:0x80424DF8 end:0x80424F00
+	.sbss       start:0x8063F900 end:0x8063F910
+	.sdata2     start:0x80642558 end:0x80642570
 
 src/.unsorted/8025716C.cpp:
 	.text       start:0x8025716C end:0x80259AA4

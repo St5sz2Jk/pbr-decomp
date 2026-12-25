@@ -43,6 +43,10 @@ public:
         return mFrameHeap.GetCurrentLevel();
     }
 
+    u32 GetSize() const {
+        ut::detail::AutoLock<OSMutex> lock(mMutex);
+        return mFrameHeap.GetSize();
+    }
     u32 GetFreeSize() const {
         ut::detail::AutoLock<OSMutex> lock(mMutex);
         return mFrameHeap.GetFreeSize();

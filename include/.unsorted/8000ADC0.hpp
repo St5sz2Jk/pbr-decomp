@@ -218,12 +218,10 @@ extern Unk8063E970 *lbl_8063E970;
 
 typedef void (Unk8063E970::*Unk800217CC)(u32);
 
-// The value copied from lbl_803FB738.
+// The sizes of the sound heaps.
 // size: 0xC
 struct Unk8000ADC0 {
-    /* 0x0 */ u32 _0;
-    /* 0x4 */ u32 _4;
-    /* 0x8 */ u32 _8;
+    /* 0x0 */ u32 _0[3];
 };
 
 // size: 0x8
@@ -278,7 +276,7 @@ f32 fn_8000B850();
 f32 fn_8000B858();
 void fn_8000B860();
 void fn_8000B8C4();
-void fn_8000B914(int idx, void *settings);
+void fn_8000B914(int idx, nw4r::snd::FxBase *effect);
 int fn_8000BBB4(int x);
 f32 fn_8000BC20(int x);
 int fn_8000BC2C();

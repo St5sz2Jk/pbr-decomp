@@ -30,11 +30,7 @@ public:
     void DetachSound();
 
     bool IsPrepared() const {
-        if (IsAttachedSound()) {
-            return mSound->IsPrepared();
-        }
-
-        return false;
+        return IsAttachedSound() && mSound->IsPrepared();
     }
 
     u32 GetId() const {
@@ -59,6 +55,16 @@ public:
     void Pause(bool flag, int frames) {
         if (IsAttachedSound()) {
             mSound->Pause(flag, frames);
+        }
+    }
+
+    bool IsPause() const {
+        return IsAttachedSound() && mSound->IsPause();
+    }
+
+    void FadeIn(int frames) {
+        if (IsAttachedSound()) {
+            mSound->FadeIn(frames);
         }
     }
 
@@ -105,6 +111,11 @@ public:
         }
     }
 
+    void SetMainSend(f32 send) {
+        if (IsAttachedSound()) {
+            mSound->SetMainSend(send);
+        }
+    }
     void SetFxSend(AuxBus bus, f32 send) {
         if (IsAttachedSound()) {
             mSound->SetFxSend(bus, send);
