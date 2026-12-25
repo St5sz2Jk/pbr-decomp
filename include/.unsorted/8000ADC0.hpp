@@ -99,6 +99,27 @@ struct Unk8000D818 {
 // size: 0x9DFC
 struct Unk8063E970 {
     Unk8063E970();
+    void fn_80021974(int arg0);
+    void fn_80021A0C(int arg0);
+    void fn_80021BA8(int x);
+    void fn_80021D78(int arg0);
+    void fn_80021DD0(int x);
+    void fn_80021DE0(int x);
+    void fn_80021E34(int x);
+    void fn_80021F34(int k);
+    void fn_80021FE8(int arg0);
+    void fn_800220F0(int m);
+    void fn_800222A0(int arg1);
+    void fn_8002255C(int arg1);
+    void fn_8002267C(int arg0);
+    void fn_80022938(int arg0);
+    void fn_80022A58(int arg0);
+    void fn_80022B60(int arg0);
+    void fn_80022B98(int arg0);
+    void fn_80022BD0(int arg0);
+    void fn_80022C08(int arg0);
+    void fn_80022C40(int arg1);
+    void fn_80023DF0(int arg0);
 
     /* 0x0000 */ u8 _0000;
     /* 0x0001 */ u8 unk0001[0x3];
@@ -216,7 +237,7 @@ struct Unk8063E970 {
 
 extern Unk8063E970 *lbl_8063E970;
 
-typedef void (Unk8063E970::*Unk800217CC)(u32);
+typedef void (Unk8063E970::*Unk800217CC)(int);
 
 // The sizes of the sound heaps.
 // size: 0xC
@@ -295,16 +316,16 @@ Unk8063E970 *fn_8000C7E8();
 void fn_8000CD70(Unk8063E970 *arg0);
 void fn_8000D1B8(Unk8063E970 *p);
 bool fn_8000D230(void *);
-void fn_8000D26C(Unk8063E970 *bp);
-void fn_8000D3C4(Unk8063E970 *bp);
-void fn_8000D68C(Unk8063E970 *p);
+void StartJikkyoPre(Unk8063E970 *bp);
+void StartJikkyo(Unk8063E970 *bp);
+void EndJikkyo(Unk8063E970 *p);
 u32 fn_8000D734(Unk8063E970 *p);
 void fn_8000D810(Unk8063E970 *p, u8 v);
 void fn_8000D818(Unk8063E970 *p, int a, int b, int c);
 void fn_8000D8AC(Unk8063E970 *arg0);
 void fn_8000DE70(Unk8063E970 *p);
 void fn_8000DEC4(Unk8063E970 *bp);
-u32 fn_8000DFC4(Unk8063E970 *p, int a, u8 b, int c, void *d);
+u32 GetPokeParaGetSub(Unk8063E970 *p, int a, u8 b, int c, void *d);
 void fn_8000E06C(Unk8063E970 *p);
 void fn_8000E194(Unk8063E970 *p, int x);
 void fn_8000E2C8(Unk8063E970 *p);
@@ -387,33 +408,12 @@ void fn_800213D0(void *, int, int, int *, int *);
 void fn_800217CC(Unk8063E970 *p, int idx, u32 arg);
 void fn_8002183C(Unk8063E970 *p);
 void fn_800218E8(Unk8063E970 *p);
-void fn_80021974(Unk8063E970 *bp);
-void fn_80021A0C(Unk8063E970 *arg0);
-void fn_80021BA8(Unk8063E970 *bp, int x);
-void fn_80021D78(Unk8063E970 *p);
-void fn_80021DD0(Unk8063E970 *p, u32 x);
-void fn_80021DE0(Unk8063E970 *p, u32 x);
-void fn_80021E34(Unk8063E970 *p, u32 x);
 void fn_80021EC4(Unk8063E970 *p, int idx, u32 arg);
-void fn_80021F34(Unk8063E970 *bp, int k);
-void fn_80021FE8(Unk8063E970 *p);
-void fn_800220F0(Unk8063E970 *p, u32 m);
-void fn_800222A0(Unk8063E970 *arg0, int arg1);
-void fn_8002255C(Unk8063E970 *arg0, int arg1);
-void fn_8002267C(Unk8063E970 *arg0);
-void fn_80022938(Unk8063E970 *arg0);
-void fn_80022A58(Unk8063E970 *arg0);
-void fn_80022B60();
-void fn_80022B98();
-void fn_80022BD0();
-void fn_80022C08();
-void fn_80022C40(Unk8063E970 *arg0, int arg1);
 void fn_8002347C(Unk8063E970 *arg0, Unk80035CB0 *arg1, Unk8000EC58 *arg2, u8 arg3);
 void fn_80023790(Unk8063E970 *m, Unk80035CB0 *unused, Unk8000EC58 *e, u8 c);
 int fn_800239DC(Unk8063E970 *p, Unk80035CB0 *x, Unk8000EC58 *s, u8 y);
 int fn_80023AB0(Unk8063E970 *p, u16 k, u32 y, u8 a, u16 b, Unk80035CB0 *x);
 int fn_80023BC0(Unk8063E970 *arg0, int arg1, u32 arg2, u8 arg3, u16 arg4, Unk80035CB0 *arg5);
-void fn_80023DF0();
 u32 fn_80023E28(Unk8063E970 *p, int id);
 bool fn_80024178(Unk8063E970 *p, int bit, int idx);
 void fn_800241A8(Unk8063E970 *p, int bit, int idx);

@@ -3,8 +3,6 @@
 #include "gs/GScolor.hpp"
 #include "gs/GSmath.hpp"
 
-#include "common.hpp"
-
 struct BoxPokemon;
 struct Unk80058EA0_1FC;
 struct Unk8011C974;

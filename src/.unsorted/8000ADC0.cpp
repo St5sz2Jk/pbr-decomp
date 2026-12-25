@@ -21,106 +21,42 @@
 
 #include <string.h>
 
+Unk803930B8 *lbl_8063E950;
+Unk80392E10 *lbl_8063E954;
+Unk8039325C *lbl_8063E958;
+nw4r::snd::FxBase *lbl_8063E95C; // the effects of the three aux buses
+nw4r::snd::FxBase *lbl_8063E960;
+nw4r::snd::FxBase *lbl_8063E964;
+
 #include "common.hpp"
 
 // TODO Replace with proper imports
 
-extern f32 lbl_8063D318;
-extern f32 lbl_8063D31C;
-extern f32 lbl_8063D324;
-extern u8 lbl_8063D328;
-extern Unk8039325C *lbl_8063E958;
-extern Unk80392E10 *lbl_8063E954;
-extern f32 lbl_8063D320;
-extern nw4r::snd::FxBase *lbl_8063E95C;
-extern nw4r::snd::FxBase *lbl_8063E960;
-extern nw4r::snd::FxBase *lbl_8063E964;
-extern char lbl_804084E6[];
-extern char lbl_80408D04[];
-extern char lbl_80408D3C[];
-extern char lbl_80408D7D[];
-extern char lbl_80408DBE[];
-extern char lbl_80409170[];
-extern f32 lbl_80640698;
-extern char lbl_80407AE4[];
-extern char lbl_804088F0[];
-extern char lbl_8040933C[];
-extern Unk800217CC lbl_804086FC[];
-extern Unk800217CC lbl_80408914[];
-extern f32 lbl_80640678;
-extern char lbl_80409278[];
-extern char lbl_8040848E[];
-extern char lbl_804087B6[];
-extern char lbl_804087EB[];
-extern char lbl_8040662D[];
-extern char lbl_8040665A[];
-extern char lbl_804061BA[];
-extern char lbl_804062B4[];
-extern char lbl_804093EB[];
-extern char lbl_804093CD[];
-extern int lbl_8063E974;
-extern int lbl_8063E978;
-extern char lbl_80408750[];
-extern char lbl_80408786[];
-extern char lbl_804089BC[];
-extern char lbl_804089EA[];
-extern char lbl_8063D335[3];
-extern char lbl_8063D330[5];
-extern char lbl_804092D6[];
-extern Unk8000ADC0 lbl_803FB738;
-extern Unk803930B8 *lbl_8063E950;
 extern DataTableHeader lbl_8044E9B8;
 extern DataTableHeader lbl_8044EA30;
 extern DataTableHeader lbl_80458D98;
-extern char lbl_80407C3D[];
-extern char lbl_804066A5[];
-extern const f32 lbl_80640690;
-extern const f32 lbl_80640688;
 extern f32 lbl_8063D988;
-extern char lbl_804072A2[];
-extern char lbl_8040803A[];
-// TODO A table of strings read as lbl_80405FC0 + offset; split it with the .data of the unit.
-extern char lbl_80405FC0[];
-extern char lbl_80408A04[];
-extern char lbl_80408890[];
-extern char lbl_80408B2E[];
-extern char lbl_80408C47[];
-extern char lbl_80408C90[];
-extern char lbl_80408CC2[];
-extern char lbl_80407304[];
-extern char lbl_80408AB9[];
-extern char lbl_80406534[];
-extern char lbl_80406312[];
-extern char lbl_8040639E[];
-extern const f32 lbl_8064067C;
-extern char lbl_804072BB[];
-extern char lbl_80408422[];
-extern char lbl_8040844A[];
-extern char lbl_804067D4[];
-extern char lbl_804067F7[];
-extern char lbl_80407494[];
-extern char lbl_804074C2[];
-extern const f32 lbl_806406A0;
-extern char lbl_80406820[];
-extern char lbl_80406844[];
-extern char lbl_8040601C[];
-extern char lbl_804084BD[];
-extern char lbl_804082E1[];
-extern char lbl_804082B2[];
-extern char lbl_80409258[];
-extern char lbl_80406873[];
-extern char lbl_80406891[];
-extern char lbl_804068E0[];
-extern char lbl_804088C5[];
-extern char lbl_80408508[];
-extern char lbl_80408A51[];
+
+f32 lbl_8063D318 = 1.0f;
+f32 lbl_8063D31C = 1.0f;
+f32 lbl_8063D320 = 1.0f;
+f32 lbl_8063D324 = 1.0f;
+u8 lbl_8063D328[8] = {1}; // TODO only the first is used
+
+static const f32 lbl_80640678 = 1; // TODO Name
+
+Unk8063E970 *lbl_8063E970;
+int lbl_8063E974;
+int lbl_8063E978; // sound that fn_80024700 started
 
 #pragma optimize_for_size on
 #pragma dont_inline on
 
 // TODO Initialises the sound archive a with heap b and creates the three sound tables.
 void fn_8000ADC0(char *a, MEMHeapHandle b) {
-    Unk8000ADC0 buf = lbl_803FB738;
+    Unk8000ADC0 buf = {
+        {0x400000, 0x100000, 0x100000}
+    };
     GSsound::fn_80254460(a, b, 3, buf._0, 0);
     lbl_8063E950 = new Unk803930B8(&lbl_8044E9B8);
     lbl_8063E954 = new Unk80392E10(&lbl_8044EA30);
@@ -156,7 +92,7 @@ void fn_8000AEB0(u8 k) {
 
 // TODO Returns 0 when sound x has category 0x14 and lbl_8063D328 is clear, 1 otherwise.
 int fn_8000AFE0(int x) {
-    if (lbl_8063D328 == 0) {
+    if (lbl_8063D328[0] == 0) {
         switch (lbl_8063E954->fn_80393084(x)) {
             case 0x14: return 0;
         }
@@ -172,17 +108,17 @@ void fn_8000B030(int h, int a, int b, f32 f) {
     f32 v;
     idx = lbl_8063E954->fn_80393050(a);
     v = lbl_8063E958->fn_80393468(idx);
-    if ((f32)__fabs(v - lbl_80640678) > lbl_8064067C) {
+    if ((f32)__fabs(v - lbl_80640678) > 0.001f) {
         GSsound::fn_802544D0()->fn_80255684(h, v);
     }
     c = lbl_8063E958->fn_803934D0(idx);
     d = lbl_8063E958->fn_80393434(idx);
     v = lbl_8063E958->fn_8039349C(idx);
-    if (c && d != 0xff && v > lbl_8064067C) {
+    if (c && d != 0xff && v > 0.001f) {
         int o = fn_8000BBB4(idx);
         GSsound::fn_802544D0()->fn_8025565C(h, v, o);
     }
-    if ((f32)__fabs(lbl_80640678 - f) > lbl_8064067C) {
+    if ((f32)__fabs(lbl_80640678 - f) > 0.001f) {
         GSsound::fn_802544D0()->fn_80255628(h, b, f);
     }
 }
@@ -223,7 +159,7 @@ int fn_8000B210(int a, int b, f32 f) {
 
 // TODO Returns lbl_8063D328.
 BOOL fn_8000B2C8() {
-    return lbl_8063D328;
+    return lbl_8063D328[0];
 }
 
 // TODO Returns whether fn_802553B8 accepts sound x.
@@ -696,7 +632,7 @@ int fn_8000C378(Unk8063E970 *arg0) {
         case 1009: id = !fn_80162A90(0x39) ? 0x2c : 0x1bc; break;
     }
     if (id == 0xFFFFFFFF) {
-        fn_8000C52C(lbl_80405FC0);
+        fn_8000C52C("## CHECK ## FLAGID_ColosseumXX_WL is not found.\n");
         return 0;
     }
     return fn_80162A90(id);
@@ -793,7 +729,7 @@ int fn_8000C57C(Unk8063E970 *arg0) {
         return 0;
     }
     if (id == 0xFFFFFFFF) {
-        fn_8000C52C(lbl_8040601C);
+        fn_8000C52C("## CHECK ## FLAGID_ColosseumXX_second is not found.\n");
         return 0;
     }
     return fn_80162A90(id);
@@ -928,7 +864,6 @@ Unk80019380::~Unk80019380() {}
 
 // TODO Name: advances the queued battle messages ("PLAY BATTLE MSG", "SKIP BATTLE MSG") and ends the current sound
 void fn_8000CD70(Unk8063E970 *arg0) {
-    char *str = lbl_80405FC0;
     lbl_8063E974++;
     if (arg0->_1070.fn_80256E24() == 1 && arg0->_1070.fn_80256C34() == 0) {
         fn_80015234(arg0, 0);
@@ -952,19 +887,28 @@ void fn_8000CD70(Unk8063E970 *arg0) {
                     if (arg0->_1174[arg0->_2669] >= 0xe0 && arg0->_1174[arg0->_2669] <= 0x1b6) {
                         s16 number = lbl_8063E988->fn_8039394C(arg0->_1174[arg0->_2669]);
                         s8 kind = lbl_8063E988->fn_80393918(arg0->_1174[arg0->_2669]);
-                        fn_8000C52C(str + 0xbc, arg0->_2669, kind, number, arg0->_1174[arg0->_2669]);
+                        fn_8000C52C(
+                            "[Jikkyo] SKIP BATTLE MSG [%d] : %cb_%03d(%d) (timing is bad, already turn-end phase.)\n",
+                            arg0->_2669,
+                            kind,
+                            number,
+                            arg0->_1174[arg0->_2669]);
                         arg0->_2669++;
                     } else {
                         s16 number = lbl_8063E988->fn_8039394C(arg0->_1174[arg0->_2669]);
                         s8 kind = lbl_8063E988->fn_80393918(arg0->_1174[arg0->_2669]);
-                        fn_8000C52C(str + 0x113, arg0->_2669, kind, number, arg0->_1174[arg0->_2669]);
+                        fn_8000C52C("[Jikkyo] PLAY BATTLE MSG [%d] : %cb_%03d(%d)\n",
+                                    arg0->_2669,
+                                    kind,
+                                    number,
+                                    arg0->_1174[arg0->_2669]);
                         if (fn_80009838() == 1) {
-                            fn_8000C52C(str + 0x141);
+                            fn_8000C52C("[Jikkyo] SKIP BATTLE MSG (home button fade timing)\n");
                             arg0->_2669++;
                         } else {
                             arg0->_1268[arg0->_2669].fn_802568BC();
                             if (fn_80009838() == 1) {
-                                fn_8000C52C(str + 0x141);
+                                fn_8000C52C("[Jikkyo] SKIP BATTLE MSG (home button fade timing)\n");
                                 arg0->_1268[arg0->_2669].fn_80256BC0(5);
                             }
                         }
@@ -972,27 +916,39 @@ void fn_8000CD70(Unk8063E970 *arg0) {
                 } else if (actClient == client || client == 0xff) {
                     s16 number = lbl_8063E988->fn_8039394C(arg0->_1174[arg0->_2669]);
                     s8 kind = lbl_8063E988->fn_80393918(arg0->_1174[arg0->_2669]);
-                    fn_8000C52C(str + 0x113, arg0->_2669, kind, number, arg0->_1174[arg0->_2669]);
+                    fn_8000C52C("[Jikkyo] PLAY BATTLE MSG [%d] : %cb_%03d(%d)\n",
+                                arg0->_2669,
+                                kind,
+                                number,
+                                arg0->_1174[arg0->_2669]);
                     if (fn_80009838() == 1) {
-                        fn_8000C52C(str + 0x141);
+                        fn_8000C52C("[Jikkyo] SKIP BATTLE MSG (home button fade timing)\n");
                         arg0->_2669++;
                     } else {
                         arg0->_1268[arg0->_2669].fn_802568BC();
                         if (fn_80009838() == 1) {
-                            fn_8000C52C(str + 0x141);
+                            fn_8000C52C("[Jikkyo] SKIP BATTLE MSG (home button fade timing)\n");
                             arg0->_1268[arg0->_2669].fn_80256BC0(5);
                         }
                     }
                 } else {
                     s16 number = lbl_8063E988->fn_8039394C(arg0->_1174[arg0->_2669]);
                     s8 kind = lbl_8063E988->fn_80393918(arg0->_1174[arg0->_2669]);
-                    fn_8000C52C(str + 0x175, arg0->_2669, kind, number, arg0->_1174[arg0->_2669]);
+                    fn_8000C52C("[Jikkyo] SKIP BATTLE MSG [%d] : %cb_%03d(%d) (timing is bad)\n",
+                                arg0->_2669,
+                                kind,
+                                number,
+                                arg0->_1174[arg0->_2669]);
                     arg0->_2669++;
                 }
             } else if (arg0->_1174[arg0->_2669] < 0x1bb || arg0->_1174[arg0->_2669] > 0x1d4) {
                 s16 number = lbl_8063E988->fn_8039394C(arg0->_1174[arg0->_2669]);
                 s8 kind = lbl_8063E988->fn_80393918(arg0->_1174[arg0->_2669]);
-                fn_8000C52C(str + 0x1b3, arg0->_2669, kind, number, arg0->_1174[arg0->_2669]);
+                fn_8000C52C("[Jikkyo] BATTLE MSG [%d] is not loaded. : %cb_%03d(%d)\n",
+                            arg0->_2669,
+                            kind,
+                            number,
+                            arg0->_1174[arg0->_2669]);
                 arg0->_2669++;
             }
         }
@@ -1030,12 +986,13 @@ bool fn_8000D230(void *) {
 }
 
 // TODO Resets the object for state 1 and prints the heap sizes.
-void fn_8000D26C(Unk8063E970 *bp) {
-    char *str = lbl_80405FC0;
+void StartJikkyoPre(Unk8063E970 *bp) {
     if (bp->_0000) {
-        fn_8000C52C(str + 0x1fa, str + 0x1eb);
+        fn_8000C52C("[Jikkyo] Func : %s\n", __FUNCTION__);
         if (GSsound::fn_802544D0()->fn_80254B80(1) > 0x100 || GSsound::fn_802544D0()->fn_80254B80(2) > 0x100) {
-            fn_8000C52C(str + 0x20e, GSsound::fn_802544D0()->fn_80254B80(1), GSsound::fn_802544D0()->fn_80254B80(2));
+            fn_8000C52C("## WARNING ## Input Heap : %d, Battle Heap : %d\n",
+                        GSsound::fn_802544D0()->fn_80254B80(1),
+                        GSsound::fn_802544D0()->fn_80254B80(2));
         }
         bp->_9dae = 0;
         bp->_003c = 0;
@@ -1043,11 +1000,11 @@ void fn_8000D26C(Unk8063E970 *bp) {
         bp->_0048 = 0;
         bp->_005c = 0;
         bp->_0004 = 1;
-        fn_8000C52C(str + 0x23f,
+        fn_8000C52C("[Jikkyo] INPUT HEAP  : [Used]%d(KByte) [Free]%d(KByte) [All]%d(KByte)\n",
                     GSsound::fn_802544D0()->fn_80254B80(1) >> 10,
                     GSsound::fn_802544D0()->fn_80254C18(1) >> 10,
                     GSsound::fn_802544D0()->fn_80254B24(1) >> 10);
-        fn_8000C52C(str + 0x286,
+        fn_8000C52C("[Jikkyo] BATTLE HEAP : [Used]%d(KByte) [Free]%d(KByte) [All]%d(KByte)\n",
                     GSsound::fn_802544D0()->fn_80254B80(2) >> 10,
                     GSsound::fn_802544D0()->fn_80254C18(2) >> 10,
                     GSsound::fn_802544D0()->fn_80254B24(2) >> 10);
@@ -1055,11 +1012,10 @@ void fn_8000D26C(Unk8063E970 *bp) {
 }
 
 // TODO Resets the object for state 2.
-void fn_8000D3C4(Unk8063E970 *bp) {
-    char *str = lbl_80405FC0;
+void StartJikkyo(Unk8063E970 *bp) {
     if (bp->_0000) {
         Unk80035CB0 *x;
-        fn_8000C52C(str + 0x1fa, str + 0x2cd);
+        fn_8000C52C("[Jikkyo] Func : %s\n", __FUNCTION__);
         x = fn_80035D9C();
         if (x) {
             int v = fn_80035E58(x);
@@ -1067,7 +1023,7 @@ void fn_8000D3C4(Unk8063E970 *bp) {
             bp->_003e = !(u8)v ? 2 : 4;
             bp->_003f = fn_80035E68(x) == 2 ? 2 : 4;
         } else {
-            fn_8000C52C(str + 0x2d9);
+            fn_8000C52C("## ERROR ## StartJikkyo()\n");
         }
         bp->_0040 = 0;
         bp->_0044 = 0;
@@ -1141,9 +1097,9 @@ void fn_8000D3C4(Unk8063E970 *bp) {
 }
 
 // TODO Queues request 8, waits for the queue to empty and resets the object.
-void fn_8000D68C(Unk8063E970 *p) {
+void EndJikkyo(Unk8063E970 *p) {
     if (p->_0000) {
-        fn_8000C52C(lbl_804061BA, lbl_804062B4);
+        fn_8000C52C("[Jikkyo] Func : %s\n", __FUNCTION__);
         fn_8000D818(p, 8, 0, 0);
         while ((int)fn_8000D734(p) > 0) {
             GSthreadManager::sInstance->sleepCurrentThread();
@@ -1184,7 +1140,6 @@ void fn_8000D818(Unk8063E970 *p, int a, int b, int c) {
 
 // TODO Name: runs the requests queued by fn_8000D818, under the 0x9DC4 mutex, then packs the ones queued meanwhile
 void fn_8000D8AC(Unk8063E970 *arg0) {
-    char *str = lbl_80405FC0;
     int i;
     int j;
     int k;
@@ -1194,51 +1149,56 @@ void fn_8000D8AC(Unk8063E970 *arg0) {
         return;
     }
     for (i = 0; i < count; i++) {
-        switch (arg0->_000c[i]._0) {
+        Unk8000D818 *entry = &arg0->_000c[i];
+        switch (entry->_0) {
             case 1:
                 fn_8000DE70(arg0);
-                arg0->_000c[i]._0 = 0;
+                entry->_0 = 0;
                 arg0->_0008--;
                 break;
             case 2:
                 if (arg0->_1070.mCount == 0) {
-                    int id = arg0->_000c[i]._4;
-                    int side = arg0->_000c[i]._8 & 1;
-                    int value = (u32)arg0->_000c[i]._8 >> 16;
+                    int id = entry->_4;
+                    int side = entry->_8 & 1;
+                    int value = (u32)entry->_8 >> 16;
                     if (arg0->_1170 > 0 && fn_800241D4(arg0, id) == 1) {
                         s16 number = lbl_8063E988->fn_8039394C(id);
-                        fn_8000C52C(str + 0x2fe, (s8)lbl_8063E988->fn_80393918(id), number, id);
+                        fn_8000C52C(
+                            "[Jikkyo] SKIP POKEMON RETURN MSG %cb_%03d(%d). battle msg with poke sound is left.\n",
+                            (s8)lbl_8063E988->fn_80393918(id),
+                            number,
+                            id);
                     } else {
                         fn_800153A8(arg0, id, -1, side, value);
                         if (fn_80009838() == 1) {
-                            fn_8000C52C(str + 0x352);
+                            fn_8000C52C("[Jikkyo] SKIP INPUT MSG (home button fade timing)\n");
                             fn_80015234(arg0, 0);
                         } else {
                             if (arg0->_1070.fn_802568BC() == 1) {
-                                fn_8000C52C(str + 0x385, id);
+                                fn_8000C52C("[Jikkyo] INPUT MSG : %u (SoundMsg Id) Return Pokemon\n", id);
                             } else {
-                                fn_8000C52C(str + 0x3bb, id);
+                                fn_8000C52C("## ERROR ## Play SoundMsg Id : %u\n", id);
                             }
                             if (fn_80009838() == 1) {
-                                fn_8000C52C(str + 0x3de);
+                                fn_8000C52C("[Jikkyo] FADE OUT INPUT MSG (home button fade timing)\n");
                                 fn_80015234(arg0, 5);
                             }
                         }
                     }
                 } else {
-                    s16 number = lbl_8063E988->fn_8039394C(arg0->_000c[i]._4);
-                    s8 kind = lbl_8063E988->fn_80393918(arg0->_000c[i]._4);
-                    fn_8000C52C(str + 0x415, kind, number, arg0->_000c[i]._4);
+                    s16 number = lbl_8063E988->fn_8039394C(entry->_4);
+                    s8 kind = lbl_8063E988->fn_80393918(entry->_4);
+                    fn_8000C52C("[Jikkyo] SKIP REQUEST_RETURN_POKEMON %cb_%03d(%d)\n", kind, number, entry->_4);
                 }
-                arg0->_000c[i]._0 = 0;
+                entry->_0 = 0;
                 arg0->_0008--;
                 break;
             case 3:
                 if (arg0->_1070.mCount == 0 && fn_8000B720() == 0) {
-                    int species = arg0->_000c[i]._4;
+                    int species = entry->_4;
                     int sound = (s16)fn_80024C88(species, 2);
                     int value = (s16)fn_80024D04(species, 2);
-                    int prefix = arg0->_000c[i]._8;
+                    int prefix = entry->_8;
                     if (sound > 0 && value > 0) {
                         int sounds[2] = {sound, 0};
                         int values[2] = {value, 0};
@@ -1258,69 +1218,69 @@ void fn_8000D8AC(Unk8063E970 *arg0) {
                             arg0->_1070.fn_80256850(j, sounds[j], 0);
                         }
                         if (fn_80009838() == 1) {
-                            fn_8000C52C(str + 0x352);
+                            fn_8000C52C("[Jikkyo] SKIP INPUT MSG (home button fade timing)\n");
                             fn_80015234(arg0, 0);
                         } else {
                             if (arg0->_1070.fn_802568BC() == 1) {
-                                fn_8000C52C(str + 0x448);
+                                fn_8000C52C("[Jikkyo] INPUT MSG : JIKKYO_REQUEST_APPEAR_POKEMON\n");
                             } else {
-                                fn_8000C52C(str + 0x47c);
+                                fn_8000C52C("## ERROR ## Can't play JIKKYO_REQUEST_APPEAR_POKEMON\n");
                             }
                             if (fn_80009838() == 1) {
-                                fn_8000C52C(str + 0x3de);
+                                fn_8000C52C("[Jikkyo] FADE OUT INPUT MSG (home button fade timing)\n");
                                 fn_80015234(arg0, 5);
                             }
                         }
                     } else {
-                        fn_8000C52C(str + 0x4b2, species);
+                        fn_8000C52C("## ERROR ## pokemon sound message is empty. : %d (Pokemon ID)\n", species);
                     }
                 } else {
-                    fn_8000C52C(str + 0x4f1);
+                    fn_8000C52C("[Jikkyo] SKIP POKEMON APPEAR MSG. input msg is left.\n");
                 }
-                arg0->_000c[i]._0 = 0;
+                entry->_0 = 0;
                 arg0->_0008--;
                 break;
             case 4:
                 fn_80011514(arg0);
-                arg0->_000c[i]._0 = 0;
+                entry->_0 = 0;
                 arg0->_0008--;
                 break;
             case 5: {
-                fn_80016640(arg0, arg0->_000c[i]._4, 0, arg0->_000c[i]._8);
+                fn_80016640(arg0, entry->_4, 0, entry->_8);
                 int queued = arg0->_1170;
                 fn_8001FC94(arg0);
                 if (queued != arg0->_1170) {
                     arg0->_0054 = 3;
                 }
-                arg0->_000c[i]._0 = 0;
+                entry->_0 = 0;
                 arg0->_0008--;
                 break;
             }
             case 6: {
                 u8 start = arg0->_9a54;
-                fn_80016640(arg0, arg0->_000c[i]._4, 1, arg0->_000c[i]._8);
+                fn_80016640(arg0, entry->_4, 1, entry->_8);
                 int queued = arg0->_1170;
                 fn_8001FBDC(arg0, start);
                 if (queued != arg0->_1170) {
                     arg0->_0054 = 3;
                 }
-                arg0->_000c[i]._0 = 0;
+                entry->_0 = 0;
                 arg0->_0008--;
                 break;
             }
             case 7:
-                fn_8000E194(arg0, arg0->_000c[i]._4);
-                arg0->_000c[i]._0 = 0;
+                fn_8000E194(arg0, entry->_4);
+                entry->_0 = 0;
                 arg0->_0008--;
                 break;
             case 8:
                 fn_80015234(arg0, 0);
                 fn_80020D44(arg0);
-                arg0->_000c[i]._0 = 0;
+                entry->_0 = 0;
                 arg0->_0008--;
                 break;
             case 9:
-                arg0->_000c[i]._0 = 0;
+                entry->_0 = 0;
                 arg0->_0008--;
                 break;
             case 0: break;
@@ -1341,7 +1301,7 @@ void fn_8000D8AC(Unk8063E970 *arg0) {
                 }
             }
         }
-        fn_8000C52C(str + 0x527, count, arg0->_0008);
+        fn_8000C52C("[Jikkyo] Request Count : %d -> %d\n", count, arg0->_0008);
     }
 }
 
@@ -1363,10 +1323,10 @@ void fn_8000DEC4(Unk8063E970 *bp) {
         memset(bp->_9db8, 0, 4);
         for (i = 0; i < bp->_003f; i++) {
             for (j = 0; j < 6; j++) {
-                u16 v = fn_8000DFC4(bp, i, j, 5, 0);
+                u16 v = GetPokeParaGetSub(bp, i, j, 5, 0);
                 if (v != 0 && v != 0xffff) {
                     bp->_9db8[i]++;
-                    if ((u8)fn_8000DFC4(bp, i, j, 0x9f, 0)) {
+                    if ((u8)GetPokeParaGetSub(bp, i, j, 0x9f, 0)) {
                         found = 1;
                     }
                 }
@@ -1378,18 +1338,19 @@ void fn_8000DEC4(Unk8063E970 *bp) {
     }
 }
 
+// Named by its error text. Its texts come last in the file, like those of an inline function.
 // TODO Returns fn_803DAE64 for side a, entry b and value c, folding a for two sides.
-u32 fn_8000DFC4(Unk8063E970 *p, int a, u8 b, int c, void *d) {
+inline u32 GetPokeParaGetSub(Unk8063E970 *p, int a, u8 b, int c, void *d) {
     u8 m;
     if (b >= 7) {
-        fn_8000C52C(lbl_804093EB);
+        fn_8000C52C("## ERROR ## %d:clientNo %d:temochiNo %d:id (in GetPokeParaGetSub)\n");
     }
     m = p->_003f;
     if (m == 4) {
         return fn_803DAE64(a, b, c, d);
     }
     if (m != 2) {
-        fn_8000C52C(lbl_804093CD, m);
+        fn_8000C52C("trainer num (%d) is invalid.\n", m);
     }
     return fn_803DAE64(a & 1, b, c, d);
 }
@@ -1421,7 +1382,7 @@ void fn_8000E06C(Unk8063E970 *p) {
     p->_2670 = p->_266c;
     p->_9dad = p->_9dac;
     p->_9dac = 0;
-    fn_8000C52C(lbl_80406534, fn_8000BC2C(), fn_8000BC50());
+    fn_8000C52C("[Jikkyo] <sound play count> %d(All), %d(Jikkyo)\n", fn_8000BC2C(), fn_8000BC50());
     if (p->_9db7) {
         p->_9db7--;
     }
@@ -1440,12 +1401,12 @@ void fn_8000E194(Unk8063E970 *p, int x) {
     fn_80015608(p, r, a, b);
     if (p->_1070.mCount > 0) {
         if (fn_80009838() == 1) {
-            fn_8000C52C(lbl_80406312);
+            fn_8000C52C("[Jikkyo] SKIP INPUT MSG (home button fade timing)\n");
             fn_80015234(p, 0);
         } else {
             p->_1070.fn_802568BC();
             if (fn_80009838() == 1) {
-                fn_8000C52C(lbl_8040639E);
+                fn_8000C52C("[Jikkyo] FADE OUT INPUT MSG (home button fade timing)\n");
                 fn_80015234(p, 5);
             }
         }
@@ -1458,12 +1419,11 @@ void fn_8000E194(Unk8063E970 *p, int x) {
 
 // TODO Updates the 0x54 state of the object.
 void fn_8000E2C8(Unk8063E970 *p) {
-    char *str = lbl_80405FC0;
     switch (p->_0054) {
         case 1: {
             int t = fn_8016FA3C();
             if (p->_004c < t) {
-                fn_8000C52C(str + 0x5a5, t);
+                fn_8000C52C("[Jikkyo] ---- Parse Log ( turn : %d ) ----\n", t);
                 p->_106c = 0;
                 p->_106e = 1;
                 p->_106f = 0xff;
@@ -1473,7 +1433,11 @@ void fn_8000E2C8(Unk8063E970 *p) {
                     p->_9db6 = 1;
                     s16 a = lbl_8063E988->fn_8039394C(p->_1174[p->_2669]);
                     s8 b = lbl_8063E988->fn_80393918(p->_1174[p->_2669]);
-                    fn_8000C52C(str + 0x5d1, p->_2669, b, a, p->_1174[p->_2669]);
+                    fn_8000C52C("[Jikkyo] BATTLE MSG [%d] is playing but next turn start. %cb_%03d(%d)\n",
+                                p->_2669,
+                                b,
+                                a,
+                                p->_1174[p->_2669]);
                 }
                 fn_80020D44(p);
                 GSthreadManager::sInstance->sleepCurrentThread();
@@ -1481,7 +1445,7 @@ void fn_8000E2C8(Unk8063E970 *p) {
                 fn_80016580(p);
                 p->_0054 = 2;
                 if (p->_1170 == 0) {
-                    fn_8000C52C(str + 0x618);
+                    fn_8000C52C("[Jikkyo] (BATTLE MSG is empty.)\n");
                 }
             }
             break;
@@ -1495,7 +1459,7 @@ void fn_8000E2C8(Unk8063E970 *p) {
                     p->_2668 = 0;
                 }
             } else {
-                fn_8000C52C(str + 0x639);
+                fn_8000C52C("## ERROR ## BATTLE_MSG_REQUEST_LOAD but empty msg.\n");
                 p->_0054 = 4;
             }
             break;
@@ -1509,10 +1473,10 @@ void fn_8000E4A0(Unk8063E970 *arg0) {
     if (waiting > 3 && waiting < 0xff) {
         if (arg0->_003f == 4) {
             if (waiting > 0xf && waiting < 0xff) {
-                fn_8000C52C(lbl_8040662D);
+                fn_8000C52C("## WARNING ## menuClientNo (%d) is invalid.\n");
             }
         } else {
-            fn_8000C52C(lbl_8040662D);
+            fn_8000C52C("## WARNING ## menuClientNo (%d) is invalid.\n");
         }
     }
     if (arg0->_0050 > 0 && arg0->_0050 <= arg0->_004c) {
@@ -1591,7 +1555,7 @@ void fn_8000E4A0(Unk8063E970 *arg0) {
         }
         if (arg0->_106e == 0 && arg0->_106c >= limit && arg0->_0050 > fn_8016FA3C()) {
             if (arg0->_1070.fn_80256E24() == 1) {
-                fn_8000C52C(lbl_8040665A);
+                fn_8000C52C("## ERROR ## WAIT INPUT MSG will be setup, but INPUT MSG is still playing.\n");
             }
             fn_80015234(arg0, 0);
             GSthreadManager::sInstance->sleepCurrentThread();
@@ -1650,7 +1614,7 @@ void fn_8000E88C(Unk8063E970 *p) {
 u16 fn_8000EA70(Unk8063E970 *p, int x) {
     BattleSystem *battleSys = fn_803AC828();
     BattleContext *battleCtx = BattleSystem_GetBattleContext(battleSys);
-    return fn_8000DFC4(p, x, BattleContext_Get(battleSys, battleCtx, BATTLECTX_SELECTED_PARTY_SLOT, x), 5, 0);
+    return GetPokeParaGetSub(p, x, BattleContext_Get(battleSys, battleCtx, BATTLECTX_SELECTED_PARTY_SLOT, x), 5, 0);
 }
 
 // TODO Sets the per-side table entry k from value v.
@@ -1659,7 +1623,7 @@ void fn_8000EAE0(Unk8063E970 *p, u8 k, u16 v) {
     if (v != 0) {
         x = fn_80035D9C();
         if (v != fn_80036554(x, k, 0, 0)) {
-            fn_8000C52C(lbl_804066A5);
+            fn_8000C52C("## ERROR ## monsId is different in Change Pokemon.\n");
         }
         p->_2890[k] = v;
         p->_2898[k] = fn_80036E6C(x, k, 0);
@@ -1767,7 +1731,6 @@ void fn_8000EEBC(Unk8063E970 *p) {
 // each; the low byte of arg3 is the result (0 for a win, 2 for a draw) and its next byte holds flags; returns the
 // number of messages
 int fn_8000EEF4(Unk8063E970 *arg0, int *arg1, int *arg2, int arg3) {
-    char *str = lbl_80405FC0;
     int count = 0;
     Unk8011C974 *info = fn_8011C974();
     u8 bit27;
@@ -1804,7 +1767,7 @@ int fn_8000EEF4(Unk8063E970 *arg0, int *arg1, int *arg2, int arg3) {
         count++;
     }
     if (!fn_8000D230(arg0)) {
-        fn_8000C52C(str + 0x719);
+        fn_8000C52C("## ERROR ## Pokemon server cannot be accessed.\n");
         return count;
     }
     f32 ratios[4] = {0.0f};
@@ -1936,7 +1899,7 @@ int fn_8000EEF4(Unk8063E970 *arg0, int *arg1, int *arg2, int arg3) {
     u32 floor = lbl_8063F640->fn_8022683C();
     if (rule == 8 && bit27 == 0) {
         if (floor != 0x3EE) {
-            fn_8000C52C(str + 0x749);
+            fn_8000C52C("## ERROR ## floor ID in League Battle is invalid.\n");
         }
         fn_80010AF0(arg0, &count, arg1, arg2, result);
         return count;
@@ -2042,13 +2005,13 @@ int fn_8000EEF4(Unk8063E970 *arg0, int *arg1, int *arg2, int arg3) {
                                 count++;
                                 break;
 
-                            default: fn_8000C52C(str + 0x77C, info->_0145); break;
+                            default: fn_8000C52C("## ERROR ## %d:mastersBattleSet (0-7)\n", info->_0145); break;
                         }
                         break;
                     case 3:
                     case 0xB:
                     case 0xC: break;
-                    default:  fn_8000C52C(str + 0x7A3); break;
+                    default:  fn_8000C52C("BattleRule  : Unknown\n"); break;
                 }
                 return count;
             }
@@ -2149,21 +2112,21 @@ int fn_80010078(void *p, int *a, int *b, int *c, int k) {
     int n = q->_0018;
     for (i = 0; i < n - 1; i++) {
         if (i >= 10) {
-            fn_8000C52C(lbl_804067D4, n);
+            fn_8000C52C("## ERROR ## RoundNum (%d) is bad.\n", n);
             break;
         }
         switch (q->_0080[i]) {
             case 0:  (*a)++; break;
             case 1:  (*b)++; break;
             case 2:  (*c)++; break;
-            default: fn_8000C52C(lbl_804067F7, i + 1, q->_0080[i]); break;
+            default: fn_8000C52C("## ERROR ## Round %d : %d (0:W,1:L,2:D)\n", i + 1, q->_0080[i]); break;
         }
     }
     switch (k) {
         case 0:  (*a)++; break;
         case 1:  (*b)++; break;
         case 2:  (*c)++; break;
-        default: fn_8000C52C(lbl_804067F7, n, k); break;
+        default: fn_8000C52C("## ERROR ## Round %d : %d (0:W,1:L,2:D)\n", n, k); break;
     }
     if (*a == *b) {
         return 2;
@@ -2345,21 +2308,21 @@ int fn_80010968(void *p, int *a, int *b, int *c, int k) {
     int i;
     for (i = 0; i < n - 1; i++) {
         if (i >= 100) {
-            fn_8000C52C(lbl_80406820, n);
+            fn_8000C52C("## ERROR ## BattleNum (%d) is bad.\n", n);
             break;
         }
         switch (q->_001c[i]) {
             case 0:  (*a)++; break;
             case 1:  (*b)++; break;
             case 2:  (*c)++; break;
-            default: fn_8000C52C(lbl_80406844, n, q->_001c[i]); break;
+            default: fn_8000C52C("## ERROR ## BattleNum (%d) : %d (0:W,1:L,2:D)\n", n, q->_001c[i]); break;
         }
     }
     switch (k) {
         case 0:  (*a)++; break;
         case 1:  (*b)++; break;
         case 2:  (*c)++; break;
-        default: fn_8000C52C(lbl_80406844, n, q->_001c[i]); break;
+        default: fn_8000C52C("## ERROR ## BattleNum (%d) : %d (0:W,1:L,2:D)\n", n, q->_001c[i]); break;
     }
     if (*a == *b) {
         return 2;
@@ -2530,7 +2493,7 @@ int fn_80010AF0(Unk8063E970 *arg0, int *arg1, int *arg2, int *arg3, int arg4) {
                     arg2[*arg1] = 0x1ff;
                     (*arg1)++;
                 } else {
-                    fn_8000C52C(lbl_80406873, wins, losses, draws);
+                    fn_8000C52C("## CHECK ## W:%d, L:%d, D:%d\n", wins, losses, draws);
                 }
                 break;
         }
@@ -2545,7 +2508,11 @@ int fn_80010AF0(Unk8063E970 *arg0, int *arg1, int *arg2, int *arg3, int arg4) {
             }
         }
         if (order != 0xff && points != 0xff && highestPoints != 0xff) {
-            fn_8000C52C(lbl_80406891, order, points, lastPoints, highestPoints);
+            fn_8000C52C("[Jikkyo] LEAGUE %d:SelfOrder, %d:SelfWinPnt, %d:LastWinPnt, %d:OthersWinPntHi\n",
+                        order,
+                        points,
+                        lastPoints,
+                        highestPoints);
             if (order == 1) {
                 if (arg4 == 0 && points - lastPoints >= 0 &&
                     ((arg0->_003d == 0 && points - highestPoints >= 4) ||
@@ -2567,7 +2534,7 @@ int fn_80010AF0(Unk8063E970 *arg0, int *arg1, int *arg2, int *arg3, int arg4) {
 int fn_80011290(void *p, int *cnt, int *out, int *unused, int k) {
     Unk8011C974 *q = fn_8011C974();
     int l = fn_80162A90(0x38);
-    fn_8000C52C(lbl_804068E0, q->_0016, l, k);
+    fn_8000C52C("[Jikkyo] %d:BattleNum %d:RecordWinNum, %d:result(0:Win,1:Lose,2:Draw)\n", q->_0016, l, k);
     switch (k) {
         case 0: {
             u16 t = q->_0016;
@@ -2639,9 +2606,8 @@ static inline u32 pickFive(u32 first, u32 second, u32 third, u32 fourth, u32 fif
 // TODO Name: picks the opening messages from the rule, the place and the results so far, and plays them. The log string
 // at 0x967 is "AppearTrainerSoundMsg is called by not-introduce stage.".
 void fn_80011514(Unk8063E970 *arg0) {
-    char *str = lbl_80405FC0;
     if (arg0->_0004 != 1) {
-        fn_8000C52C(str + 0x967);
+        fn_8000C52C("## ERROR ## AppearTrainerSoundMsg is called by not-introduce stage.\n");
         return;
     }
     fn_80015234(arg0, 0);
@@ -2652,12 +2618,12 @@ void fn_80011514(Unk8063E970 *arg0) {
     int sounds[8] = {0};
     int map = info->_0010;
     if (map != lbl_8063F640->fn_8022683C()) {
-        fn_8000C52C(str + 0x9AC, map);
+        fn_8000C52C("[Jikkyo] MENU_BATTLE_ENTRY_DATA::MapNum(%d) is not set.\n", map);
     }
     if (info->_000c == 0) {
         u32 floor = lbl_8063F640->fn_8022683C();
         if (floor < 1000 || floor > 1009) {
-            fn_8000C52C(str + 0x9E5);
+            fn_8000C52C("## CHECK ## if only debug menu encount, ok.\n");
             return;
         }
         u8 rule = info->_0014;
@@ -2701,7 +2667,7 @@ void fn_80011514(Unk8063E970 *arg0) {
                             sounds[count] = (s16)fn_80024960(0x9);
                             count++;
                             break;
-                        default: fn_8000C52C(str + 0x77C, info->_0145); break;
+                        default: fn_8000C52C("## ERROR ## %d:mastersBattleSet (0-7)\n", info->_0145); break;
                     }
                     if (played == 0) {
                         switch (info->_0145) {
@@ -2737,16 +2703,16 @@ void fn_80011514(Unk8063E970 *arg0) {
                                 sounds[count] = (s16)fn_80024960((u8)fn_8000BCB0(0) == 0 ? 0x14 : 0x15);
                                 count++;
                                 break;
-                            default: fn_8000C52C(str + 0xA12); break;
+                            default: fn_8000C52C("## ERROR ## WinLose Flag is bad.\n"); break;
                         }
                     }
                 }
             } else {
-                fn_8000C52C(str + 0xA34);
+                fn_8000C52C("[Jikkyo] rule and floor is mismatch. MASTERS\n");
             }
         } else if (number == 1) {
             if (floor < 1000 || floor > 1009) {
-                fn_8000C52C(str + 0xA62);
+                fn_8000C52C("## ERROR ## battleType and floor is mismatch.\n");
             }
             switch (rule) {
                 case 0x0:
@@ -2754,7 +2720,7 @@ void fn_80011514(Unk8063E970 *arg0) {
                         sounds[count] = (s16)fn_80024960(0x18);
                         count++;
                     } else {
-                        fn_8000C52C(str + 0xA91);
+                        fn_8000C52C("[Jikkyo] rule and floor is mismatch. RENTAL\n");
                     }
                     break;
                 case 0x1:
@@ -2762,7 +2728,7 @@ void fn_80011514(Unk8063E970 *arg0) {
                         sounds[count] = (s16)fn_80024960(0x19);
                         count++;
                     } else {
-                        fn_8000C52C(str + 0xABE);
+                        fn_8000C52C("[Jikkyo] rule and floor is mismatch. TRADING\n");
                     }
                     break;
                 case 0x2:
@@ -2770,7 +2736,7 @@ void fn_80011514(Unk8063E970 *arg0) {
                         sounds[count] = (s16)fn_80024960(0x1A);
                         count++;
                     } else {
-                        fn_8000C52C(str + 0xAEC);
+                        fn_8000C52C("[Jikkyo] rule and floor is mismatch. PRIME\n");
                     }
                     break;
                 case 0x3:
@@ -2778,7 +2744,7 @@ void fn_80011514(Unk8063E970 *arg0) {
                         sounds[count] = (s16)fn_80024960(0x1B);
                         count++;
                     } else {
-                        fn_8000C52C(str + 0xB18);
+                        fn_8000C52C("[Jikkyo] rule and floor is mismatch. TEAM\n");
                     }
                     break;
                 case 0x4:
@@ -2786,7 +2752,7 @@ void fn_80011514(Unk8063E970 *arg0) {
                         sounds[count] = (s16)fn_80024960(0x1C);
                         count++;
                     } else {
-                        fn_8000C52C(str + 0xB43);
+                        fn_8000C52C("[Jikkyo] rule and floor is mismatch. FORTUNE\n");
                     }
                     break;
                 case 0x5:
@@ -2794,7 +2760,7 @@ void fn_80011514(Unk8063E970 *arg0) {
                         sounds[count] = (s16)fn_80024960(0x1D);
                         count++;
                     } else {
-                        fn_8000C52C(str + 0xB71);
+                        fn_8000C52C("[Jikkyo] rule and floor is mismatch. TOUNAMENT\n");
                     }
                     break;
                 case 0x6:
@@ -2802,7 +2768,7 @@ void fn_80011514(Unk8063E970 *arg0) {
                         sounds[count] = (s16)fn_80024960(0x1E);
                         count++;
                     } else {
-                        fn_8000C52C(str + 0xBA1);
+                        fn_8000C52C("[Jikkyo] rule and floor is mismatch. TOURNAMENT2\n");
                     }
                     break;
                 case 0x7:
@@ -2810,7 +2776,7 @@ void fn_80011514(Unk8063E970 *arg0) {
                         sounds[count] = (s16)fn_80024960(0x1F);
                         count++;
                     } else {
-                        fn_8000C52C(str + 0xBD3);
+                        fn_8000C52C("[Jikkyo] rule and floor is mismatch. EGG\n");
                     }
                     break;
                 case 0x8:
@@ -2818,7 +2784,7 @@ void fn_80011514(Unk8063E970 *arg0) {
                         sounds[count] = (s16)fn_80024960(0x20);
                         count++;
                     } else {
-                        fn_8000C52C(str + 0xBFD);
+                        fn_8000C52C("[Jikkyo] rule and floor is mismatch. LEAGUE\n");
                     }
                     break;
                 case 0x9:
@@ -2826,7 +2792,7 @@ void fn_80011514(Unk8063E970 *arg0) {
                         sounds[count] = (s16)fn_80024960(0x21);
                         count++;
                     } else {
-                        fn_8000C52C(str + 0xC2A);
+                        fn_8000C52C("[Jikkyo] rule and floor is mismatch. SELECTION\n");
                     }
                     break;
                 case 0xa:
@@ -2834,7 +2800,7 @@ void fn_80011514(Unk8063E970 *arg0) {
                         sounds[count] = (s16)fn_80024960(0x22);
                         count++;
                     } else {
-                        fn_8000C52C(str + 0xC5A);
+                        fn_8000C52C("[Jikkyo] rule and floor is mismatch. LEGACY\n");
                     }
                     break;
                 case 0xb:
@@ -2847,7 +2813,7 @@ void fn_80011514(Unk8063E970 *arg0) {
                             count++;
                         }
                     } else {
-                        fn_8000C52C(str + 0xC87);
+                        fn_8000C52C("[Jikkyo] rule and floor is mismatch. SURVIVAL\n");
                     }
                     break;
                 case 0xc:
@@ -2855,11 +2821,11 @@ void fn_80011514(Unk8063E970 *arg0) {
                         sounds[count] = (s16)fn_80024960(0x26);
                         count++;
                     } else {
-                        fn_8000C52C(str + 0xCB6);
+                        fn_8000C52C("[Jikkyo] rule and floor is mismatch. GRANDPRIX\n");
                     }
                     break;
                 case 0xd: break;
-                default:  fn_8000C52C(str + 0xCE6); break;
+                default:  fn_8000C52C("## ERROR ## Unknown Colosseum\n"); break;
             }
             if (played == 0) {
                 switch (rule) {
@@ -2881,7 +2847,7 @@ void fn_80011514(Unk8063E970 *arg0) {
                                                      (s16)fn_80024960(0x28));
                             count++;
                         } else {
-                            fn_8000C52C(str + 0xB18);
+                            fn_8000C52C("[Jikkyo] rule and floor is mismatch. TEAM\n");
                         }
                         break;
                     case 0x4:
@@ -2893,7 +2859,7 @@ void fn_80011514(Unk8063E970 *arg0) {
                                                         (s16)fn_80024960(0x29));
                             count++;
                         } else {
-                            fn_8000C52C(str + 0xB43);
+                            fn_8000C52C("[Jikkyo] rule and floor is mismatch. FORTUNE\n");
                         }
                         break;
                     case 0x5:
@@ -2905,7 +2871,7 @@ void fn_80011514(Unk8063E970 *arg0) {
                                                         (s16)fn_80024960(0x2A));
                             count++;
                         } else {
-                            fn_8000C52C(str + 0xD05);
+                            fn_8000C52C("[Jikkyo] rule and floor is mismatch. TOURNAMENT\n");
                         }
                         break;
                     case 0x6:
@@ -2917,7 +2883,7 @@ void fn_80011514(Unk8063E970 *arg0) {
                                                         (s16)fn_80024960(0x2B));
                             count++;
                         } else {
-                            fn_8000C52C(str + 0xBA1);
+                            fn_8000C52C("[Jikkyo] rule and floor is mismatch. TOURNAMENT2\n");
                         }
                         break;
                     case 0x8:
@@ -2929,7 +2895,7 @@ void fn_80011514(Unk8063E970 *arg0) {
                                                         (s16)fn_80024960(0x2C));
                             count++;
                         } else {
-                            fn_8000C52C(str + 0xBFD);
+                            fn_8000C52C("[Jikkyo] rule and floor is mismatch. LEAGUE\n");
                         }
                         break;
                     case 0x9:
@@ -2941,7 +2907,7 @@ void fn_80011514(Unk8063E970 *arg0) {
                                                         (s16)fn_80024960(0x2D));
                             count++;
                         } else {
-                            fn_8000C52C(str + 0xC2A);
+                            fn_8000C52C("[Jikkyo] rule and floor is mismatch. SELECTION\n");
                         }
                         break;
                     case 0xa:
@@ -2953,7 +2919,7 @@ void fn_80011514(Unk8063E970 *arg0) {
                                                         (s16)fn_80024960(0x2E));
                             count++;
                         } else {
-                            fn_8000C52C(str + 0xC2A);
+                            fn_8000C52C("[Jikkyo] rule and floor is mismatch. SELECTION\n");
                         }
                         break;
                     case 0xb:
@@ -2966,12 +2932,12 @@ void fn_80011514(Unk8063E970 *arg0) {
                                                         (s16)fn_80024960(other));
                             count++;
                         } else {
-                            fn_8000C52C(str + 0xC87);
+                            fn_8000C52C("[Jikkyo] rule and floor is mismatch. SURVIVAL\n");
                         }
                         break;
                     case 0xc:
                     case 0xd: break;
-                    default:  fn_8000C52C(str + 0xCE6); break;
+                    default:  fn_8000C52C("## ERROR ## Unknown Colosseum\n"); break;
                 }
             } else if (last == 1) {
                 switch (rule) {
@@ -2996,7 +2962,7 @@ void fn_80011514(Unk8063E970 *arg0) {
                     case 0xb:
                     case 0xc:
                     case 0xd: break;
-                    default:  fn_8000C52C(str + 0xCE6); break;
+                    default:  fn_8000C52C("## ERROR ## Unknown Colosseum\n"); break;
                 }
             } else if (last == 2) {
                 switch (rule) {
@@ -3023,10 +2989,10 @@ void fn_80011514(Unk8063E970 *arg0) {
                     case 0xb:
                     case 0xc:
                     case 0xd: break;
-                    default:  fn_8000C52C(str + 0xCE6); break;
+                    default:  fn_8000C52C("## ERROR ## Unknown Colosseum\n"); break;
                 }
             } else {
-                fn_8000C52C(str + 0xA12);
+                fn_8000C52C("## ERROR ## WinLose Flag is bad.\n");
             }
         } else if (rule == 0xB) {
             if (number % 10 == 0) {
@@ -3075,7 +3041,11 @@ void fn_80011514(Unk8063E970 *arg0) {
                     }
                 }
                 if (order != 0xff && points != 0xff && highestPoints != 0xff) {
-                    fn_8000C52C(str + 0x8D1, order, points, lastPoints, highestPoints);
+                    fn_8000C52C("[Jikkyo] LEAGUE %d:SelfOrder, %d:SelfWinPnt, %d:LastWinPnt, %d:OthersWinPntHi\n",
+                                order,
+                                points,
+                                lastPoints,
+                                highestPoints);
                     if ((arg0->_003d == 0 && points - highestPoints >= 4 && points - lastPoints >= 4) ||
                         (arg0->_003d == 1 && points - highestPoints >= 5 && points - lastPoints >= 5)) {
                         sounds[count] = (s16)fn_80024960(0x54);
@@ -3124,7 +3094,7 @@ void fn_80011514(Unk8063E970 *arg0) {
             sounds[count] = (s16)fn_80024960(0x4A);
             count++;
         } else {
-            fn_8000C52C(str + 0xD36);
+            fn_8000C52C("## WARNING ## ba120 floorID is mismatch.\n");
         }
     }
     if (count == 0 && info->_0014 == 5 && info->_0000_26_25 == 2) {
@@ -3135,20 +3105,20 @@ void fn_80011514(Unk8063E970 *arg0) {
     }
     if (count > 0) {
         fn_80015740(arg0, count, sounds);
-        fn_8000C52C(str + 0xD60, sounds[0]);
+        fn_8000C52C("[Jikkyo] OPENING MESSAGE : %d(SoundDataID)\n", sounds[0]);
         arg0->_003c |= 1;
         if (fn_80009838() == 1) {
-            fn_8000C52C(str + 0x352);
+            fn_8000C52C("[Jikkyo] SKIP INPUT MSG (home button fade timing)\n");
             fn_80015234(arg0, 0);
         } else {
             arg0->_1070.fn_802568BC();
             if (fn_80009838() == 1) {
-                fn_8000C52C(str + 0x3DE);
+                fn_8000C52C("[Jikkyo] FADE OUT INPUT MSG (home button fade timing)\n");
                 fn_80015234(arg0, 5);
             }
         }
     } else {
-        fn_8000C52C(str + 0xD8C);
+        fn_8000C52C("[Jikkyo] (OPENING MESSAGE is empty.)\n");
     }
 }
 #pragma pop
@@ -3171,7 +3141,6 @@ u32 fn_80012908(void *p, u32 a, u32 b, u32 c, u32 d) {
 // TODO Name: picks the second opening message (0xBE to 0xC1, 0x249 to 0x25D, or one built from the names of the
 // species) and plays it
 void fn_8001297C(Unk8063E970 *arg0) {
-    char *str = lbl_80405FC0;
     Unk8011C974 *info = fn_8011C974();
     int sounds[8];
     int groups[8];
@@ -3185,7 +3154,7 @@ void fn_8001297C(Unk8063E970 *arg0) {
             case 3:  fn_8001585C(arg0, 0xBF, sounds, groups, &count, 8); break;
             case 4:  fn_8001585C(arg0, 0xC0, sounds, groups, &count, 8); break;
             case 5:  fn_8001585C(arg0, 0xC1, sounds, groups, &count, 8); break;
-            default: fn_8000C52C(str + 0xE44, info->_0018); break;
+            default: fn_8000C52C("## ERROR ## round num (%d) is invalid.\n", info->_0018); break;
         }
     }
     fn_800137EC(arg0, party);
@@ -3399,14 +3368,14 @@ void fn_8001297C(Unk8063E970 *arg0) {
             if (fn_8000FECC(100) < 40) {
                 u16 hp = fn_8001370C(arg0, 0);
                 u16 maxHp = fn_8001377C(arg0, 0);
-                fn_8000C52C(str + 0xE6C, hp, maxHp);
+                fn_8000C52C("[Jikkyo] client0 HP:%u MaxHP:%u\n", hp, maxHp);
                 if (hp >= maxHp * 9 / 10) {
                     if (arg0->_003d == 0) {
                         fn_8001585C(arg0, 0x24D, sounds, groups, &count, 8);
                     } else {
                         hp = fn_8001370C(arg0, 2);
                         maxHp = fn_8001377C(arg0, 2);
-                        fn_8000C52C(str + 0xE8D, hp, maxHp);
+                        fn_8000C52C("[Jikkyo] client2 HP:%u MaxHP:%u\n", hp, maxHp);
                         if (hp >= maxHp * 9 / 10) {
                             fn_8001585C(arg0, 0x24D, sounds, groups, &count, 8);
                         }
@@ -3440,19 +3409,19 @@ void fn_8001297C(Unk8063E970 *arg0) {
                 fn_8000CD70(arg0);
             }
         }
-        fn_8000C52C(str + 0xEAE, sounds[0]);
+        fn_8000C52C("[Jikkyo] OPENING MESSAGE 2 : %d(SoundDataID)\n", sounds[0]);
         if (fn_80009838() == 1) {
-            fn_8000C52C(str + 0x352);
+            fn_8000C52C("[Jikkyo] SKIP INPUT MSG (home button fade timing)\n");
             fn_80015234(arg0, 0);
         } else {
             arg0->_1070.fn_802568BC();
             if (fn_80009838() == 1) {
-                fn_8000C52C(str + 0x3DE);
+                fn_8000C52C("[Jikkyo] FADE OUT INPUT MSG (home button fade timing)\n");
                 fn_80015234(arg0, 5);
             }
         }
     } else {
-        fn_8000C52C(str + 0xEDC);
+        fn_8000C52C("[Jikkyo] (OPENING MESSAGE 2 is empty.)\n");
     }
 }
 
@@ -3460,14 +3429,14 @@ void fn_8001297C(Unk8063E970 *arg0) {
 u16 fn_8001370C(Unk8063E970 *p, int x) {
     BattleSystem *battleSys = fn_803AC828();
     BattleContext *battleCtx = BattleSystem_GetBattleContext(battleSys);
-    return fn_8000DFC4(p, x, BattleContext_Get(battleSys, battleCtx, BATTLECTX_SELECTED_PARTY_SLOT, x), 0xa2, 0);
+    return GetPokeParaGetSub(p, x, BattleContext_Get(battleSys, battleCtx, BATTLECTX_SELECTED_PARTY_SLOT, x), 0xa2, 0);
 }
 
 // TODO Returns the 0xA3 value of entry x.
 u16 fn_8001377C(Unk8063E970 *p, int x) {
     BattleSystem *battleSys = fn_803AC828();
     BattleContext *battleCtx = BattleSystem_GetBattleContext(battleSys);
-    return fn_8000DFC4(p, x, BattleContext_Get(battleSys, battleCtx, BATTLECTX_SELECTED_PARTY_SLOT, x), 0xa3, 0);
+    return GetPokeParaGetSub(p, x, BattleContext_Get(battleSys, battleCtx, BATTLECTX_SELECTED_PARTY_SLOT, x), 0xa3, 0);
 }
 
 // TODO Fills out with the values of each entry.
@@ -3488,7 +3457,7 @@ void fn_800137EC(Unk8063E970 *p, Unk800137EC *out) {
         }
         o->_0 = v;
         battleSys = fn_803AC828();
-        o->_2 = fn_8000DFC4(
+        o->_2 = GetPokeParaGetSub(
             p,
             i,
             BattleContext_Get(battleSys, BattleSystem_GetBattleContext(battleSys), BATTLECTX_SELECTED_PARTY_SLOT, i),
@@ -3503,7 +3472,6 @@ void fn_800137EC(Unk8063E970 *p, Unk800137EC *out) {
 
 // TODO Picks a message id from the state kept in arg0 and plays it. Called by fn_8000E4A0.
 void fn_800138FC(Unk8063E970 *arg0) {
-    char *str = lbl_80405FC0;
     Unk8000EC58 *record;
     int mask10;
     int mask20;
@@ -3536,7 +3504,7 @@ void fn_800138FC(Unk8063E970 *arg0) {
     }
     if (arg0->_1070.fn_80256E24() == 1) {
         fn_80020D44(arg0);
-        fn_8000C52C(str + 0xfec);
+        fn_8000C52C("[Jikkyo] INPUT MSG is still playing.\n");
     }
     fn_80015234(arg0, 0);
     info = fn_8011C974();
@@ -3550,7 +3518,7 @@ void fn_800138FC(Unk8063E970 *arg0) {
     memcpy(flags, arg0->_282c, sizeof(flags));
     memcpy(words, arg0->_2834, sizeof(words));
     memcpy(ratios, arg0->_284c, sizeof(ratios));
-    fn_8000C52C(str + 0x1012, first, second);
+    fn_8000C52C("[Jikkyo] <alive> BLUE : RED = %d : %d\n", first, second);
     gap = first - second;
     if (gap < 0) {
         gap = -gap;
@@ -3785,7 +3753,7 @@ void fn_800138FC(Unk8063E970 *arg0) {
                         if (value >= 1 && value <= 0x1ed) {
                             id = fn_8000FECC(100) < 50 ? 0x2f : 0x30;
                         } else {
-                            fn_8000C52C(str + 0x1039, value);
+                            fn_8000C52C("## ERROR ## monsNo (%d) is invalid. (sb_340/340a)\n", value);
                         }
                     }
                 }
@@ -3823,7 +3791,7 @@ void fn_800138FC(Unk8063E970 *arg0) {
                         if (value >= 1 && value <= 0x1ed) {
                             id = 0x34;
                         } else {
-                            fn_8000C52C(str + 0x106c, value);
+                            fn_8000C52C("## ERROR ## monsNo (%d) is invalid. (sb_380)\n", value);
                         }
                     }
                 }
@@ -3838,7 +3806,7 @@ void fn_800138FC(Unk8063E970 *arg0) {
                         if (value >= 1 && value <= 0x1ed) {
                             id = 0x34;
                         } else {
-                            fn_8000C52C(str + 0x106c, value);
+                            fn_8000C52C("## ERROR ## monsNo (%d) is invalid. (sb_380)\n", value);
                         }
                     }
                 }
@@ -3878,7 +3846,7 @@ void fn_800138FC(Unk8063E970 *arg0) {
                 continue;
             }
             if (i != entry->_1d) {
-                fn_8000C52C(str + 0x109a, i, entry->_1d);
+                fn_8000C52C("## WARNING ## clientNo - actClientNo : %d - %d\n", i, entry->_1d);
                 continue;
             }
             if (entry->_30 != arg0->_2898[i] || entry->_30 > 5) {
@@ -3913,14 +3881,14 @@ void fn_800138FC(Unk8063E970 *arg0) {
                                         if (value >= 1 && value <= 0x1ed) {
                                             id = 0x3b;
                                         } else {
-                                            fn_8000C52C(str + 0x10ca, value);
+                                            fn_8000C52C("## ERROR ## monsNo (%d) is invalid. (sb_421)\n", value);
                                         }
                                     } else if (record->_00 <= 3) {
                                         value = ids[record->_00];
                                         if (value >= 1 && value <= 0x1ed) {
                                             id = 0x3a;
                                         } else {
-                                            fn_8000C52C(str + 0x10f8, value);
+                                            fn_8000C52C("## ERROR ## monsNo (%d) is invalid. (sb_420)\n", value);
                                         }
                                     }
                                     break;
@@ -3940,7 +3908,7 @@ void fn_800138FC(Unk8063E970 *arg0) {
                                         if (value >= 1 && value <= 0x1ed) {
                                             id = 0x3c;
                                         } else {
-                                            fn_8000C52C(str + 0x1126, value);
+                                            fn_8000C52C("## ERROR ## monsNo (%d) is invalid. (sb_430)\n", value);
                                         }
                                     }
                                     break;
@@ -3955,7 +3923,7 @@ void fn_800138FC(Unk8063E970 *arg0) {
                                         if (value >= 1 && value <= 0x1ed) {
                                             id = 0x3d;
                                         } else {
-                                            fn_8000C52C(str + 0x1154, value);
+                                            fn_8000C52C("## ERROR ## monsNo (%d) is invalid. (sb_440)\n", value);
                                         }
                                     }
                                     break;
@@ -4077,25 +4045,25 @@ void fn_800138FC(Unk8063E970 *arg0) {
         fn_8000CD70(arg0);
         fn_800153A8(arg0, id, out, side, value);
         if (arg0->_005c == 0) {
-            fn_8000C52C(str + 0x1182, id);
+            fn_8000C52C("## WARNING ## SKIP INPUT MSG : %u (not command input phase)\n", id);
             fn_80015234(arg0, 0);
             return;
         }
         if (fn_80009838() == 1) {
-            fn_8000C52C(str + 0x352);
+            fn_8000C52C("[Jikkyo] SKIP INPUT MSG (home button fade timing)\n");
             fn_80015234(arg0, 0);
         } else {
             if (arg0->_1070.fn_802568BC() != 1) {
-                fn_8000C52C(str + 0x11bf, id);
+                fn_8000C52C("## ERROR ## Can't play SoundMsg ID : %u\n", id);
             }
             if (fn_80009838() == 1) {
-                fn_8000C52C(str + 0x3de);
+                fn_8000C52C("[Jikkyo] FADE OUT INPUT MSG (home button fade timing)\n");
                 fn_80015234(arg0, 5);
             }
             fn_800241A8(arg0, id, 0);
         }
     } else {
-        fn_8000C52C(str + 0x11e8);
+        fn_8000C52C("[Jikkyo] (INPUT MSG is empty.)\n");
     }
     arg0->_280e = id;
 }
@@ -4114,7 +4082,6 @@ u32 fn_80014E88(void *p, u32 a, u32 b, u32 c) {
 
 // TODO Picks a message for step k and plays it.
 void fn_80014EE8(Unk8063E970 *p, int k, u32 flag) {
-    char *str = lbl_80405FC0;
     int id;
     int out;
     if (p->_004c == 0) {
@@ -4145,22 +4112,22 @@ void fn_80014EE8(Unk8063E970 *p, int k, u32 flag) {
     if (id) {
         fn_800153A8(p, id, out, k, 0);
         if (fn_80009838() == 1) {
-            fn_8000C52C(str + 0x352);
+            fn_8000C52C("[Jikkyo] SKIP INPUT MSG (home button fade timing)\n");
             fn_80015234(p, 0);
         } else {
             if (p->_1070.fn_802568BC() == 1) {
-                fn_8000C52C(str + 0x1250, id);
+                fn_8000C52C("[Jikkyo] Play Wait Input Sound Message : %u (SoundMsg Id)\n", id);
             } else {
-                fn_8000C52C(str + 0x128b, id);
+                fn_8000C52C("[Jikkyo] #### FAILURE #### Play SoundMsg Id : %u\n", id);
             }
             if (fn_80009838() == 1) {
-                fn_8000C52C(str + 0x3de);
+                fn_8000C52C("[Jikkyo] FADE OUT INPUT MSG (home button fade timing)\n");
                 fn_80015234(p, 5);
             }
             fn_800241A8(p, id, 0);
         }
     } else {
-        fn_8000C52C(str + 0x12bd);
+        fn_8000C52C("[Jikkyo] (WAIT INPUT MSG is empty.)\n");
     }
     p->_2810 = id;
 }
@@ -4216,8 +4183,8 @@ void fn_80015234(Unk8063E970 *p, int x) {
             i = 0;
             while (fn_8000B720() == 1) {
                 if (fn_80009838() != 1) {
-                    if (!(i++ < (int)(lbl_80640688 + lbl_80640690 * lbl_8063D988))) {
-                        fn_8000C52C(lbl_804072A2);
+                    if (!(i++ < (int)(0.5f + 600.0f * lbl_8063D988))) {
+                        fn_8000C52C("playing wait count error");
                         break;
                     }
                 }
@@ -4228,8 +4195,8 @@ void fn_80015234(Unk8063E970 *p, int x) {
         i = 0;
         while (p->_1070.fn_80256E24() == 1) {
             if (fn_80009838() != 1) {
-                if (!(i++ < (int)(lbl_80640688 + lbl_80640690 * lbl_8063D988))) {
-                    fn_8000C52C(lbl_804072A2);
+                if (!(i++ < (int)(0.5f + 600.0f * lbl_8063D988))) {
+                    fn_8000C52C("playing wait count error");
                     break;
                 }
             }
@@ -4256,10 +4223,10 @@ void fn_800153A8(Unk8063E970 *p, int n, int c, int x, int y) {
     {
         if (p->_1070.mCount) {
             if (p->_1070.fn_80256E24() == 1) {
-                fn_8000C52C(lbl_804072BB);
+                fn_8000C52C("## ERROR ## input sound list is now playing. but next request is coming\n");
             } else {
                 fn_80015234(p, 0);
-                fn_8000C52C(lbl_804072BB);
+                fn_8000C52C("## ERROR ## input sound list is now playing. but next request is coming\n");
             }
         }
         m = fn_80024AEC(n);
@@ -4326,10 +4293,10 @@ void fn_80015608(Unk8063E970 *p, int n, int *a, int *b) {
     }
     if (p->_1070.mCount) {
         if (p->_1070.fn_80256E24() == 1) {
-            fn_8000C52C(lbl_804072BB);
+            fn_8000C52C("## ERROR ## input sound list is now playing. but next request is coming\n");
         } else {
             fn_80015234(p, 0);
-            fn_8000C52C(lbl_804072BB);
+            fn_8000C52C("## ERROR ## input sound list is now playing. but next request is coming\n");
         }
     }
     cnt = 0;
@@ -4384,7 +4351,7 @@ void fn_8001585C(Unk8063E970 *p, int n, int *a, int *b, int *cnt, u32 max) {
         return;
     }
     s16 v = lbl_8063E988->fn_8039394C(n);
-    fn_8000C52C(lbl_80407304, (s8)lbl_8063E988->fn_80393918(n), v);
+    fn_8000C52C("[Jikkyo] INTRO MESSAGE : %bb_%03d(%d)\n", (s8)lbl_8063E988->fn_80393918(n), v);
     c = fn_80024AEC(n);
     if (*cnt + c > max) {
         return;
@@ -4400,7 +4367,6 @@ void fn_8001585C(Unk8063E970 *p, int n, int *a, int *b, int *cnt, u32 max) {
 
 // TODO Name: picks the sound of commentary arg1 (0x4A43 to 0x4A5A) and fills arg4 and arg5 from it
 int fn_80015968(void *arg0, int arg1, int arg2, int arg3, int *arg4, int *arg5) {
-    char *str = lbl_80405FC0;
     *arg4 = 0;
     switch (arg1) {
         case 0x4a43:
@@ -4411,7 +4377,7 @@ int fn_80015968(void *arg0, int arg1, int arg2, int arg3, int *arg4, int *arg5) 
             } else {
                 *arg4 = 0;
                 *arg5 = 0;
-                fn_8000C52C(str + 0x136b, arg3);
+                fn_8000C52C("## ERROR ## monsNo (%d) is invalid. (9011)\n", arg3);
             }
             break;
         case 0x4a44:
@@ -4422,7 +4388,7 @@ int fn_80015968(void *arg0, int arg1, int arg2, int arg3, int *arg4, int *arg5) 
             } else {
                 *arg4 = 0;
                 *arg5 = 0;
-                fn_8000C52C(str + 0x1397, arg3);
+                fn_8000C52C("## ERROR ## monsNo (%d) is invalid. (9012)\n", arg3);
             }
             break;
         case 0x4a45:
@@ -4433,7 +4399,7 @@ int fn_80015968(void *arg0, int arg1, int arg2, int arg3, int *arg4, int *arg5) 
             } else {
                 *arg4 = 0;
                 *arg5 = 0;
-                fn_8000C52C(str + 0x13c3, arg3);
+                fn_8000C52C("## ERROR ## monsNo (%d) is invalid. (9013)\n", arg3);
             }
             break;
         case 0x4a46:
@@ -4444,7 +4410,7 @@ int fn_80015968(void *arg0, int arg1, int arg2, int arg3, int *arg4, int *arg5) 
             } else {
                 *arg4 = 0;
                 *arg5 = 0;
-                fn_8000C52C(str + 0x13ef, arg3);
+                fn_8000C52C("## ERROR ## monsNo (%d) is invalid. (9014)\n", arg3);
             }
             break;
         case 0x4a47:
@@ -4455,7 +4421,7 @@ int fn_80015968(void *arg0, int arg1, int arg2, int arg3, int *arg4, int *arg5) 
             } else {
                 *arg4 = 0;
                 *arg5 = 0;
-                fn_8000C52C(str + 0x141b, arg3);
+                fn_8000C52C("## ERROR ## monsNo (%d) is invalid. (9015)\n", arg3);
             }
             break;
         case 0x4a4d: arg1 = (s16)fn_80024960(0x5c); break;
@@ -4479,7 +4445,7 @@ int fn_80015968(void *arg0, int arg1, int arg2, int arg3, int *arg4, int *arg5) 
             *arg4 = fn_8000BC78(arg1);
             *arg5 = fn_8000BCA4(arg1);
             break;
-        default: fn_8000C52C(str + 0x1447, arg1); break;
+        default: fn_8000C52C("## ERROR ## sound id (%d) is under 19000.\n", arg1); break;
     }
     if (*arg4 == 0) {
         arg1 = (s16)fn_80024960(0x5c);
@@ -4493,20 +4459,20 @@ int fn_80015968(void *arg0, int arg1, int arg2, int arg3, int *arg4, int *arg5) 
 void fn_80015D38(Unk8063E970 *p) {
     if (p->_0058 == 0 && p->_281f[0] + p->_281f[1] > 0) {
         p->_0058 = 1;
-        fn_8000C52C(lbl_80407494);
+        fn_8000C52C("[Jikkyo] Battle Situation : to middle stage.\n");
     }
     if (p->_0058 <= 1 && p->_004c >= 3) {
         if (p->_003d == 0) {
             if (p->_285c[0] == 1 || p->_285c[1] == 1) {
                 p->_0058 = 2;
-                fn_8000C52C(lbl_804074C2);
+                fn_8000C52C("[Jikkyo] Battle Situation : to closing stage.\n");
             }
         } else {
             f32 x = p->_2844[0] + p->_2844[2];
             f32 y = p->_2844[1] + p->_2844[3];
-            if ((p->_285c[0] <= 2 && x < lbl_806406A0) || (p->_285c[1] <= 2 && y < lbl_806406A0)) {
+            if ((p->_285c[0] <= 2 && x < 100.0f) || (p->_285c[1] <= 2 && y < 100.0f)) {
                 p->_0058 = 2;
-                fn_8000C52C(lbl_804074C2);
+                fn_8000C52C("[Jikkyo] Battle Situation : to closing stage.\n");
             }
         }
     }
@@ -4517,7 +4483,7 @@ void fn_80015D38(Unk8063E970 *p) {
 #pragma dont_inline off
 // Returns one 16-bit value (what) of the Pokemon in slot of the party of side.
 static inline u16 readPokemon(Unk8063E970 *arg0, int side, u8 slot, int what) {
-    return fn_8000DFC4(arg0, side, slot, what, 0);
+    return GetPokeParaGetSub(arg0, side, slot, what, 0);
 }
 
 // Returns the party slot of the Pokemon that battler i has in battle.
@@ -4660,17 +4626,16 @@ void fn_80016580(Unk8063E970 *bp) {
 // the 0x9BB8 pointers to the entries read; arg3 is the 0x9DDC count the request was made with; returns 1 when done. Its
 // "Battle Log is Empty in LogSysGetLogInfo" message may give the original name.
 int fn_80016640(Unk8063E970 *arg0, u32 arg1, u8 arg2, u32 arg3) {
-    char *str = lbl_80405FC0;
     Unk80170EE8 reader;
     Unk8000D780 lock(&arg0->_9de4);
     if (arg3 != arg0->_9ddc) {
-        fn_8000C52C(str + 0x1531);
+        fn_8000C52C("## ERROR ## m_logBuf is lost. but error (dvd read error etc.) is recovery.\n");
         return 0;
     }
     u8 *log = arg0->_0068;
     u32 size = arg0->_0064;
     if (size == 0) {
-        fn_8000C52C(str + 0x157d);
+        fn_8000C52C("## WARNING ## Battle Log is Empty in LogSysGetLogInfo");
         return 0;
     }
     memset(&reader, 0, sizeof(reader));
@@ -4679,7 +4644,7 @@ int fn_80016640(Unk8063E970 *arg0, u32 arg1, u8 arg2, u32 arg3) {
     reader._08 = size;
     reader._1F = arg0->_005d;
     if (size <= arg1) {
-        fn_8000C52C(str + 0x15b3);
+        fn_8000C52C("## WARNING ## the offset of log is invalid.\n");
         return 0;
     }
     reader._1B = 1;
@@ -4687,15 +4652,15 @@ int fn_80016640(Unk8063E970 *arg0, u32 arg1, u8 arg2, u32 arg3) {
         reader._14 |= 1;
     }
     if ((reader._14 & 1) != (arg0->_0060 & 1)) {
-        fn_8000C52C(str + 0x15e0);
+        fn_8000C52C("## ERROR ## timing of getting log is bad.\n");
         return 0;
     }
     for (;;) {
         if (arg0->_28dc >= 6) {
-            fn_8000C52C(str + 0x160b, reader._00[reader._0C]);
-            fn_8000C52C(str + 0x1640, arg1, reader._0C);
-            fn_8000C52C(str + 0x165d, reader._08);
-            fn_8000C52C(str + 0x1674, reader._00[reader._0C]);
+            fn_8000C52C("## WARNING ## FightInfo cnt is over 6 (command %d).\n", reader._00[reader._0C]);
+            fn_8000C52C("[Jikkyo] logofs  : %d -> %d\n", arg1, reader._0C);
+            fn_8000C52C("[Jikkyo] logsize : %d\n", reader._08);
+            fn_8000C52C("[Jikkyo] logtype : %d\n", reader._00[reader._0C]);
             break;
         }
         Unk80035CB0 *info = &arg0->_28e0[arg0->_28dc];
@@ -4705,25 +4670,29 @@ int fn_80016640(Unk8063E970 *arg0, u32 arg1, u8 arg2, u32 arg3) {
         fn_80170EE8(&reader, info);
         arg0->_28dc++;
         if (reader._10 & 1) {
-            fn_8000C52C(str + 0x168b, fn_80035E38(info), fn_80035E48(info));
+            fn_8000C52C("[Jikkyo] BTLDSP_TURN (%d:phase, %d:turn)\n", fn_80035E38(info), fn_80035E48(info));
         }
         if (reader._10 & 4) {
-            fn_8000C52C(str + 0x16b5);
+            fn_8000C52C("[Jikkyo] ## BTLDSP_PANELOUT (wipe out) ##\n");
         }
         if (reader._10 & 0x80) {
-            fn_8000C52C(str + 0x16e0);
+            fn_8000C52C("[Jikkyo] BTLDSP_POKEAPPEAR\n");
         }
         if (reader._10 & 2) {
             script = true;
-            fn_8000C52C(str + 0x16fc, fn_80035ED8(info), fn_80035EA8(info), fn_80035EF0(info), fn_80035F68(info));
+            fn_8000C52C("[Jikkyo] BTLDSP_SCRIPT %d:actClient %d:wazaNo %d:result %d:effCnt\n",
+                        fn_80035ED8(info),
+                        fn_80035EA8(info),
+                        fn_80035EF0(info),
+                        fn_80035F68(info));
             if (fn_80035ED8(info) > 3 || fn_80035EA8(info) == 0x1000 || fn_80035EA8(info) == 0x1001) {
                 switch (fn_80035EA8(info)) {
                     case 0x1000:
-                        fn_8000C52C(str + 0x173f);
+                        fn_8000C52C("[Jikkyo] PRSQ_WAZA_NO_TURN_START\n");
                         fn_80019380(&arg0->_9d3c[0], arg0->_28dc - 1, info);
                         break;
                     case 0x1001:
-                        fn_8000C52C(str + 0x1761);
+                        fn_8000C52C("[Jikkyo] PRSQ_WAZA_NO_TURN_END\n");
                         fn_80019380(&arg0->_9d3c[1], arg0->_28dc - 1, info);
                         if (arg0->_9d3c[1]._06 != 0) {
                             for (int i = 0; i < arg0->_003e; i++) {
@@ -4732,16 +4701,20 @@ int fn_80016640(Unk8063E970 *arg0, u32 arg1, u8 arg2, u32 arg3) {
                                 }
                             }
                             if (arg0->_281f[0] > 2) {
-                                fn_8000C52C(str + 0x1781);
+                                fn_8000C52C("## WARNING ## hinshi cnt in blue is over 2.\n");
                                 arg0->_281f[0] = 2;
                             }
                             if (arg0->_281f[1] > 2) {
-                                fn_8000C52C(str + 0x17ae);
+                                fn_8000C52C("## WARNING ## hinshi cnt in red is over 2.\n");
                                 arg0->_281f[1] = 2;
                             }
                         }
                         break;
-                    default: fn_8000C52C(str + 0x17da, fn_80035ED8(info), fn_80035EA8(info)); break;
+                    default:
+                        fn_8000C52C("## ERROR ## FightInfo - %d:clientNo %d:wazaNo\n",
+                                    fn_80035ED8(info),
+                                    fn_80035EA8(info));
+                        break;
                 }
             } else {
                 bool skip = false;
@@ -4756,7 +4729,10 @@ int fn_80016640(Unk8063E970 *arg0, u32 arg1, u8 arg2, u32 arg3) {
                         case 0x17f: skip = true; break;
                         default:
                             if (command[0] == 0x18) {
-                                fn_8000C52C(str + 0x1809, fn_80035ED8(info), fn_80035EA8(info));
+                                fn_8000C52C(
+                                    "[Jikkyo] skip FightInfo by _fPOKE_APPEAR in POKEACT. %d:actClientNo, %d:wazaNo\n",
+                                    fn_80035ED8(info),
+                                    fn_80035EA8(info));
                                 skip = true;
                             }
                             break;
@@ -4774,11 +4750,11 @@ int fn_80016640(Unk8063E970 *arg0, u32 arg1, u8 arg2, u32 arg3) {
                             entry->_22 = reader._18;
                             arg0->_9a54++;
                         } else {
-                            fn_8000C52C(str + 0x1859);
-                            fn_8000C52C(str + 0x188c, command - reader._00);
+                            fn_8000C52C("[Jikkyo] battle script is over 2 in single battle\n");
+                            fn_8000C52C("[Jikkyo] logofs  : %d\n", command - reader._00);
                             fn_80036EBC(info);
                             arg0->_28dc--;
-                            fn_8000C52C(str + 0x1674, command[0]);
+                            fn_8000C52C("[Jikkyo] logtype : %d\n", command[0]);
                         }
                     } else {
                         if (arg0->_9a54 < 4) {
@@ -4787,9 +4763,9 @@ int fn_80016640(Unk8063E970 *arg0, u32 arg1, u8 arg2, u32 arg3) {
                             entry->_22 = reader._18;
                             arg0->_9a54++;
                         } else {
-                            fn_8000C52C(str + 0x18a3);
-                            fn_8000C52C(str + 0x188c, command - reader._00);
-                            fn_8000C52C(str + 0x1674, command[0]);
+                            fn_8000C52C("[Jikkyo] battle script is over 4 in double battle\n");
+                            fn_8000C52C("[Jikkyo] logofs  : %d\n", command - reader._00);
+                            fn_8000C52C("[Jikkyo] logtype : %d\n", command[0]);
                             fn_80036EBC(info);
                             arg0->_28dc--;
                         }
@@ -4810,11 +4786,11 @@ int fn_80016640(Unk8063E970 *arg0, u32 arg1, u8 arg2, u32 arg3) {
                             }
                         }
                         if (arg0->_281f[0] > 2) {
-                            fn_8000C52C(str + 0x1781);
+                            fn_8000C52C("## WARNING ## hinshi cnt in blue is over 2.\n");
                             arg0->_281f[0] = 2;
                         }
                         if (arg0->_281f[1] > 2) {
-                            fn_8000C52C(str + 0x17ae);
+                            fn_8000C52C("## WARNING ## hinshi cnt in red is over 2.\n");
                             arg0->_281f[1] = 2;
                         }
                     }
@@ -4822,20 +4798,20 @@ int fn_80016640(Unk8063E970 *arg0, u32 arg1, u8 arg2, u32 arg3) {
             }
         }
         if (reader._10 & 4) {
-            fn_8000C52C(str + 0x18d6);
+            fn_8000C52C("[Jikkyo] ## BTLDSP_PANELOUT (wipe in) ##\n");
         }
         if (reader._10 & 0x40) {
-            fn_8000C52C(str + 0x1900);
+            fn_8000C52C("[Jikkyo] BTLDSP_ACTEND\n");
             if (reader._1F == 1) {
                 break;
             }
         }
         if (reader._10 & 0x10) {
-            fn_8000C52C(str + 0x1918);
+            fn_8000C52C("[Jikkyo] BTLDSP_TURNEND\n");
             break;
         }
         if (reader._10 & 0x20) {
-            fn_8000C52C(str + 0x1931);
+            fn_8000C52C("[Jikkyo] BTLDSP_TERMINATE\n");
             break;
         }
         if (reader._08 == reader._0C) {
@@ -4875,18 +4851,14 @@ int fn_80016640(Unk8063E970 *arg0, u32 arg1, u8 arg2, u32 arg3) {
 // TODO Name: queues the commentary messages of the move of entry arg1 through fn_800210FC. Its
 // "SetupBattleSoundMsgActHinshi() is called, but hinshi is zero." message may give the original name.
 u32 fn_80016EE0(Unk8063E970 *arg0, u8 arg1) {
-    u16 _26;
-    u16 move;
-    u8 slot;
-    char *str = lbl_80405FC0;
     Unk8000CC84 *entry = &arg0->_9a58[arg1];
     if (entry->_12 == 0 && entry->_18 == 0) {
-        fn_8000C52C(str + 0x194C);
+        fn_8000C52C("## WARNING ## SetupBattleSoundMsgActHinshi() is called, but hinshi is zero.\n");
         return 0;
     }
-    slot = entry->_1d;
-    move = entry->_20;
-    _26 = entry->_26;
+    const u8 slot = entry->_1d;
+    const u16 move = entry->_20;
+    const u16 _26 = entry->_26;
     int _14 = entry->_14;
     int _13 = entry->_13;
     int _15 = entry->_15;
@@ -4895,7 +4867,7 @@ u32 fn_80016EE0(Unk8063E970 *arg0, u8 arg1) {
         if (fn_8001D204(arg0, arg1) != 1 && arg1 == 0 && entry->_24 != 0 && arg0->_004c >= 2 &&
             arg0->_1070.fn_80256E24() == 0) {
             if (arg0->_9db6 == 1) {
-                fn_8000C52C(str + 0x1999);
+                fn_8000C52C("no candidate tb_140 for still playing prev battle msg\n");
             } else if (!(arg0->_2670 & 0x10000) && fn_8000FECC(100) < 10 &&
                        fn_800210FC(arg0, 0x100, arg1, slot, move, entry->_32[slot], 0xFF, 1) == 1) {
                 arg0->_266c |= 0x10000;
@@ -5106,7 +5078,7 @@ u32 fn_80016EE0(Unk8063E970 *arg0, u8 arg1) {
             fn_800210FC(arg0, 0x84, arg1, slot, move, 0, 0xFF, 1);
             return 1;
         }
-        fn_8000C52C(str + 0x19D0);
+        fn_8000C52C("## ERROR ## HUKURODATAKI HINSI\n");
     } else if (entry->_09 == 1 && entry->_12 == 0 && entry->_17 == 1) {
         Unk8002267C *hit = &entry->_04->_970->_2c[0];
         if (hit && hit->_08 >= 1) {
@@ -5202,7 +5174,6 @@ u32 fn_80017D10(Unk8063E970 *p, u32 a, u32 b, u32 c) {
 // TODO Name: fills the entry arg0 from the result arg2 of a move: the entries hit, the clients that fainted and the
 // messages shown (as bits of _28), then updates the state kept in lbl_8063E970
 void fn_80017E00(Unk8000CC84 *arg0, int arg1, Unk80035CB0 *arg2) {
-    char *str = lbl_80405FC0;
     arg0->_00 = arg1;
     arg0->_04 = arg2;
     arg0->_1d = fn_80035ED8(arg2);
@@ -5247,7 +5218,7 @@ void fn_80017E00(Unk8000CC84 *arg0, int arg1, Unk80035CB0 *arg2) {
                 }
                 arg0->_0e[client] = (hit->_02 - hp) * 100 / hit->_06;
                 if (arg0->_0e[client] > 100) {
-                    fn_8000C52C(str + 0x19F0, arg0->_0e[client]);
+                    fn_8000C52C("## ERROR ## Percent %d is invalid.\n", arg0->_0e[client]);
                 }
             }
             if (hit->_02 != 0 && hit->_04 == 0) {
@@ -5287,7 +5258,7 @@ void fn_80017E00(Unk8000CC84 *arg0, int arg1, Unk80035CB0 *arg2) {
                         arg0->_19[arg0->_17] = record->_00;
                         arg0->_17++;
                     } else {
-                        fn_8000C52C(str + 0x1A14);
+                        fn_8000C52C("## ERROR ## add faint client cnt is over 4.\n");
                     }
                     arg0->_18 |= 1 << record->_00;
                     if (previous) {
@@ -5438,7 +5409,7 @@ void fn_80017E00(Unk8000CC84 *arg0, int arg1, Unk80035CB0 *arg2) {
                         lbl_8063E970->_9dac |= 1;
                         break;
                     case 0xC:
-                    case 0xD:  fn_8000C52C(str + 0x1A41); break;
+                    case 0xD:  fn_8000C52C("## CHECK ## _SEF_STATUS_EFF_UP/DOWN\n"); break;
                     case 0x95: arg0->_28 |= 0x20000000; break;
                     case 0x8E:
                         if (i == 1) {
@@ -5454,7 +5425,9 @@ void fn_80017E00(Unk8000CC84 *arg0, int arg1, Unk80035CB0 *arg2) {
                                 arg0->_2c |= 1 << record->_00;
                                 lbl_8063E970->_28ce |= (u8)(1 << record->_00);
                             } else {
-                                fn_8000C52C(str + 0x1A66, record->_14, record->_16);
+                                fn_8000C52C("## CHECK ## ItemHPKaifukuMineMsg hpFrom %d -> hpTo %d\n",
+                                            record->_14,
+                                            record->_16);
                             }
                             break;
                         case 0x4E3:
@@ -5525,7 +5498,9 @@ void fn_80017E00(Unk8000CC84 *arg0, int arg1, Unk80035CB0 *arg2) {
                             if (arg0->_1d == result->_2c[0]._00 && !(result->_2c[0]._37 & 1)) {
                                 arg0->_28 |= 0x40000;
                             } else {
-                                fn_8000C52C(str + 0x1A9D, arg0->_1d, result->_2c[0]._00);
+                                fn_8000C52C("[Jikkyo] HP_INC %d:actClient %d:dmgClient\n",
+                                            arg0->_1d,
+                                            result->_2c[0]._00);
                             }
                             lbl_8063E970->_28ce |= (u8)(1 << result->_2c[0]._00);
                         }
@@ -5633,10 +5608,10 @@ void fn_80017E00(Unk8000CC84 *arg0, int arg1, Unk80035CB0 *arg2) {
                         lbl_8063E970->_28b8[target] = 0;
                         lbl_8063E970->_28bc[target] = 0;
                     } else {
-                        fn_8000C52C(str + 0x1AC8, arg0->_20);
+                        fn_8000C52C("## ERROR ## dmg client is unknown. %d:wazaNo.\n", arg0->_20);
                     }
                 } else {
-                    fn_8000C52C(str + 0x1AF7, arg0->_20);
+                    fn_8000C52C("## ERROR ## dmg client is empty. %d:wazaNo.\n", arg0->_20);
                 }
                 break;
             case 0xE2:
@@ -5694,7 +5669,7 @@ u8 fn_80019170(Unk8000CC84 *p, u8 idx) {
     }
     u8 v = p->_4c[idx];
     if (v < 1 || v > 0x7b) {
-        fn_8000C52C(lbl_80407AE4);
+        fn_8000C52C("[Jikkyo] tokusei in %d:clientNo is lost.\n");
         return 0;
     }
     return v;
@@ -5790,13 +5765,9 @@ void fn_80019380(Unk80019380 *out, int k, Unk80035CB0 *q) {
 // each entry, in a random order when it does not matter; returns 0 when _28dc is null or _9a54 is 0, else 1. The log
 // strings call these entries "Turn Topic Action".
 int fn_800195A8(Unk8063E970 *arg0) {
-    u8 power;
-    u16 range;
     u8 *turns;
-    char *str;
     Unk80035CB0Sub *sub;
     int i;
-    str = lbl_80405FC0;
     Unk8011C974 *info = fn_8011C974();
     u32 isRule3 = info->_0014 == 3;
     int number = info->_0018;
@@ -5809,7 +5780,7 @@ int fn_800195A8(Unk8063E970 *arg0) {
         return 0;
     }
     if (arg0->_9a54 == 0) {
-        fn_8000C52C(str + 0x1B4E);
+        fn_8000C52C("## CHECK ## Pokemon Action is nothing.\n");
         return 0;
     }
     int queued = arg0->_1170;
@@ -5819,8 +5790,8 @@ int fn_800195A8(Unk8063E970 *arg0) {
             Unk80035CB0 *result = entry->_04;
             sub = result->_970;
             u16 move = fn_80035EA8(result);
-            range = entry->_26;
-            power = entry->_24;
+            const u16 range = entry->_26;
+            const u8 power = entry->_24;
             u8 slot = fn_80035ED8(result);
             if (((entry->_28 >> 2) & 1) != 1 &&
                 ((entry->_28 & 2) || (power != 0 && (range == 0 || range == 4 || range == 8))) &&
@@ -5855,7 +5826,7 @@ int fn_800195A8(Unk8063E970 *arg0) {
                     }
                     f32 ratio = (f32)(hit->_02 - hp) / hit->_06;
                     if (ratio > 1.001f) {
-                        fn_8000C52C(str + 0x1B76, ratio);
+                        fn_8000C52C("## ERROR ## hpDecRatio %.3f is invalid.\n", ratio);
                     }
                     f32 secondRatio = 0.0f;
                     if (hitCount >= 2) {
@@ -5918,7 +5889,7 @@ int fn_800195A8(Unk8063E970 *arg0) {
                                 fn_800210FC(arg0, 0x119, 0, slot, move, 0, 0xFF, 1);
                             }
                         } else {
-                            fn_8000C52C(str + 0x1B9F, count);
+                            fn_8000C52C("## WARNING ## not double hit in RANGE_DOUBLE (hitCnt=%d)\n", count);
                         }
                     } else if (range == 8) {
                         int i;
@@ -5941,7 +5912,7 @@ int fn_800195A8(Unk8063E970 *arg0) {
                             for (i = 0; i < 3; i++) {
                                 Unk8002267C *current = &result->_970->_2c[i];
                                 if (current->_00 <= 3 && !((slot + current->_00) & 1) && current->_02 != current->_04) {
-                                    fn_8000C52C(str + 0x1BD9);
+                                    fn_8000C52C("[Jikkyo] tb_130a check\n");
                                     break;
                                 }
                             }
@@ -5953,7 +5924,7 @@ int fn_800195A8(Unk8063E970 *arg0) {
                             for (i = 0; i < 3; i++) {
                                 Unk8002267C *current = &result->_970->_2c[i];
                                 if (current->_00 <= 3 && ((slot + current->_00) & 1) && current->_02 != current->_04) {
-                                    fn_8000C52C(str + 0x1BF1);
+                                    fn_8000C52C("[Jikkyo] tb_130b check\n");
                                     break;
                                 }
                             }
@@ -5978,7 +5949,7 @@ int fn_800195A8(Unk8063E970 *arg0) {
             count--;
         }
         switch (count) {
-            case 0: fn_8000C52C(str + 0x1C09); return 1;
+            case 0: fn_8000C52C("[Jikkyo] Pokemon Action is empty.\n"); return 1;
             case 1: order[0] = 1; break;
             case 2:
                 if ((arg0->_9a58[1]._28 & 1) == 1 || (arg0->_9a58[2]._28 & 1) == 1 ||
@@ -6064,18 +6035,18 @@ int fn_800195A8(Unk8063E970 *arg0) {
             u8 index = turns[i];
             if (index < arg0->_9a54) {
                 if (last > index) {
-                    fn_8000C52C(str + 0x1C2C);
+                    fn_8000C52C("## ERROR ## battle msg order is invalid.\n");
                     break;
                 }
                 if (fn_8001A544(&arg0->_9a58[index]) == 1) {
                     if (fn_80016EE0(arg0, index) == 1) {
-                        fn_8000C52C(str + 0x1C56, index);
+                        fn_8000C52C("[Jikkyo] Turn Topic Action[%u] hinshi\n", index);
                         last = index;
                     } else {
-                        fn_8000C52C(str + 0x1C7D);
+                        fn_8000C52C("## ERROR ## Cannot create a faint message.\n");
                     }
                 } else if (fn_8001A56C(arg0, index) == 1) {
-                    fn_8000C52C(str + 0x1CA9, index);
+                    fn_8000C52C("[Jikkyo] Turn Topic Action[%u]\n", index);
                     last = index;
                     int next = i + 1;
                     if (next < count && fn_8001A544(&arg0->_9a58[turns[next]]) != 1) {
@@ -6113,7 +6084,7 @@ int fn_800195A8(Unk8063E970 *arg0) {
             }
         }
         if (queued == arg0->_1170) {
-            fn_8000C52C(str + 0x1CC9, arg0->_0050);
+            fn_8000C52C("[Jikkyo] Turn Topic is empty. %d:Turn\n", arg0->_0050);
         }
     }
     return 1;
@@ -6128,14 +6099,6 @@ u32 fn_8001A544(Unk8000CC84 *p) {
 // queued one, and also in some cases where it queued none, for instance when fn_8001ECE4 gives no message.
 u32 fn_8001A56C(Unk8063E970 *arg0, u8 arg1) {
     u8 clients;
-    u16 lost1;
-    u16 lost0;
-    Unk8063CE34 *data;
-    u8 hitCount;
-    u8 power;
-    u16 move;
-    u8 slot;
-    char *str;
     Unk80035CB0Sub *sub;
     int i;
     Unk8000CC84 *entry;
@@ -6144,7 +6107,6 @@ u32 fn_8001A56C(Unk8063E970 *arg0, u8 arg1) {
     Unk8002267C *hit;
     s16 value;
     int id;
-    str = lbl_80405FC0;
     entry = &arg0->_9a58[arg1];
     if (!entry->_04) {
         return 0;
@@ -6152,12 +6114,12 @@ u32 fn_8001A56C(Unk8063E970 *arg0, u8 arg1) {
     Unk8002267C *hits[4] = {0};
     result = entry->_04;
     sub = result->_970;
-    hitCount = entry->_09;
     queued = arg0->_1170;
-    slot = entry->_1d;
-    move = entry->_20;
+    const u8 slot = entry->_1d;
+    const u16 move = entry->_20;
     u32 range = entry->_26;
-    power = entry->_24;
+    const u8 power = entry->_24;
+    const u8 hitCount = entry->_09;
     for (int i = 0; i < hitCount; i++) {
         hits[i] = &result->_970->_2c[i];
         if (!hits[i] || hits[i]->_00 > 3) {
@@ -6165,7 +6127,7 @@ u32 fn_8001A56C(Unk8063E970 *arg0, u8 arg1) {
         }
     }
     if (result->_970->_2c[0]._37 & 1) {
-        fn_8000C52C(str + 0x1CF0, arg1);
+        fn_8000C52C("[Jikkyo] Yokodori Flag On %d:actionId\n", arg1);
         return 0;
     }
     if ((entry->_28 & 1) == 1 && fn_8001D204(arg0, arg1) != 1) {
@@ -6186,10 +6148,10 @@ u32 fn_8001A56C(Unk8063E970 *arg0, u8 arg1) {
             if (power != 0) {
                 if (hitCount == 0) {
                     if (move != 0xFB) {
-                        fn_8000C52C(str + 0x1D17, move, sub->_04);
+                        fn_8000C52C("## CHECK ## Dmg Client Cnt is zero. %d:wazaNo %d:seqtNo\n", move, sub->_04);
                     }
                 } else if (arg0->_9db6 == 1) {
-                    fn_8000C52C(str + 0x1D50);
+                    fn_8000C52C("[Jikkyo] no candidate tb_140 for still playing prev battle msg\n");
                 } else if (!(arg0->_2670 & 0x10000) && fn_8000FECC(100) < 30) {
                     switch (move) {
                         case 0x75:
@@ -6403,27 +6365,25 @@ u32 fn_8001A56C(Unk8063E970 *arg0, u8 arg1) {
                     return queued != arg0->_1170;
                 }
                 if (arg0->_003d == 0 && arg1 == 1) {
-                    data = &lbl_8063CE34;
                     u8 found = 0;
                     u8 clients = 0;
-                    lost0 = 0;
-                    lost1 = 0;
+                    u16 losses[2] = {0, 0};
                     for (i = 0; i <= arg1; i++) {
                         if (arg0->_9a58[i]._24 != 0 && (arg0->_9a58[i]._28 & 1) == 1) {
                             clients |= arg0->_9a58[i]._0d;
-                            lost0 = lost0 + arg0->_9a58[i]._0e[0];
-                            lost1 = lost1 + arg0->_9a58[i]._0e[1];
-                            if (arg0->_9a58[i]._26 == 8 || data->moveData.fn_80392C3C(move) == 5) {
+                            losses[0] = losses[0] + arg0->_9a58[i]._0e[0];
+                            losses[1] = losses[1] + arg0->_9a58[i]._0e[1];
+                            if (arg0->_9a58[i]._26 == 8 || lbl_8063CE34.moveData.fn_80392C3C(move) == 5) {
                                 found = 1;
                             }
                         }
                     }
                     if (clients == 3) {
-                        if (lost0 >= 20 && lost1 >= 20) {
+                        if (losses[0] >= 20 && losses[1] >= 20) {
                             fn_800210FC(arg0, 0x115, arg1, slot, move, 0, 0xFF, 1);
                             return queued != arg0->_1170;
                         }
-                        if (lost0 != 0 && lost0 < 20 && lost1 != 0 && lost1 < 20 && found == 0) {
+                        if (losses[0] != 0 && losses[0] < 20 && losses[1] != 0 && losses[1] < 20 && found == 0) {
                             fn_800210FC(arg0, 0x116, arg1, slot, move, 0, 0xFF, 1);
                             return queued != arg0->_1170;
                         }
@@ -6473,14 +6433,14 @@ u32 fn_8001A56C(Unk8063E970 *arg0, u8 arg1) {
                         ((hit->_09 == 3 && hit->_0A != 2) || (hit->_0A == 3 && hit->_09 != 2))) {
                         if (arg0->_266c & 0x1000) {
                             id = 0;
-                            fn_8000C52C(str + 0x1D90, arg1);
+                            fn_8000C52C("[Jikkyo] tb_116/tb_117 skip group repeat in act[%d].\n", arg1);
                         } else {
                             id = fn_80017B08(arg0, 0xF8, 0xF9);
                         }
                         if (id != 0) {
                             if (arg0->_9db7 == 1) {
                                 id = 0;
-                                fn_8000C52C(str + 0x1DC6);
+                                fn_8000C52C("[Jikkyo] tb_116/tb_117 skip double turn repeat.\n");
                             } else {
                                 arg0->_9db7 = 2;
                             }
@@ -6582,9 +6542,9 @@ u32 fn_8001A56C(Unk8063E970 *arg0, u8 arg1) {
                 fn_800210FC(arg0, 0x119, arg1, slot, move, 0, 0xFF, 1);
                 return 1;
             }
-            fn_8000C52C(str + 0x1DF7);
+            fn_8000C52C("[Jikko] RANGE_DOBUE, dmg client cnt is 2, but hp dec is not two.\n");
         } else {
-            fn_8000C52C(str + 0x1E39, entry->_09);
+            fn_8000C52C("## WARING ## RANGE_DOBUE, dmg client cnt is %d over 2.\n", entry->_09);
         }
     }
     if (range == 8 && arg0->_003d == 1) {
@@ -6611,7 +6571,7 @@ u32 fn_8001A56C(Unk8063E970 *arg0, u8 arg1) {
                 for (i = 0; i < 3; i++) {
                     Unk8002267C *current = &result->_970->_2c[i];
                     if (current->_00 <= 3 && !((slot + current->_00) & 1) && current->_02 != current->_04) {
-                        fn_8000C52C(str + 0x1E71);
+                        fn_8000C52C("[Jikkyo] tb_241,242 check\n");
                         break;
                     }
                 }
@@ -6635,14 +6595,14 @@ u32 fn_8001A56C(Unk8063E970 *arg0, u8 arg1) {
     }
     if (((entry->_28 >> 2) & 1) == 1) {
         if (arg1 == 0 && arg0->_1070.fn_80256E24() == 1) {
-            fn_8000C52C(str + 0x1E8C);
+            fn_8000C52C("[Jikkyo] SKIP MISS MSG in Poke Act[0]\n");
         } else if (fn_8001D544(arg0, arg1, queued) == 1) {
             return queued != arg0->_1170;
         }
     } else if (((entry->_28 >> 1) & 1) == 1) {
         if (sub->_04 == 1 && hitCount == 0 && ((slot & 1) || arg1 < arg0->_9a54 - 1)) {
             id = fn_8001EBF4(arg0, sub->_10);
-            fn_8000C52C(str + 0x1EB3, move);
+            fn_8000C52C("## CHECK ## Tame Waza : %d in NOHIT\n", move);
             if (id) {
                 if (fn_800210FC(arg0, id, arg1, slot, move, entry->_32[slot], 0xFF, 1) == 1) {
                     fn_800210CC(arg0, 0);
@@ -6655,7 +6615,7 @@ u32 fn_8001A56C(Unk8063E970 *arg0, u8 arg1) {
             return 1;
         }
         if (arg1 == 0 && arg0->_1070.fn_80256E24() == 1) {
-            fn_8000C52C(str + 0x1ED8);
+            fn_8000C52C("[Jikkyo] SKIP NOHIT MSG in Poke Act[0]\n");
         } else {
             if (sub->_1C == 0x4D2) {
                 return queued != arg0->_1170;
@@ -6754,7 +6714,7 @@ u32 fn_8001A56C(Unk8063E970 *arg0, u8 arg1) {
                                 fn_800210CC(arg0, 0);
                             }
                             return 1;
-                        default: fn_8000C52C(str + 0x1F00); break;
+                        default: fn_8000C52C("## CHECK ## WAZANO_HENSIN msg check.\n"); break;
                     }
                 }
                 break;
@@ -6766,7 +6726,7 @@ u32 fn_8001A56C(Unk8063E970 *arg0, u8 arg1) {
                                 fn_800210CC(arg0, 0);
                             }
                             return 1;
-                        default: fn_8000C52C(str + 0x1F26); break;
+                        default: fn_8000C52C("## CHECK ## WAZANO_HAATOSUWAPPU msg check.\n"); break;
                     }
                 }
                 break;
@@ -6801,7 +6761,7 @@ u32 fn_8001A56C(Unk8063E970 *arg0, u8 arg1) {
                                 fn_800210CC(arg0, 0);
                             }
                             return 1;
-                        default: fn_8000C52C(str + 0x1F52); break;
+                        default: fn_8000C52C("## CHECK ## WAZANO_TORIKKURUUMU msg check.\n"); break;
                     }
                 }
                 break;
@@ -6845,7 +6805,7 @@ u32 fn_8001A56C(Unk8063E970 *arg0, u8 arg1) {
                     fn_800210FC(arg0, 0xD6, arg1, slot, move, value, 0xFF, 1);
                     return 1;
                 }
-                fn_8000C52C(str + 0x1F7E, value);
+                fn_8000C52C("[Jikkyo] form change msg is skip. %d:monsNo\n", value);
             }
         }
         if (fn_80035F68(result) >= 1) {
@@ -6890,7 +6850,7 @@ u32 fn_8001A56C(Unk8063E970 *arg0, u8 arg1) {
 
                         case 0x431: fn_800210FC(arg0, 0x17A, arg1, slot, move, 0, 0xFF, 1); return 1;
 
-                        default:    fn_8000C52C(str + 0x1FAB); break;
+                        default:    fn_8000C52C("## ERROR ## WAZANO_TORIKKURUUMU msg check.\n"); break;
                     }
                     break;
             }
@@ -7247,9 +7207,6 @@ u32 fn_8001D544(Unk8063E970 *arg0, u8 arg1, int arg2) {
 // TODO Name: queues the commentary messages of the move of entry arg1 when it failed (0x100, 0x102, 0x151 to 0x170,
 // 0x1B5 and 0x1B6) through fn_800210FC; returns whether the move was handled
 u32 fn_8001DF6C(Unk8063E970 *arg0, u8 arg1, int arg2) {
-    u8 count;
-    u16 move;
-    char *str = lbl_80405FC0;
     u8 slot;
     Unk80035CB0Sub *sub;
     Unk8000CC84 *entry = &arg0->_9a58[arg1];
@@ -7262,8 +7219,8 @@ u32 fn_8001DF6C(Unk8063E970 *arg0, u8 arg1, int arg2) {
         return 1;
     }
     slot = entry->_1d;
-    move = entry->_20;
-    count = entry->_09;
+    const u16 move = entry->_20;
+    const u8 count = entry->_09;
     if (arg0->_004c >= 2) {
         Unk8000CC84 *last = arg0->_9d2c[slot];
         if (last && (last->_28 & 2) && last->_1d == slot && last->_30 == entry->_30 && last->_30 <= 5) {
@@ -7374,12 +7331,12 @@ u32 fn_8001DF6C(Unk8063E970 *arg0, u8 arg1, int arg2) {
                 return 1;
             }
         } else {
-            fn_8000C52C(str + 0x1FD7, triedMove);
+            fn_8000C52C("## WARNING ## %d:tryWazaNo is bad.\n", triedMove);
         }
         if (((entry->_28 >> 3) & 1) == 1) {
             if (arg2 == arg0->_1170) {
                 if (arg0->_9db6 == 1) {
-                    fn_8000C52C(str + 0x1D50);
+                    fn_8000C52C("[Jikkyo] no candidate tb_140 for still playing prev battle msg\n");
                 } else if (fn_8000FECC(100) < 50) {
                     if (entry->_24 != 0) {
                         if (!(arg0->_2670 & 0x10000)) {
@@ -7438,7 +7395,7 @@ u32 fn_8001DF6C(Unk8063E970 *arg0, u8 arg1, int arg2) {
             }
             return 1;
         default:
-            fn_8000C52C(str + 0x1FFB, sub->_1C);
+            fn_8000C52C("## CHECK ## nohit addMsgID[0] = %d\n", sub->_1C);
             if (fn_800210FC(arg0, 0x16D, arg1, slot, move, 0, 0xFF, 1) == 1) {
                 fn_800210CC(arg0, 0);
             }
@@ -7491,7 +7448,7 @@ u32 fn_8001DF6C(Unk8063E970 *arg0, u8 arg1, int arg2) {
                     return 1;
                 }
             } else {
-                fn_8000C52C(str + 0x201F, entry->_22);
+                fn_8000C52C("## CHECK ## KawashitaMineMsg in tryWazaNo = %d.\n", entry->_22);
             }
             break;
         case 0x8E:
@@ -7525,7 +7482,7 @@ u32 fn_8001DF6C(Unk8063E970 *arg0, u8 arg1, int arg2) {
                 return 1;
             }
         } else {
-            fn_8000C52C(str + 0x2050, result->_970->_1C);
+            fn_8000C52C("## CHECK ## NOHIT PRESEQ::addMsgID[0]=%d\n", result->_970->_1C);
         }
     }
     return 0;
@@ -7544,14 +7501,13 @@ int fn_8001EBF4(void *p, int k) {
         case 0xd9:  r = 0x185; break;
         case 0x43a: r = 0x186; break;
         case 0xd6:  r = 0x187; break;
-        default:    fn_8000C52C(lbl_8040803A, k); break;
+        default:    fn_8000C52C("## CHECK ## Tame Waza : %d(msgId)\n", k); break;
     }
     return r;
 }
 
 // TODO Returns the id that matches a and b.
 int fn_8001ECE4(void *p, int a, int b) {
-    char *str = lbl_80405FC0;
     int r = 0;
     switch (a) {
         case 0x66:
@@ -7568,7 +7524,7 @@ int fn_8001ECE4(void *p, int a, int b) {
                 case 0x1a1:
                 case 0x1c3: r = 0x1a8; break;
                 case 0x16f: r = 0x1a1; break;
-                default:    fn_8000C52C(str + 0x209d, b); break;
+                default:    fn_8000C52C("## CHECK ## _SEF_REDUP %d:wazaNo\n", b); break;
             }
             break;
         case 0x67:
@@ -7584,7 +7540,7 @@ int fn_8001ECE4(void *p, int a, int b) {
                 case 0x85:  r = 0x1aa; break;
                 case 0x16f: r = 0x1a1; break;
                 case 0x69:
-                default:    fn_8000C52C(str + 0x20bf, b); break;
+                default:    fn_8000C52C("## CHECK ## _SEF_GREENUP %d:wazaNo\n", b); break;
             }
             break;
         case 0x68:
@@ -7592,18 +7548,18 @@ int fn_8001ECE4(void *p, int a, int b) {
                 case 0x61:
                 case 0x16f:
                 case 0x18d: r = 0x1a4; break;
-                default:    fn_8000C52C(str + 0x20e3, b); break;
+                default:    fn_8000C52C("## CHECK ## _SEF_BLUEUP %d:wazaNo\n", b); break;
             }
             break;
         case 0x69:
             switch (b) {
                 case 0x16f: r = 0x1a6; break;
-                default:    fn_8000C52C(str + 0x20e3, b); break;
+                default:    fn_8000C52C("## CHECK ## _SEF_BLUEUP %d:wazaNo\n", b); break;
             }
             break;
         default:
             r = 0;
-            fn_8000C52C(str + 0x2106);
+            fn_8000C52C("[Jikkyo] Status Up but No Msg. %d:effectNo %d:wazaNo\n");
             break;
     }
     return r;
@@ -7611,7 +7567,6 @@ int fn_8001ECE4(void *p, int a, int b) {
 
 // TODO Returns the second id that matches a and b.
 int fn_8001EF1C(void *p, int a, int b) {
-    char *str = lbl_80405FC0;
     int r = 0;
     switch (a) {
         case 0x66:
@@ -7619,21 +7574,21 @@ int fn_8001EF1C(void *p, int a, int b) {
                 case 0x153:
                 case 0x15b:
                 case 0x15d: r = 0x1a1; break;
-                default:    fn_8000C52C(str + 0x209d, b); break;
+                default:    fn_8000C52C("## CHECK ## _SEF_REDUP %d:wazaNo\n", b); break;
             }
             break;
         case 0x67:
             switch (b) {
                 case 0x142:
                 case 0x1c7: r = 0x1a1; break;
-                default:    fn_8000C52C(str + 0x209d, b); break;
+                default:    fn_8000C52C("## CHECK ## _SEF_REDUP %d:wazaNo\n", b); break;
             }
             break;
-        case 0x68: fn_8000C52C(str + 0x20e3, b); break;
-        case 0x69: fn_8000C52C(str + 0x20e3, b); break;
+        case 0x68: fn_8000C52C("## CHECK ## _SEF_BLUEUP %d:wazaNo\n", b); break;
+        case 0x69: fn_8000C52C("## CHECK ## _SEF_BLUEUP %d:wazaNo\n", b); break;
         default:
             r = 0;
-            fn_8000C52C(str + 0x2106);
+            fn_8000C52C("[Jikkyo] Status Up but No Msg. %d:effectNo %d:wazaNo\n");
             break;
     }
     return r;
@@ -7641,7 +7596,6 @@ int fn_8001EF1C(void *p, int a, int b) {
 
 // TODO Name: maps the event pair (arg1, arg2) to a commentary id, like fn_8001EBF4, fn_8001ECE4 and fn_8001EF1C
 int fn_8001F024(void *arg0, int arg1, int arg2, u8 arg3) {
-    char *str = lbl_80405FC0;
     int r = 0;
     switch (arg1) {
         case 0x6a:
@@ -7657,7 +7611,7 @@ int fn_8001F024(void *arg0, int arg1, int arg2, u8 arg3) {
                 case 0x1b5:
                 case 0x1bd: r = 0x1b1; break;
                 case 0x141: r = 0x1a3; break;
-                default:    fn_8000C52C(str + 0x213c, arg2); break;
+                default:    fn_8000C52C("## CHECK ## _SEF_REDDOWN %d:wazaNo\n", arg2); break;
             }
             break;
         case 0x6b:
@@ -7688,7 +7642,7 @@ int fn_8001F024(void *arg0, int arg1, int arg2, u8 arg3) {
                     }
                     break;
                 case 0x172: break;
-                default:    fn_8000C52C(str + 0x2160, arg2); break;
+                default:    fn_8000C52C("## CHECK ## _SEF_GREENDOWN %d:wazaNo\n", arg2); break;
             }
             break;
         case 0x6c:
@@ -7703,7 +7657,7 @@ int fn_8001F024(void *arg0, int arg1, int arg2, u8 arg3) {
                 case 0x13d:
                 case 0x155:
                 case 0x167: r = 0x1ad; break;
-                default:    fn_8000C52C(str + 0x2186, arg2); break;
+                default:    fn_8000C52C("## CHECK ## _SEF_BLUEDOWN %d:wazaNo\n", arg2); break;
             }
             break;
         case 0x6d:
@@ -7717,12 +7671,12 @@ int fn_8001F024(void *arg0, int arg1, int arg2, u8 arg3) {
                 case 0x14a:
                 case 0x1aa:
                 case 0x1ad: r = 0x1af; break;
-                default:    fn_8000C52C(str + 0x21ab, arg2); break;
+                default:    fn_8000C52C("## CHECK ## _SEF_GRAYDOWN %d:wazaNo\n", arg2); break;
             }
             break;
         default:
             r = 0;
-            fn_8000C52C(str + 0x21d0, arg1, arg2);
+            fn_8000C52C("[Jikkyo] Status Down but No Msg. %d:effectNo %d:wazaNo\n", arg1, arg2);
             break;
     }
     return r;
@@ -7732,14 +7686,11 @@ int fn_8001F024(void *arg0, int arg1, int arg2, u8 arg3) {
 // prints name the cases: SleepBeginMine, MahiMine (paralysis), DokuMine (poison), YakedoMine (burn), KonranMine
 // (confusion)
 u32 fn_8001F3B0(Unk8063E970 *arg0, u8 arg1, Unk8000EC58 *record) {
-    u16 move;
-    u8 slot;
-    char *str = lbl_80405FC0;
     s16 species;
     Unk8000CC84 *entry = &arg0->_9a58[arg1];
     int i;
-    slot = entry->_1d;
-    move = entry->_20;
+    const u8 slot = entry->_1d;
+    const u16 move = entry->_20;
     for (i = 0; i < 2; i++) {
         switch (record->_0c[i]) {
             case 0x2f:
@@ -7761,7 +7712,7 @@ u32 fn_8001F3B0(Unk8063E970 *arg0, u8 arg1, Unk8000EC58 *record) {
                         return 1;
                     }
                 } else {
-                    fn_8000C52C(str + 0x2208);
+                    fn_8000C52C("## CHECK ## SleepBeginMineMsg clientNo is not set\n");
                 }
                 break;
             case 0x78:
@@ -7780,7 +7731,7 @@ u32 fn_8001F3B0(Unk8063E970 *arg0, u8 arg1, Unk8000EC58 *record) {
                         return 1;
                     }
                 } else {
-                    fn_8000C52C(str + 0x223b);
+                    fn_8000C52C("## CHECK ## MahiMineMsg clientNo is not set\n");
                 }
                 break;
             case 0x3f:
@@ -7799,7 +7750,7 @@ u32 fn_8001F3B0(Unk8063E970 *arg0, u8 arg1, Unk8000EC58 *record) {
                         return 1;
                     }
                 } else {
-                    fn_8000C52C(str + 0x2268);
+                    fn_8000C52C("## CHECK ## DokuMineMsg clientNo is not set\n");
                 }
                 break;
             case 0x4f:
@@ -7818,7 +7769,7 @@ u32 fn_8001F3B0(Unk8063E970 *arg0, u8 arg1, Unk8000EC58 *record) {
                         return 1;
                     }
                 } else {
-                    fn_8000C52C(str + 0x2268);
+                    fn_8000C52C("## CHECK ## DokuMineMsg clientNo is not set\n");
                 }
                 break;
             case 0x65:
@@ -7837,7 +7788,7 @@ u32 fn_8001F3B0(Unk8063E970 *arg0, u8 arg1, Unk8000EC58 *record) {
                         return 1;
                     }
                 } else {
-                    fn_8000C52C(str + 0x2295);
+                    fn_8000C52C("## CHECK ## YakedoMinMsg clientNo is not set\n");
                 }
                 break;
             case 0x55:
@@ -7856,7 +7807,7 @@ u32 fn_8001F3B0(Unk8063E970 *arg0, u8 arg1, Unk8000EC58 *record) {
                         return 1;
                     }
                 } else {
-                    fn_8000C52C(str + 0x22c3);
+                    fn_8000C52C("## CHECK ## YakedoMineMsg clientNo is not set\n");
                 }
                 break;
             case 0x9c:
@@ -7875,7 +7826,7 @@ u32 fn_8001F3B0(Unk8063E970 *arg0, u8 arg1, Unk8000EC58 *record) {
                         return 1;
                     }
                 } else {
-                    fn_8000C52C(str + 0x22f2);
+                    fn_8000C52C("## CHECK ## KonranMineMsg clientNo is not set\n");
                 }
                 break;
             case 0xa2:
@@ -7914,10 +7865,10 @@ u32 fn_8001FA9C(Unk8063E970 *bp, u8 idx, Unk8000EC58 *s) {
                             }
                             break;
                         }
-                        default: fn_8000C52C(lbl_804082E1, w); break;
+                        default: fn_8000C52C("## CHECK ## KonranMineMsg %d:actWazaNo\n", w); break;
                     }
                 } else {
-                    fn_8000C52C(lbl_804082B2);
+                    fn_8000C52C("## CHECK ## KonranMineMsg clientNo is not set\n");
                 }
                 break;
             case 0: break;
@@ -7932,7 +7883,7 @@ void fn_8001FBDC(Unk8063E970 *bp, u8 start) {
     for (i = start; i < bp->_9a54; i++) {
         if (fn_8001A544(&bp->_9a58[i]) == 1) {
             if (fn_80016EE0(bp, i) != 1) {
-                fn_8000C52C(lbl_80407C3D);
+                fn_8000C52C("## ERROR ## Cannot create a faint message.\n");
             }
         } else if ((bp->_9a58[i]._28 & 1) == 1) {
             fn_8001A56C(bp, i);
@@ -7969,7 +7920,6 @@ static inline void findMessage37a(const Unk8000EC58 *entry, u8 client, bool *fou
 // The test for 0x1CE (less than 20 and more than 30 percent) is never true in the game either, like two tests of
 // fn_800138FC.
 void fn_8001FCAC(Unk8063E970 *arg0) {
-    char *str = lbl_80405FC0;
     int out;
     Unk8000EC58 *record;
     Unk80035CB0 *turnEnd = arg0->_9d3c[1]._00;
@@ -7977,7 +7927,7 @@ void fn_8001FCAC(Unk8063E970 *arg0) {
         return;
     }
     if (fn_80035EA8(turnEnd) != 0x1001) {
-        fn_8000C52C(str + 0x2349, fn_80035EA8(turnEnd));
+        fn_8000C52C("## ERROR ## Turn End FightInfo is invalid %d:wazaNo\n", fn_80035EA8(turnEnd));
         return;
     }
     bool first = true;
@@ -8125,7 +8075,7 @@ void fn_8001FCAC(Unk8063E970 *arg0) {
                                 newId = 0x1ca;
                                 newPriority = 1;
                             } else {
-                                fn_8000C52C(str + 0x237e, newClient);
+                                fn_8000C52C("## WARNING ## horobi count (clientNo:%d) must be zero.\n", newClient);
                             }
                             break;
                         case 1:
@@ -8133,10 +8083,10 @@ void fn_8001FCAC(Unk8063E970 *arg0) {
                                 newId = 0x1cc;
                                 newPriority = 1;
                             } else {
-                                fn_8000C52C(str + 0x237e, newClient);
+                                fn_8000C52C("## WARNING ## horobi count (clientNo:%d) must be zero.\n", newClient);
                             }
                             break;
-                        default: fn_8000C52C(str + 0x23b6, arg0->_28bc[newClient]); break;
+                        default: fn_8000C52C("## ERROR ## horobi count is %d.\n", arg0->_28bc[newClient]); break;
                     }
                 }
                 break;
@@ -8144,7 +8094,7 @@ void fn_8001FCAC(Unk8063E970 *arg0) {
                 if (newClient <= 3 && slotBefore == slotNow && slotBefore <= 5) {
                     newId = 0x1c9;
                     newPriority = 1;
-                    fn_8000C52C(str + 0x23d7, arg0->_28bc[newClient]);
+                    fn_8000C52C("## ERROR ## horobi count is %d. but kizetsu is zero\n", arg0->_28bc[newClient]);
                 }
                 break;
             case 0x88:
@@ -8248,7 +8198,6 @@ void fn_8001FCAC(Unk8063E970 *arg0) {
 // TODO Name: queues the message (0x9D to 0xB4) of a Pokemon that faints at the end of the turn ("Turn End FightInfo");
 // called by fn_8001FC94
 void fn_8002062C(Unk8063E970 *arg0) {
-    char *str = lbl_80405FC0;
     Unk8000EC58 *previous, *cause;
     Unk80035CB0 *turnEnd = arg0->_9d3c[1]._00;
     int i;
@@ -8256,7 +8205,7 @@ void fn_8002062C(Unk8063E970 *arg0) {
         return;
     }
     if (fn_80035EA8(turnEnd) != 0x1001) {
-        fn_8000C52C(str + 0x2349, fn_80035EA8(turnEnd));
+        fn_8000C52C("## ERROR ## Turn End FightInfo is invalid %d:wazaNo\n", fn_80035EA8(turnEnd));
         return;
     }
     int count = arg0->_9d3c[1]._05;
@@ -8385,7 +8334,7 @@ void fn_8002062C(Unk8063E970 *arg0) {
                                                     }
                                                 }
                                                 if (weather == 0) {
-                                                    fn_8000C52C(str + 0x240c);
+                                                    fn_8000C52C("## CHECK ## plural faint by weather damage.\n");
                                                     break;
                                                 }
                                             }
@@ -8413,7 +8362,7 @@ void fn_8002062C(Unk8063E970 *arg0) {
                 break;
             default:
                 if (record->_14 != 0 && record->_16 == 0) {
-                    fn_8000C52C(str + 0x2439);
+                    fn_8000C52C("## ERROR ## HP is zero but not kizetsu?\n");
                     id = 0xb4;
                 }
                 break;
@@ -8444,7 +8393,7 @@ void fn_80020BF8(Unk8063E970 *p) {
         if (v >= 0x76b && v <= 0x110b) {
             u32 d = v - 0x76b;
             r = d % 5;
-            fn_8000C52C(lbl_80408422, d / 5 + 1, r + 1);
+            fn_8000C52C("[Jikkyo] waiting for pk%03d_%d playing\n", d / 5 + 1, r + 1);
             if (r == 2) {
                 fn_80015234(p, 0);
             }
@@ -8453,7 +8402,11 @@ void fn_80020BF8(Unk8063E970 *p) {
     if (p->_2669 < p->_1170) {
         s16 a = lbl_8063E988->fn_8039394C(p->_1174[p->_2669]);
         s8 b = lbl_8063E988->fn_80393918(p->_1174[p->_2669]);
-        fn_8000C52C(lbl_8040844A, p->_2669, b, a, p->_1174[p->_2669]);
+        fn_8000C52C("## WARNING ## CLEAR BATTLE MSG [%d] : %cb_%03d(%d) (timing is bad)\n",
+                    p->_2669,
+                    b,
+                    a,
+                    p->_1174[p->_2669]);
     }
     for (i = 0; i < 0x14; i++) {
         p->_1268[i].fn_802567E8();
@@ -8474,8 +8427,8 @@ void fn_80020D44(Unk8063E970 *p) {
             i = 0;
             while (p->_1268[p->_2669].fn_80256E24() == 1) {
                 if (fn_80009838() != 1) {
-                    if (!(i++ < (int)(lbl_80640688 + lbl_80640690 * lbl_8063D988))) {
-                        fn_8000C52C(lbl_804072A2);
+                    if (!(i++ < (int)(0.5f + 600.0f * lbl_8063D988))) {
+                        fn_8000C52C("playing wait count error");
                         break;
                     }
                 }
@@ -8496,7 +8449,7 @@ void fn_80020E34(Unk8063E970 *p) {
                 fn_80020EB8(p, i);
             }
         }
-        fn_8000C52C(lbl_8040848E);
+        fn_8000C52C("[Jikkyo] Battle message sound data is loaded.\n");
     }
 }
 
@@ -8517,7 +8470,7 @@ void fn_80020EB8(Unk8063E970 *p, int k) {
         }
     }
     if (p->_1268[k].mCount) {
-        fn_8000C52C(lbl_804084BD);
+        fn_8000C52C("## ERROR ## Not Clear BATTLE SOUND LIST\n");
     }
     p->_1268[k].fn_802565C0(n, 0, 0, -1, 0);
     for (i = 0; i < n; i++) {
@@ -8550,7 +8503,7 @@ void fn_80020EB8(Unk8063E970 *p, int k) {
 void fn_800210CC(Unk8063E970 *p, int n) {
     int c = p->_1170;
     if (c <= 0) {
-        fn_8000C52C(lbl_804084E6);
+        fn_8000C52C("## ERROR ## BATTLE MSG is empty.\n");
         return;
     }
     if (n + 1 == c) {
@@ -8589,7 +8542,10 @@ u32 fn_800210FC(Unk8063E970 *m, int id, u8 a, u8 b, u16 w, s16 v, u8 e, u32 flag
                             if (id == m->_1174[i]) {
                                 if (id != 0x73) {
                                     s16 s1 = lbl_8063E988->fn_8039394C(id);
-                                    fn_8000C52C(lbl_80408508, (s8)lbl_8063E988->fn_80393918(id), s1, id);
+                                    fn_8000C52C("## CHECK ## REPEAT BATTLE MSG : %cb_%03d(%d) (hinshi)\n",
+                                                (s8)lbl_8063E988->fn_80393918(id),
+                                                s1,
+                                                id);
                                 }
                                 return 0;
                             }
@@ -8636,7 +8592,6 @@ u32 fn_800210FC(Unk8063E970 *m, int id, u8 a, u8 b, u16 w, s16 v, u8 e, u32 flag
 // TODO Name: gives the sound pair (arg3, arg4) of the variable commentary sound arg1 (0x4A43 to 0x4A5A), like
 // fn_80015968; called by fn_80020EB8
 void fn_800213D0(void *arg0, int arg1, int arg2, int *arg3, int *arg4) {
-    char *str = lbl_80405FC0;
     int id;
     *arg3 = 0;
     switch (arg1) {
@@ -8645,10 +8600,10 @@ void fn_800213D0(void *arg0, int arg1, int arg2, int *arg3, int *arg4) {
                 *arg3 = (s16)fn_80024C88(arg2, 0);
                 *arg4 = (s16)fn_80024D04(arg2, 0);
                 if (*arg3 == 0) {
-                    fn_8000C52C(str + 0x257f, arg2);
+                    fn_8000C52C("## ERROR ## poke snd msg 0 is empty. : %d (mons no)\n", arg2);
                 }
             } else {
-                fn_8000C52C(str + 0x25b4, arg2);
+                fn_8000C52C("[Jikkyo] monsNo(%d) snd is skip.\n", arg2);
             }
             break;
         case 0x4a44:
@@ -8656,10 +8611,10 @@ void fn_800213D0(void *arg0, int arg1, int arg2, int *arg3, int *arg4) {
                 *arg3 = (s16)fn_80024C88(arg2, 1);
                 *arg4 = (s16)fn_80024D04(arg2, 1);
                 if (*arg3 == 0) {
-                    fn_8000C52C(str + 0x25d6, arg2);
+                    fn_8000C52C("## ERROR ## poke snd msg 1 is empty. : %d (mons no)\n", arg2);
                 }
             } else {
-                fn_8000C52C(str + 0x25b4, arg2);
+                fn_8000C52C("[Jikkyo] monsNo(%d) snd is skip.\n", arg2);
             }
             break;
         case 0x4a45:
@@ -8667,10 +8622,10 @@ void fn_800213D0(void *arg0, int arg1, int arg2, int *arg3, int *arg4) {
                 *arg3 = (s16)fn_80024C88(arg2, 2);
                 *arg4 = (s16)fn_80024D04(arg2, 2);
                 if (*arg3 == 0) {
-                    fn_8000C52C(str + 0x260b, arg2);
+                    fn_8000C52C("## ERROR ## poke snd msg 2 is empty. : %d (mons no)\n", arg2);
                 }
             } else {
-                fn_8000C52C(str + 0x25b4, arg2);
+                fn_8000C52C("[Jikkyo] monsNo(%d) snd is skip.\n", arg2);
             }
             break;
         case 0x4a46:
@@ -8678,10 +8633,10 @@ void fn_800213D0(void *arg0, int arg1, int arg2, int *arg3, int *arg4) {
                 *arg3 = (s16)fn_80024C88(arg2, 3);
                 *arg4 = (s16)fn_80024D04(arg2, 3);
                 if (*arg3 == 0) {
-                    fn_8000C52C(str + 0x2640, arg2);
+                    fn_8000C52C("## ERROR ## poke snd msg 3 is empty. : %d (mons no)\n", arg2);
                 }
             } else {
-                fn_8000C52C(str + 0x25b4, arg2);
+                fn_8000C52C("[Jikkyo] monsNo(%d) snd is skip.\n", arg2);
             }
             break;
         case 0x4a47:
@@ -8689,10 +8644,10 @@ void fn_800213D0(void *arg0, int arg1, int arg2, int *arg3, int *arg4) {
                 *arg3 = (s16)fn_80024C88(arg2, 4);
                 *arg4 = (s16)fn_80024D04(arg2, 4);
                 if (*arg3 == 0) {
-                    fn_8000C52C(str + 0x2675, arg2);
+                    fn_8000C52C("## ERROR ## poke snd msg 4 is empty. : %d (mons no)\n", arg2);
                 }
             } else {
-                fn_8000C52C(str + 0x25b4, arg2);
+                fn_8000C52C("[Jikkyo] monsNo(%d) snd is skip.\n", arg2);
             }
             break;
         case 0x4a4d:
@@ -8719,7 +8674,7 @@ void fn_800213D0(void *arg0, int arg1, int arg2, int *arg3, int *arg4) {
             *arg3 = fn_8000BC78(id);
             *arg4 = fn_8000BCA4(id);
             break;
-        default: fn_8000C52C(str + 0x26aa); break;
+        default: fn_8000C52C("[Jikkyo] #### sound id (%d) is under 19000. ####\n"); break;
     }
     if (*arg3 == 0) {
         id = (s16)fn_80024960(0x5c);
@@ -8727,6 +8682,17 @@ void fn_800213D0(void *arg0, int arg1, int arg2, int *arg3, int *arg4) {
         *arg4 = fn_8000BCA4(id);
     }
 }
+
+// TODO Name
+Unk800217CC lbl_804086FC[7] = {
+    &Unk8063E970::fn_80021A0C,
+    &Unk8063E970::fn_80021BA8,
+    &Unk8063E970::fn_80021D78,
+    &Unk8063E970::fn_80021DD0,
+    &Unk8063E970::fn_80021DE0,
+    &Unk8063E970::fn_80021E34,
+    &Unk8063E970::fn_80021974,
+};
 
 // TODO Calls handler idx of lbl_804086FC with arg.
 void fn_800217CC(Unk8063E970 *p, int idx, u32 arg) {
@@ -8747,9 +8713,9 @@ void fn_8002183C(Unk8063E970 *p) {
             }
             GSthreadManager::sInstance->sleepCurrentThread();
         }
-        fn_8000C52C(lbl_80408750, i + 1);
+        fn_8000C52C("[Jikkyo] WAIT for Creating Battle Message Count : %d\n", i + 1);
         if (i == 0x1e) {
-            fn_8000C52C(lbl_80408786);
+            fn_8000C52C("[Jikkyo] Parse or Preload is a very long time.\n");
         }
     }
 }
@@ -8764,59 +8730,59 @@ void fn_800218E8(Unk8063E970 *p) {
             }
             GSthreadManager::sInstance->sleepCurrentThread();
         }
-        fn_8000C52C(lbl_804087B6, i + 1);
+        fn_8000C52C("[Jikkyo] WAIT for Loading Battle Message Count : %d\n", i + 1);
         if (i == 0x1e) {
-            fn_8000C52C(lbl_804087EB);
+            fn_8000C52C("## WARNING ## Parsing Loading is a very long time.\n");
         }
     }
 }
 
 // TODO Handles the current event, or starts a new step.
-void fn_80021974(Unk8063E970 *bp) {
+void Unk8063E970::fn_80021974(int) {
     Unk80035CB0 *x = fn_80035D9C();
     if (fn_80035EA8(x) == 0x1000) {
-        fn_8000EC58(bp, x);
+        fn_8000EC58(this, x);
     } else if (fn_80035EA8(x) == 0x1001) {
-        fn_8000EC58(bp, x);
-    } else if (bp->_004c != fn_8016FA3C()) {
-        bp->_0054 = 1;
-        bp->_9de0 = bp->_9ddc;
+        fn_8000EC58(this, x);
+    } else if (_004c != fn_8016FA3C()) {
+        _0054 = 1;
+        _9de0 = _9ddc;
     }
 }
 
-// TODO Name: runs before each commentary script ("PreScriptRun" at lbl_80405FC0 + 0x285F)
-void fn_80021A0C(Unk8063E970 *arg0) {
-    char *str = lbl_80405FC0;
+// TODO Name: runs before each commentary script ("PreScriptRun")
+void Unk8063E970::fn_80021A0C(int) {
     Unk80035CB0 *second;
     Unk80035CB0 *first = fn_80035D9C();
     second = fn_80035D9C();
-    fn_8000C52C(str + 0x285f, fn_80035ED8(second), fn_80035EA8(first));
+    fn_8000C52C("[Jikkyo Script] ---- PreScriptRun %u:actClient, %u:wazaNo ----\n",
+                fn_80035ED8(second),
+                fn_80035EA8(first));
     Unk80035CB0 *current = fn_80035D9C();
-    arg0->_106c = 0;
-    arg0->_106f = 0xff;
+    _106c = 0;
+    _106f = 0xff;
     u16 move = fn_80035EA8(current);
     if (move != 0x1000) {
-        fn_8002183C(arg0);
-        if (arg0->_0054 < 2) {
-            fn_8000C52C(str + 0x289f);
-        } else if (arg0->_0054 == 2) {
-            if (arg0->_1170 > 0) {
-                arg0->_0054 = 3;
+        fn_8002183C(this);
+        if (_0054 < 2) {
+            fn_8000C52C("[Jikkyo] WaitForCreatingBattleMsg() : TIME OUT.\n");
+        } else if (_0054 == 2) {
+            if (_1170 > 0) {
+                _0054 = 3;
             } else {
-                arg0->_0054 = 4;
+                _0054 = 4;
             }
         }
-        arg0->_9db0 = 0;
-        arg0->_9db1 = 0;
-        arg0->_9db2 = 0;
-        arg0->_9daf = fn_80035ED8(current);
-        if (move != 0x1000 && move != 0x1001 && arg0->_1170 > 0) {
+        _9db0 = 0;
+        _9db1 = 0;
+        _9db2 = 0;
+        _9daf = fn_80035ED8(current);
+        if (move != 0x1000 && move != 0x1001 && _1170 > 0) {
             s8 i;
-            for (i = (u8)arg0->_2668 + 1; i < arg0->_1170; i++) {
-                if (arg0->_123c[i] == 0x1e && arg0->_11d8[i] == fn_80035ED8(current) &&
-                    arg0->_11ec[i] == fn_80035EA8(current)) {
-                    fn_8000C52C(str + 0x28d0, i);
-                    arg0->_2668 = i;
+            for (i = (u8)_2668 + 1; i < _1170; i++) {
+                if (_123c[i] == 0x1e && _11d8[i] == fn_80035ED8(current) && _11ec[i] == fn_80035EA8(current)) {
+                    fn_8000C52C("[Jikkyo Script] REQUEST Play Sound [%d] : WazaStart\n", i);
+                    _2668 = i;
                 }
             }
         }
@@ -8824,89 +8790,107 @@ void fn_80021A0C(Unk8063E970 *arg0) {
 }
 
 // TODO Copies the incoming packet and queues the requests it carries.
-void fn_80021BA8(Unk8063E970 *bp, int x) {
+void Unk8063E970::fn_80021BA8(int x) {
     u32 len;
     u8 *data;
     int off;
-    if (bp->_0050 > fn_8016FA3C()) {
+    if (_0050 > fn_8016FA3C()) {
         return;
     }
     data = fn_8016F3FC(&len);
     if (len == 0) {
         return;
     }
-    Unk8000D780 lock(&bp->_9de4);
-    bp->_9ddc++;
-    bp->_005d = x >> 28;
-    bp->_0060 = x & 0x0FFFFFFF;
-    off = bp->_0064 - 4;
-    bp->_0064 = len;
-    memcpy(bp->_0068, data, len + 2);
-    if (bp->_0054 == 4) {
+    Unk8000D780 lock(&_9de4);
+    _9ddc++;
+    _005d = x >> 28;
+    _0060 = x & 0x0FFFFFFF;
+    off = _0064 - 4;
+    _0064 = len;
+    memcpy(_0068, data, len + 2);
+    if (_0054 == 4) {
         if ((u32)len >= (u32)(off + 8) && data[off] == 0x15) {
-            fn_8000D818(bp, 5, off, bp->_9ddc);
-            fn_800218E8(bp);
+            fn_8000D818(this, 5, off, _9ddc);
+            fn_800218E8(this);
         } else if (data[0] == 0x18) {
-            int r = fn_800242D0(bp, 4, 0);
+            int r = fn_800242D0(this, 4, 0);
             if (r > 0) {
                 u8 sl = data[1];
                 int r2;
                 if (sl <= 3) {
-                    bp->_2890[sl] = 0;
-                    bp->_2898[sl] = 0xff;
-                    bp->_289c[sl] = 0;
-                    bp->_28a0[sl] = 0;
-                    bp->_28b0[sl] = 0;
-                    bp->_28b4[sl] = 0;
-                    bp->_28b8[sl] = 0;
-                    bp->_28bc[sl] = 0;
+                    _2890[sl] = 0;
+                    _2898[sl] = 0xff;
+                    _289c[sl] = 0;
+                    _28a0[sl] = 0;
+                    _28b0[sl] = 0;
+                    _28b4[sl] = 0;
+                    _28b8[sl] = 0;
+                    _28bc[sl] = 0;
                 }
-                r2 = fn_800242D0(bp, 3, 0);
+                r2 = fn_800242D0(this, 3, 0);
                 if ((u32)r2 == (u32)(r + 4)) {
-                    fn_8000D818(bp, 6, r2, bp->_9ddc);
-                    fn_800218E8(bp);
+                    fn_8000D818(this, 6, r2, _9ddc);
+                    fn_800218E8(this);
                 }
             }
         }
-    } else if (bp->_0054 == 3) {
-        fn_8000C52C(lbl_804088C5);
+    } else if (_0054 == 3) {
+        fn_8000C52C("## CHECK ## skip make msg by now loading.\n");
     }
 }
 
 // TODO Catches the 0x4C step up and starts a new step.
-void fn_80021D78(Unk8063E970 *p) {
-    if (p->_004c < p->_0050) {
-        fn_8000C52C(lbl_804088F0);
-        p->_004c = p->_0050;
+void Unk8063E970::fn_80021D78(int) {
+    if (_004c < _0050) {
+        fn_8000C52C("[Jikkyo] All Pokemon is changed ?\n");
+        _004c = _0050;
     }
-    fn_8000E06C(p);
+    fn_8000E06C(this);
 }
 
 // TODO Calls fn_8000EAE0 with the fields of x.
-void fn_80021DD0(Unk8063E970 *p, u32 x) {
-    fn_8000EAE0(p, (x >> 16) & 3, x & 0xFFFF);
+void Unk8063E970::fn_80021DD0(int x) {
+    fn_8000EAE0(this, (x >> 16) & 3, x & 0xFFFF);
 }
 
 // TODO Queues request 7 with x and waits for the queue to empty.
-void fn_80021DE0(Unk8063E970 *p, u32 x) {
-    fn_8000D818(p, 7, x, 0);
-    while ((int)fn_8000D734(p) > 0) {
+void Unk8063E970::fn_80021DE0(int x) {
+    fn_8000D818(this, 7, x, 0);
+    while ((int)fn_8000D734(this) > 0) {
         GSthreadManager::sInstance->sleepCurrentThread();
     }
 }
 
 // TODO Stores the low half of x in 0x48 when fn_8005F198 allows it.
-void fn_80021E34(Unk8063E970 *p, u32 x) {
+void Unk8063E970::fn_80021E34(int x) {
     if (fn_8011C974()->_001b == 1) {
         u8 r = fn_8005F198();
         if (r != 0 && r != 2 && r != 0xff) {
-            fn_8000C52C(lbl_8040662D, r);
+            fn_8000C52C("## WARNING ## menuClientNo (%d) is invalid.\n", r);
         }
         if (r <= 3 && r == 0) {
-            p->_0048 = (u16)x;
+            _0048 = (u16)x;
         }
     }
 }
+
+// TODO Name
+Unk800217CC lbl_80408914[14] = {
+    &Unk8063E970::fn_80021F34,
+    &Unk8063E970::fn_80021FE8,
+    &Unk8063E970::fn_800220F0,
+    &Unk8063E970::fn_800222A0,
+    &Unk8063E970::fn_8002255C,
+    &Unk8063E970::fn_8002267C,
+    &Unk8063E970::fn_80022938,
+    &Unk8063E970::fn_80022A58,
+    &Unk8063E970::fn_80022B60,
+    &Unk8063E970::fn_80022B98,
+    &Unk8063E970::fn_80022BD0,
+    &Unk8063E970::fn_80022C08,
+    &Unk8063E970::fn_80022C40,
+    &Unk8063E970::fn_80023DF0,
+};
 
 // TODO Calls handler idx of lbl_80408914 with arg.
 void fn_80021EC4(Unk8063E970 *p, int idx, u32 arg) {
@@ -8918,16 +8902,16 @@ void fn_80021EC4(Unk8063E970 *p, int idx, u32 arg) {
 }
 
 // TODO Handles notification k.
-void fn_80021F34(Unk8063E970 *bp, int k) {
-    fn_8000C52C(lbl_804089BC, k);
+void Unk8063E970::fn_80021F34(int k) {
+    fn_8000C52C("[Jikkyo Script] ---- TPC_JIKKYO_TRAINER ----\n", k);
     switch (k) {
         case 1:
-            if (bp->_9dae == 0) {
-                fn_8000D818(bp, 4, 0, 0);
+            if (_9dae == 0) {
+                fn_8000D818(this, 4, 0, 0);
                 int value = fn_8000BCB0(0);
-                fn_8000C52C(lbl_804089EA, (u8)value == 0 ? lbl_8063D330 : lbl_8063D335);
+                fn_8000C52C("[Jikkyo] Challenger : %s\n", (u8)value == 0 ? "male" : "female");
             }
-            bp->_9dae++;
+            _9dae++;
             break;
         case 0: break;
     }
@@ -8942,20 +8926,22 @@ static inline Unk80035CB0 *getCurrent() {
 }
 
 // TODO Marks the queued messages that match the current event.
-void fn_80021FE8(Unk8063E970 *p) {
+void Unk8063E970::fn_80021FE8(int) {
     Unk80035CB0 *b;
     Unk80035CB0 *a = getCurrent();
     b = getCurrent();
-    fn_8000C52C(lbl_80408A04, fn_80035ED8(b), fn_80035EA8(a));
-    if (p->_1170 <= 0) {
+    fn_8000C52C("[Jikkyo Script] ---- TPC_MENU_SHOW_DYNAMIC_TEXT %u:actClient %u:wazaNo ----\n",
+                fn_80035ED8(b),
+                fn_80035EA8(a));
+    if (_1170 <= 0) {
         return;
     }
     Unk80035CB0 *q = getCurrent();
     if (q != NULL) {
-        for (s8 i = p->_2668 + 1; i < p->_1170; i++) {
-            if (p->_123c[i] == 0x1f && p->_11d8[i] == fn_80035ED8(q) && p->_11ec[i] == fn_80035EA8(q)) {
-                fn_8000C52C(lbl_80408890, i);
-                p->_2668 = i;
+        for (s8 i = _2668 + 1; i < _1170; i++) {
+            if (_123c[i] == 0x1f && _11d8[i] == fn_80035ED8(q) && _11ec[i] == fn_80035EA8(q)) {
+                fn_8000C52C("[Jikkyo Script] REQUEST Play Sound [%d] : WazaStart\n", i);
+                _2668 = i;
             }
         }
     }
@@ -8963,21 +8949,26 @@ void fn_80021FE8(Unk8063E970 *p) {
 #pragma pop
 
 // TODO Handles message msg.
-void fn_800220F0(Unk8063E970 *p, u32 m) {
+void Unk8063E970::fn_800220F0(int m) {
     u32 b = ((Unk800220F0 *)&m)->b31_28;
     u32 a = (m >> 24) & 0xF;
     u32 k = (m >> 16) & 0xFF;
     u32 v = m & 0xFFFF;
-    fn_8000C52C(lbl_80408A51, m >> 28, a, k, v);
+    fn_8000C52C(
+        "[Jikkyo Script] ---- TPC_MENU_START_TRAINER_MESSAGE %u:trainerId %u:clientNo %u:msgType %u:monsNo ----\n",
+        (u32)m >> 28,
+        a,
+        k,
+        v);
     switch (k) {
         case 2:
-            if (p->_1070.mCount == 0) {
+            if (_1070.mCount == 0) {
                 int s = b & 1;
                 int e = 0;
-                switch (++p->_28d4[s]) {
+                switch (++_28d4[s]) {
                     case 1:
-                        if (p->_28d4[!s] == 0) {
-                            e = !p->_004c ? 0xb6 : 0xb7;
+                        if (_28d4[!s] == 0) {
+                            e = !_004c ? 0xb6 : 0xb7;
                         } else {
                             e = 0xba;
                         }
@@ -8985,18 +8976,18 @@ void fn_800220F0(Unk8063E970 *p, u32 m) {
                     case 2: e = 0xb9; break;
                 }
                 if (e) {
-                    fn_8000D818(p, 2, e, s);
+                    fn_8000D818(this, 2, e, s);
                 }
             }
             break;
         case 3:
-            p->_28d0 = 1;
-            if (p->_28cf != 0xff) {
-                p->_28cf++;
+            _28d0 = 1;
+            if (_28cf != 0xff) {
+                _28cf++;
             }
-            if (p->_1070.mCount == 0) {
+            if (_1070.mCount == 0) {
                 int flag = 0;
-                if (p->_28cf == 1) {
+                if (_28cf == 1) {
                     Unk80035CB0 *x = fn_80035D9C();
                     u32 r;
                     if (!x) {
@@ -9004,37 +8995,36 @@ void fn_800220F0(Unk8063E970 *p, u32 m) {
                     }
                     r = fn_80036E6C(x, a, 0);
                     if (r <= 5) {
-                        if (p->_2860[b][r] & 0xF8) {
+                        if (_2860[b][r] & 0xF8) {
                             flag = 1;
-                        } else if (p->_2878[b][r] < 0x21 && p->_2878[b][r] != 0) {
+                        } else if (_2878[b][r] < 0x21 && _2878[b][r] != 0) {
                             flag = 1;
                         }
                     }
                 }
-                fn_8000D818(p, 3, v, flag);
+                fn_8000D818(this, 3, v, flag);
             }
             break;
     }
 }
 
 // TODO Name: marks the queued commentary messages that follow the move of the current client; the "Miss" print and
-// the TPC_MENU_SHOW_FIGHTINFO_MES string (lbl_80405FC0 + 0x2B29) cover the miss case
-void fn_800222A0(Unk8063E970 *arg0, int arg1) {
+// the TPC_MENU_SHOW_FIGHTINFO_MES string cover the miss case
+void Unk8063E970::fn_800222A0(int arg1) {
     u8 found;
-    char *str = lbl_80405FC0;
     Unk80035CB0Sub *sub;
     Unk80035CB0 *current = fn_80035D9C();
     if (current == NULL) {
         return;
     }
     sub = current->_970;
-    if (arg0->_1170 <= 0) {
+    if (_1170 <= 0) {
         return;
     }
     switch (sub->_06) {
         case 0:
-            for (s8 i = arg0->_2668 + 1; i < arg0->_1170; i++) {
-                if (arg0->_123c[i] == 0x39 && sub->_0A == arg1) {
+            for (s8 i = _2668 + 1; i < _1170; i++) {
+                if (_123c[i] == 0x39 && sub->_0A == arg1) {
                     switch (sub->_10) {
                         case 0xd3:
                         case 0xd6:
@@ -9047,10 +9037,9 @@ void fn_800222A0(Unk8063E970 *arg0, int arg1) {
                         case 0x43a: found = 1; break;
                         default:    found = 0; break;
                     }
-                    if (found == 1 && arg0->_11d8[i] == fn_80035ED8(current) &&
-                        arg0->_11ec[i] == fn_80035EA8(current)) {
-                        fn_8000C52C(str + 0x28d0, i);
-                        arg0->_2668 = i;
+                    if (found == 1 && _11d8[i] == fn_80035ED8(current) && _11ec[i] == fn_80035EA8(current)) {
+                        fn_8000C52C("[Jikkyo Script] REQUEST Play Sound [%d] : WazaStart\n", i);
+                        _2668 = i;
                     }
                 }
             }
@@ -9059,11 +9048,11 @@ void fn_800222A0(Unk8063E970 *arg0, int arg1) {
             if (fn_800360D0(current) == 1) {
                 switch (current->_970->_2c[0]._20) {
                     case 0x23e:
-                        for (s8 i = arg0->_2668 + 1; i < arg0->_1170; i++) {
-                            if (arg0->_123c[i] == 0x25 && arg0->_11d8[i] == fn_80035ED8(current) &&
-                                arg0->_11ec[i] == fn_80035EA8(current)) {
-                                fn_8000C52C(str + 0x2af9, i);
-                                arg0->_2668 = i;
+                        for (s8 i = _2668 + 1; i < _1170; i++) {
+                            if (_123c[i] == 0x25 && _11d8[i] == fn_80035ED8(current) &&
+                                _11ec[i] == fn_80035EA8(current)) {
+                                fn_8000C52C("[Jikkyo Script] REQUEST Play Sound [%d] : Miss\n", i);
+                                _2668 = i;
                             }
                         }
                         break;
@@ -9071,35 +9060,36 @@ void fn_800222A0(Unk8063E970 *arg0, int arg1) {
             }
             break;
         case 3:
-            fn_8000C52C(str + 0x2b29);
-            for (s8 i = arg0->_2668 + 1; i < arg0->_1170; i++) {
-                if (arg0->_123c[i] == 0x1e && arg0->_11d8[i] == fn_80035ED8(current) &&
-                    arg0->_11ec[i] == fn_80035EA8(current)) {
-                    fn_8000C52C(str + 0x28d0, i);
-                    arg0->_2668 = i;
+            fn_8000C52C("[Jikkyo Script] ---- TPC_MENU_SHOW_FIGHTINFO_MES for miss case ----\n");
+            for (s8 i = _2668 + 1; i < _1170; i++) {
+                if (_123c[i] == 0x1e && _11d8[i] == fn_80035ED8(current) && _11ec[i] == fn_80035EA8(current)) {
+                    fn_8000C52C("[Jikkyo Script] REQUEST Play Sound [%d] : WazaStart\n", i);
+                    _2668 = i;
                 }
             }
             break;
     }
 }
 
-// TODO Name: handles commentary event TPC_JIKKYO_WAZA_START (string at lbl_80408B2E) with count arg1
-void fn_8002255C(Unk8063E970 *arg0, int arg1) {
+// TODO Name: handles commentary event TPC_JIKKYO_WAZA_START with count arg1
+void Unk8063E970::fn_8002255C(int arg1) {
     Unk80035CB0 *second;
     Unk80035CB0 *first = fn_80035D9C();
     second = fn_80035D9C();
-    fn_8000C52C(lbl_80408B2E, fn_80035ED8(second), fn_80035EA8(first), arg1);
+    fn_8000C52C("[Jikkyo Script] ---- TPC_JIKKYO_WAZA_START %u:actClient %u:wazaNo %d:count ----\n",
+                fn_80035ED8(second),
+                fn_80035EA8(first),
+                arg1);
     if (arg1 != 0) {
         if (arg1 == 1) {
-            if (arg0->_1170 != 0) {
+            if (_1170 != 0) {
                 Unk80035CB0 *current = fn_80035D9C();
                 if (current) {
                     s8 i;
-                    for (i = (u8)arg0->_2668 + 1; i < arg0->_1170; i++) {
-                        if (arg0->_123c[i] == 0x23 && arg0->_11d8[i] == fn_80035ED8(current) &&
-                            arg0->_11ec[i] == fn_80035EA8(current)) {
-                            fn_8000C52C(lbl_80408890, i);
-                            arg0->_2668 = i;
+                    for (i = (u8)_2668 + 1; i < _1170; i++) {
+                        if (_123c[i] == 0x23 && _11d8[i] == fn_80035ED8(current) && _11ec[i] == fn_80035EA8(current)) {
+                            fn_8000C52C("[Jikkyo Script] REQUEST Play Sound [%d] : WazaStart\n", i);
+                            _2668 = i;
                         }
                     }
                 }
@@ -9110,63 +9100,68 @@ void fn_8002255C(Unk8063E970 *arg0, int arg1) {
 
 #pragma push
 #pragma dont_inline off
-// TODO Name: handles commentary event TPC_JIKKYO_DAMAGE (lbl_80405FC0 + 0x2BBF) for damage count _9db0
-void fn_8002267C(Unk8063E970 *arg0) {
-    char *str = lbl_80405FC0;
+// TODO Name: handles commentary event TPC_JIKKYO_DAMAGE for damage count _9db0
+void Unk8063E970::fn_8002267C(int) {
     Unk80035CB0 *second;
     Unk80035CB0 *first = getCurrent();
     second = getCurrent();
-    fn_8000C52C(str + 0x2bbf, arg0->_9db0, fn_80035ED8(second), fn_80035EA8(first));
-    arg0->_9db0++;
-    if (arg0->_1170 == 0) {
+    fn_8000C52C("[Jikkyo Script] ---- TPC_JIKKYO_DAMAGE [%d] %u:actClient %u:wazaNo ----\n",
+                _9db0,
+                fn_80035ED8(second),
+                fn_80035EA8(first));
+    _9db0++;
+    if (_1170 == 0) {
         return;
     }
     Unk80035CB0 *current = getCurrent();
     if (current == NULL) {
         return;
     }
-    if (arg0->_9db0 == 0 || arg0->_9db0 > fn_800360D0(current)) {
+    if (_9db0 == 0 || _9db0 > fn_800360D0(current)) {
         if (fn_80035EA8(current) != 0xfb) {
-            fn_8000C52C(str + 0x2c08, arg0->_9db0, fn_800360D0(current), fn_80035EA8(current));
+            fn_8000C52C("[Jikkyo] Damage Count (%d) is zero or over FightInfo having (%d). %d:wazaNo\n",
+                        _9db0,
+                        fn_800360D0(current),
+                        fn_80035EA8(current));
             return;
         }
     }
-    for (s8 i = arg0->_2668 + 1; i < arg0->_1170; i++) {
-        if (arg0->_11d8[i] == fn_80035ED8(current) && arg0->_11ec[i] == fn_80035EA8(current)) {
-            switch (arg0->_123c[i]) {
+    for (s8 i = _2668 + 1; i < _1170; i++) {
+        if (_11d8[i] == fn_80035ED8(current) && _11ec[i] == fn_80035EA8(current)) {
+            switch (_123c[i]) {
                 case 0x22:
-                    if (arg0->_9db0 == 1) {
-                        fn_8000C52C(str + 0x2c55, i);
-                        arg0->_2668 = i;
+                    if (_9db0 == 1) {
+                        fn_8000C52C("[Jikkyo Script] REQUEST Play Sound [%d] : Damage\n", i);
+                        _2668 = i;
                     }
                     break;
                 case 0x23:
-                    if (arg0->_9db0 == 2) {
-                        fn_8000C52C(str + 0x2c55, i);
-                        arg0->_2668 = i;
+                    if (_9db0 == 2) {
+                        fn_8000C52C("[Jikkyo Script] REQUEST Play Sound [%d] : Damage\n", i);
+                        _2668 = i;
                     }
                     break;
                 case 0x24:
-                    if (arg0->_9db0 == fn_800360D0(current)) {
-                        fn_8000C52C(str + 0x2c55, i);
-                        arg0->_2668 = i;
+                    if (_9db0 == fn_800360D0(current)) {
+                        fn_8000C52C("[Jikkyo Script] REQUEST Play Sound [%d] : Damage\n", i);
+                        _2668 = i;
                     }
                     break;
                 case 0x25: {
                     u8 actClient = fn_80035ED8(current);
-                    Unk8002267C *entry = &current->_970->_2c[arg0->_9db0 - 1];
+                    Unk8002267C *entry = &current->_970->_2c[_9db0 - 1];
                     if (entry->_00 <= 3 && actClient == entry->_00) {
-                        fn_8000C52C(str + 0x2c55, i);
-                        arg0->_2668 = i;
+                        fn_8000C52C("[Jikkyo Script] REQUEST Play Sound [%d] : Damage\n", i);
+                        _2668 = i;
                     }
                     break;
                 }
                 case 0x26: {
                     u8 actClient = fn_80035ED8(current);
-                    Unk8002267C *entry = &current->_970->_2c[arg0->_9db0 - 1];
+                    Unk8002267C *entry = &current->_970->_2c[_9db0 - 1];
                     if (entry->_00 <= 3 && actClient != entry->_00 && !((actClient + entry->_00) & 1)) {
-                        fn_8000C52C(str + 0x2c55, i);
-                        arg0->_2668 = i;
+                        fn_8000C52C("[Jikkyo Script] REQUEST Play Sound [%d] : Damage\n", i);
+                        _2668 = i;
                     }
                     break;
                 }
@@ -9176,24 +9171,27 @@ void fn_8002267C(Unk8063E970 *arg0) {
 }
 #pragma pop
 
-// TODO Name: handles commentary event TPC_JIKKYO_HINSHI (string at lbl_80408C47)
-void fn_80022938(Unk8063E970 *arg0) {
+// TODO Name: handles commentary event TPC_JIKKYO_HINSHI
+void Unk8063E970::fn_80022938(int) {
     Unk80035CB0 *second;
     Unk80035CB0 *first = fn_80035D9C();
     second = fn_80035D9C();
-    fn_8000C52C(lbl_80408C47, arg0->_9db1, fn_80035ED8(second), fn_80035EA8(first));
-    if (arg0->_1170 != 0) {
+    fn_8000C52C("[Jikkyo Script] ---- TPC_JIKKYO_HINSHI [%d] %u:actClient %u:wazaNo ----\n",
+                _9db1,
+                fn_80035ED8(second),
+                fn_80035EA8(first));
+    if (_1170 != 0) {
         Unk80035CB0 *current = fn_80035D9C();
         if (current) {
             s8 i;
             u8 actClient = fn_80035ED8(current);
             u16 move = fn_80035EA8(current);
-            for (i = (u8)arg0->_2668 + 1; i < arg0->_1170; i++) {
-                if ((actClient == arg0->_11d8[i] && move == arg0->_11ec[i]) || move == 0x1001) {
-                    switch (arg0->_123c[i]) {
+            for (i = (u8)_2668 + 1; i < _1170; i++) {
+                if ((actClient == _11d8[i] && move == _11ec[i]) || move == 0x1001) {
+                    switch (_123c[i]) {
                         case 0x2e:
-                            fn_8000C52C(lbl_80408C90, i);
-                            arg0->_2668 = i;
+                            fn_8000C52C("[Jikkyo Script] REQUEST Play Sound [%d] : hinshi\n", i);
+                            _2668 = i;
                             break;
                     }
                 }
@@ -9202,21 +9200,22 @@ void fn_80022938(Unk8063E970 *arg0) {
     }
 }
 
-// TODO Name: handles commentary event TPC_JIKKYO_MISS (string at lbl_80408CC2)
-void fn_80022A58(Unk8063E970 *arg0) {
+// TODO Name: handles commentary event TPC_JIKKYO_MISS
+void Unk8063E970::fn_80022A58(int) {
     Unk80035CB0 *second;
     Unk80035CB0 *first = fn_80035D9C();
     second = fn_80035D9C();
-    fn_8000C52C(lbl_80408CC2, fn_80035ED8(second), fn_80035EA8(first));
-    if (arg0->_1170 != 0) {
+    fn_8000C52C("[Jikkyo Script] ---- TPC_JIKKYO_MISS %u:actClient %u:wazaNo ----\n",
+                fn_80035ED8(second),
+                fn_80035EA8(first));
+    if (_1170 != 0) {
         Unk80035CB0 *current = fn_80035D9C();
         if (current) {
             s8 i;
-            for (i = (u8)arg0->_2668 + 1; i < arg0->_1170; i++) {
-                if (arg0->_123c[i] == 0x31 && arg0->_11d8[i] == fn_80035ED8(current) &&
-                    arg0->_11ec[i] == fn_80035EA8(current)) {
-                    fn_8000C52C(lbl_80408AB9, i);
-                    arg0->_2668 = i;
+            for (i = (u8)_2668 + 1; i < _1170; i++) {
+                if (_123c[i] == 0x31 && _11d8[i] == fn_80035ED8(current) && _11ec[i] == fn_80035EA8(current)) {
+                    fn_8000C52C("[Jikkyo Script] REQUEST Play Sound [%d] : Miss\n", i);
+                    _2668 = i;
                 }
             }
         }
@@ -9224,36 +9223,37 @@ void fn_80022A58(Unk8063E970 *arg0) {
 }
 
 // TODO Prints the current event.
-void fn_80022B60() {
-    fn_8000C52C(lbl_80408D04, fn_80035ED8(fn_80035D9C()));
+void Unk8063E970::fn_80022B60(int) {
+    fn_8000C52C("[Jikkyo Script] ---- TPC_JIKKYO_ITEM %u:actClient ----\n", fn_80035ED8(fn_80035D9C()));
 }
 
 // TODO Prints the current event.
-void fn_80022B98() {
-    fn_8000C52C(lbl_80408D3C, fn_80035ED8(fn_80035D9C()));
+void Unk8063E970::fn_80022B98(int) {
+    fn_8000C52C("[Jikkyo Script] ---- TPC_JIKKYO_NORMAL_CHANGE %u:actClient ----\n", fn_80035ED8(fn_80035D9C()));
 }
 
 // TODO Prints the current event.
-void fn_80022BD0() {
-    fn_8000C52C(lbl_80408D7D, fn_80035ED8(fn_80035D9C()));
+void Unk8063E970::fn_80022BD0(int) {
+    fn_8000C52C("[Jikkyo Script] ---- TPC_JIKKYO_HINSHI_CHANGE %u:actClient ----\n", fn_80035ED8(fn_80035D9C()));
 }
 
 // TODO Prints the current event.
-void fn_80022C08() {
-    fn_8000C52C(lbl_80408DBE, fn_80035ED8(fn_80035D9C()));
+void Unk8063E970::fn_80022C08(int) {
+    fn_8000C52C("[Jikkyo Script] ---- TPC_JIKKYO_STILL %u:actClient ----\n", fn_80035ED8(fn_80035D9C()));
 }
 
 // TODO Name: queues the message for entry arg1 of the effect table of fn_80035D9C, or passes the entry on to
 // fn_8002347C, fn_80023790 or fn_800239DC
-void fn_80022C40(Unk8063E970 *arg0, int arg1) {
-    char *str = lbl_80405FC0;
-    fn_8000C52C(str + 0x2e37, fn_80035ED8(fn_80035D9C()), arg1);
+void Unk8063E970::fn_80022C40(int arg1) {
+    fn_8000C52C("[Jikkyo Script] ---- TPC_JIKKYO_ADD_EFFECT %u:actClient %d:count ----\n",
+                fn_80035ED8(fn_80035D9C()),
+                arg1);
     Unk80035CB0 *system = fn_80035D9C();
     if (!system) {
         return;
     }
     if (arg1 >= fn_80035F68(system)) {
-        fn_8000C52C(str + 0x2e7e);
+        fn_8000C52C("## ERROR ## OnJikkyoAddEffect argument value is invalid.\n");
         return;
     }
     Unk8000EC58 *record = &system->_96c[arg1];
@@ -9263,9 +9263,12 @@ void fn_80022C40(Unk8063E970 *arg0, int arg1) {
             case 0x90:
             case 0x93:
                 if (previous->_14 != 0 && previous->_16 == 0) {
-                    fn_8000D818(arg0, 2, 0xb8, 0);
+                    fn_8000D818(this, 2, 0xb8, 0);
                 } else {
-                    fn_8000C52C(str + 0x2eb8, previous->_04, previous->_14, previous->_16);
+                    fn_8000C52C("## CHECK ## %d:effectNo (hpFrom : hpTo = %d : %d)\n",
+                                previous->_04,
+                                previous->_14,
+                                previous->_16);
                 }
                 return;
         }
@@ -9280,27 +9283,27 @@ void fn_80022C40(Unk8063E970 *arg0, int arg1) {
                     switch (entry->_0c[j == 0]) {
                         case 0: break;
                         case 0x3ed:
-                            if (fn_80023E28(arg0, 0xbc) == 1) {
-                                fn_8000D818(arg0, 2, 0xbc, 0);
-                                fn_800241A8(arg0, 0xbc, 0);
+                            if (fn_80023E28(this, 0xbc) == 1) {
+                                fn_8000D818(this, 2, 0xbc, 0);
+                                fn_800241A8(this, 0xbc, 0);
                                 return;
                             }
                             break;
                         case 0x3ee:
-                            if (fn_80023E28(arg0, 0xbd) == 1) {
-                                fn_8000D818(arg0, 2, 0xbd, 0);
-                                fn_800241A8(arg0, 0xbd, 0);
+                            if (fn_80023E28(this, 0xbd) == 1) {
+                                fn_8000D818(this, 2, 0xbd, 0);
+                                fn_800241A8(this, 0xbd, 0);
                                 return;
                             }
                             break;
                     }
                     break;
                 case 0x26b:
-                    fn_80024480(arg0, system);
+                    fn_80024480(this, system);
                     if (client <= 3 && fn_80036554(system, client, 0, 0) == 0x17e) {
                         int count = 0;
                         if (client == 0) {
-                            int clients = arg0->_003d == 0 ? 2 : 4;
+                            int clients = _003d == 0 ? 2 : 4;
                             for (int i = 0; i < clients; i++) {
                                 switch (fn_80036554(system, i, 0, 0)) {
                                     case 0x89:
@@ -9311,22 +9314,22 @@ void fn_80022C40(Unk8063E970 *arg0, int arg1) {
                                 }
                             }
                         }
-                        if (count == 0 && fn_80024688(arg0) == 1 && fn_80023E28(arg0, 0xc2) == 1) {
-                            fn_8000D818(arg0, 2, 0xc2, 0);
-                            fn_800241A8(arg0, 0xc2, 0);
+                        if (count == 0 && fn_80024688(this) == 1 && fn_80023E28(this, 0xc2) == 1) {
+                            fn_8000D818(this, 2, 0xc2, 0);
+                            fn_800241A8(this, 0xc2, 0);
                             return;
                         }
                     }
-                    if (!(arg0->_28c0 & 3)) {
-                        arg0->_28c0 = (arg0->_28c0 & 0xFFFF7F00) | 2;
+                    if (!(_28c0 & 3)) {
+                        _28c0 = (_28c0 & 0xFFFF7F00) | 2;
                     }
                     break;
                 case 0x2ba:
-                    fn_80024480(arg0, system);
+                    fn_80024480(this, system);
                     if (client <= 3 && fn_80036554(system, client, 0, 0) == 0x17f) {
                         int count = 0;
                         if (client == 0) {
-                            int clients = arg0->_003d == 0 ? 2 : 4;
+                            int clients = _003d == 0 ? 2 : 4;
                             for (int i = 0; i < clients; i++) {
                                 switch (fn_80036554(system, i, 0, 0)) {
                                     case 0x89:
@@ -9337,47 +9340,47 @@ void fn_80022C40(Unk8063E970 *arg0, int arg1) {
                                 }
                             }
                         }
-                        if (count == 0 && fn_80024688(arg0) == 1 && fn_80023E28(arg0, 0xc4) == 1) {
-                            fn_8000D818(arg0, 2, 0xc4, 0);
-                            fn_800241A8(arg0, 0xc4, 0);
+                        if (count == 0 && fn_80024688(this) == 1 && fn_80023E28(this, 0xc4) == 1) {
+                            fn_8000D818(this, 2, 0xc4, 0);
+                            fn_800241A8(this, 0xc4, 0);
                             return;
                         }
                     }
-                    if (!(arg0->_28c0 & 0x30)) {
-                        arg0->_28c0 = (arg0->_28c0 & 0xFFFF7F00) | 0x20;
+                    if (!(_28c0 & 0x30)) {
+                        _28c0 = (_28c0 & 0xFFFF7F00) | 0x20;
                     }
                     break;
                 case 0x2b7:
-                    fn_80024480(arg0, system);
-                    if (fn_80024688(arg0) == 1 && fn_80023E28(arg0, 0xda) == 1) {
-                        fn_8000D818(arg0, 2, 0xda, 0);
-                        fn_800241A8(arg0, 0xda, 0);
+                    fn_80024480(this, system);
+                    if (fn_80024688(this) == 1 && fn_80023E28(this, 0xda) == 1) {
+                        fn_8000D818(this, 2, 0xda, 0);
+                        fn_800241A8(this, 0xda, 0);
                         return;
                     }
-                    if (!(arg0->_28c0 & 0xc)) {
-                        arg0->_28c0 = (arg0->_28c0 & 0xFFFF7F00) | 8;
+                    if (!(_28c0 & 0xc)) {
+                        _28c0 = (_28c0 & 0xFFFF7F00) | 8;
                     }
                     break;
                 case 0x2bd:
-                    fn_80024480(arg0, system);
-                    if (fn_80024688(arg0) == 1 && fn_80023E28(arg0, 0xd8) == 1) {
-                        fn_8000D818(arg0, 2, 0xd8, 0);
-                        fn_800241A8(arg0, 0xd8, 0);
+                    fn_80024480(this, system);
+                    if (fn_80024688(this) == 1 && fn_80023E28(this, 0xd8) == 1) {
+                        fn_8000D818(this, 2, 0xd8, 0);
+                        fn_800241A8(this, 0xd8, 0);
                         return;
                     }
-                    if (!(arg0->_28c0 & 0xc0)) {
-                        arg0->_28c0 = (arg0->_28c0 & 0xFFFF7F00) | 0x80;
+                    if (!(_28c0 & 0xc0)) {
+                        _28c0 = (_28c0 & 0xFFFF7F00) | 0x80;
                     }
                     break;
                 case 0x296: {
                     u8 target = 0xff;
-                    if (arg0->_003d == 0) {
+                    if (_003d == 0) {
                         target = entry->_00 == 0;
                     } else {
                         u8 foe0 = (entry->_00 + 1) & 3;
                         u8 foe1 = (entry->_00 + 3) & 3;
-                        u8 ability0 = arg0->_289c[foe0];
-                        u8 ability1 = arg0->_289c[foe1];
+                        u8 ability0 = _289c[foe0];
+                        u8 ability1 = _289c[foe1];
                         if (ability0 == 0x16 && ability1 != 0x16 && ability1 != 0x24) {
                             target = foe0;
                         } else if (ability0 != 0x16 && ability0 != 0x24 && ability1 == 0x16) {
@@ -9385,37 +9388,40 @@ void fn_80022C40(Unk8063E970 *arg0, int arg1) {
                         }
                     }
                     if (target <= 3) {
-                        if ((arg0->_003d == 0 && arg0->_004c == 0) || arg0->_289c[target] == 0x16) {
-                            if (fn_80023E28(arg0, 0xc6) == 1) {
+                        if ((_003d == 0 && _004c == 0) || _289c[target] == 0x16) {
+                            if (fn_80023E28(this, 0xc6) == 1) {
                                 u32 species = fn_80036554(system, target, 0, 0);
-                                fn_8000D818(arg0, 2, 0xc6, species << 16);
-                                fn_800241A8(arg0, 0xc6, 0);
+                                fn_8000D818(this, 2, 0xc6, species << 16);
+                                fn_800241A8(this, 0xc6, 0);
                                 return;
                             }
-                        } else if (arg0->_003d != 1 || arg0->_004c != 0) {
-                            fn_8000C52C(str + 0x2eeb);
-                            fn_8000C52C(str + 0x2f17, target, arg0->_289c[target], entry->_00);
+                        } else if (_003d != 1 || _004c != 0) {
+                            fn_8000C52C("[Jikkyo] TokuseiStatusDownM2MMsg is found.\n");
+                            fn_8000C52C("[Jikkyo] %d:ikakuClientNo(%d:Tokusyu) %d:adefClientNo)\n",
+                                        target,
+                                        _289c[target],
+                                        entry->_00);
                         }
                     }
                     break;
                 }
                 case 0x2d1: {
                     const u8 target = entry->_00;
-                    if (target <= 3 && arg0->_289c[target] == 0x3b && fn_80023E28(arg0, 0xd5) == 1) {
+                    if (target <= 3 && _289c[target] == 0x3b && fn_80023E28(this, 0xd5) == 1) {
                         u32 species = fn_80036554(system, target, 0, 0);
-                        fn_8000D818(arg0, 2, 0xd5, species << 16);
-                        fn_800241A8(arg0, 0xd5, 0);
+                        fn_8000D818(this, 2, 0xd5, species << 16);
+                        fn_800241A8(this, 0xd5, 0);
                         return;
                     }
                     break;
                 }
                 case 0x458: {
                     const u8 target = entry->_00;
-                    if (target <= 3 && arg0->_289c[target] == 0x70 && fn_80023E28(arg0, 0xd7) == 1) {
+                    if (target <= 3 && _289c[target] == 0x70 && fn_80023E28(this, 0xd7) == 1) {
                         u32 species = fn_80036554(system, target, 0, 0);
                         if (species == 0x1e6) {
-                            fn_8000D818(arg0, 2, 0xd7, species << 16);
-                            fn_800241A8(arg0, 0xd7, 0);
+                            fn_8000D818(this, 2, 0xd7, species << 16);
+                            fn_800241A8(this, 0xd7, 0);
                             return;
                         }
                     }
@@ -9424,14 +9430,14 @@ void fn_80022C40(Unk8063E970 *arg0, int arg1) {
             }
         }
     }
-    if (arg0->_1170 != 0) {
+    if (_1170 != 0) {
         if (record->_04 == 0x64) {
-            fn_8002347C(arg0, system, record, arg1);
+            fn_8002347C(this, system, record, arg1);
         } else {
             switch (fn_80035EA8(system)) {
                 case 0x1000: break;
-                case 0x1001: fn_80023790(arg0, system, record, arg1); break;
-                default:     fn_800239DC(arg0, system, record, arg1); break;
+                case 0x1001: fn_80023790(this, system, record, arg1); break;
+                default:     fn_800239DC(this, system, record, arg1); break;
             }
         }
     }
@@ -9439,7 +9445,6 @@ void fn_80022C40(Unk8063E970 *arg0, int arg1) {
 
 // TODO Name: marks the queued faint commentary ("hinshi") messages that match arg1 and the client in arg2
 void fn_8002347C(Unk8063E970 *arg0, Unk80035CB0 *arg1, Unk8000EC58 *arg2, u8 arg3) {
-    char *str = lbl_80405FC0;
     u8 client = arg2->_00;
     arg0->_9db1++;
     arg0->_9db2 |= 1 << client;
@@ -9450,10 +9455,10 @@ void fn_8002347C(Unk8063E970 *arg0, Unk80035CB0 *arg1, Unk8000EC58 *arg2, u8 arg
                 case 0x2f:
                     if (arg2->_00 == arg0->_11d8[i] && i == arg0->_1170 - 1) {
                         if (arg3 == arg0->_1250[i]) {
-                            fn_8000C52C(str + 0x2f4f, i);
+                            fn_8000C52C("[Jikkyo Script] REQUEST Play Sound [%d] : hinshi_turn_end\n", i);
                             arg0->_2668 = i;
                         } else {
-                            fn_8000C52C(str + 0x2f8a, arg3, arg0->_1250[i]);
+                            fn_8000C52C("## ERROR ## turn end adef index %d : %d\n", arg3, arg0->_1250[i]);
                         }
                     }
                     break;
@@ -9464,45 +9469,45 @@ void fn_8002347C(Unk8063E970 *arg0, Unk80035CB0 *arg1, Unk8000EC58 *arg2, u8 arg
                 switch (arg0->_123c[i]) {
                     case 0x27:
                         if (arg0->_9db1 == 1) {
-                            fn_8000C52C(str + 0x2cd0, i);
+                            fn_8000C52C("[Jikkyo Script] REQUEST Play Sound [%d] : hinshi\n", i);
                             arg0->_2668 = i;
                         }
                         break;
                     case 0x28:
                         if (arg0->_9db1 == 2) {
-                            fn_8000C52C(str + 0x2fb3, i);
+                            fn_8000C52C("[Jikkyo Script] REQUEST Play Sound [%d] : hinshi_second\n", i);
                             arg0->_2668 = i;
                         }
                         break;
                     case 0x29:
                         if ((arg2->_00 + actClient) & 1) {
-                            fn_8000C52C(str + 0x2fec, i);
+                            fn_8000C52C("[Jikkyo Script] REQUEST Play Sound [%d] : hinshi_self\n", i);
                             arg0->_2668 = i;
                         }
                         break;
                     case 0x2a:
                         if (arg0->_9db1 >= 2 && ((arg2->_00 + actClient) & 1) &&
                             (arg0->_9db2 & (u8)(1 << ((arg2->_00 + 2) & 3)))) {
-                            fn_8000C52C(str + 0x2fec, i);
+                            fn_8000C52C("[Jikkyo Script] REQUEST Play Sound [%d] : hinshi_self\n", i);
                             arg0->_2668 = i;
                         }
                         break;
                     case 0x2b:
                         if (i > 0 && i - 1 == arg0->_2668 &&
                             (arg0->_123c[i - 1] == 0x27 || arg0->_123c[i - 1] == 0x29 || arg0->_123c[i - 1] == 0x2a)) {
-                            fn_8000C52C(str + 0x2fec, i);
+                            fn_8000C52C("[Jikkyo Script] REQUEST Play Sound [%d] : hinshi_self\n", i);
                             arg0->_2668 = i;
                         }
                         break;
                     case 0x2c:
                         if (arg2->_00 == actClient) {
-                            fn_8000C52C(str + 0x2fec, i);
+                            fn_8000C52C("[Jikkyo Script] REQUEST Play Sound [%d] : hinshi_self\n", i);
                             arg0->_2668 = i;
                         }
                         break;
                     case 0x2d:
                         if (!((arg2->_00 + actClient) & 1) && arg2->_00 != actClient) {
-                            fn_8000C52C(str + 0x2fec, i);
+                            fn_8000C52C("[Jikkyo Script] REQUEST Play Sound [%d] : hinshi_self\n", i);
                             arg0->_2668 = i;
                         }
                         break;
@@ -9511,7 +9516,9 @@ void fn_8002347C(Unk8063E970 *arg0, Unk80035CB0 *arg1, Unk8000EC58 *arg2, u8 arg
                             for (int j = 0; j < 2; j++) {
                                 switch (arg2->_0c[j]) {
                                     case 0x31d:
-                                        fn_8000C52C(str + 0x3023, i);
+                                        fn_8000C52C(
+                                            "[Jikkyo Script] REQUEST Play Sound [%d] : turn end konran/nemuri\n",
+                                            i);
                                         arg0->_2668 = i;
                                         break;
                                     case 0: break;
@@ -9527,7 +9534,6 @@ void fn_8002347C(Unk8063E970 *arg0, Unk80035CB0 *arg1, Unk8000EC58 *arg2, u8 arg
 
 // TODO Marks the queued messages that match entry e for slot.
 void fn_80023790(Unk8063E970 *m, Unk80035CB0 *unused, Unk8000EC58 *e, u8 c) {
-    char *str = lbl_80405FC0;
     Unk8063E970 *mi;
     s8 i;
     for (i = m->_2668 + 1; i < m->_1170; i++) {
@@ -9540,10 +9546,10 @@ void fn_80023790(Unk8063E970 *m, Unk80035CB0 *unused, Unk8000EC58 *e, u8 c) {
             case 0x22:
                 if (c == mi->_1250[0]) {
                     if (e->_14 > e->_16 && e->_00 == mi->_11d8[0]) {
-                        fn_8000C52C(str + 0x30b0);
+                        fn_8000C52C("[Jikkyo Script] REQUEST Play Sound [%d] : turn end damage\n");
                         m->_2668 = i;
                     } else {
-                        fn_8000C52C(str + 0x30eb);
+                        fn_8000C52C("## ERROR ## turn end action clientNo or HP is bad.\n");
                     }
                 }
                 break;
@@ -9554,10 +9560,10 @@ void fn_80023790(Unk8063E970 *m, Unk80035CB0 *unused, Unk8000EC58 *e, u8 c) {
                         case 0xe:
                         case 0x89:
                             if (e->_00 == mi->_11d8[0]) {
-                                fn_8000C52C(str + 0x30b0, i);
+                                fn_8000C52C("[Jikkyo Script] REQUEST Play Sound [%d] : turn end damage\n", i);
                                 m->_2668 = i;
                             } else {
-                                fn_8000C52C(str + 0x311f);
+                                fn_8000C52C("## ERROR ## turn end action clientNo is bad.\n");
                             }
                             break;
                     }
@@ -9573,10 +9579,11 @@ void fn_80023790(Unk8063E970 *m, Unk80035CB0 *unused, Unk8000EC58 *e, u8 c) {
                             case 0x152:
                             case 0x26e:
                                 if (e->_00 == mi->_11d8[0]) {
-                                    fn_8000C52C(str + 0x3023, i);
+                                    fn_8000C52C("[Jikkyo Script] REQUEST Play Sound [%d] : turn end konran/nemuri\n",
+                                                i);
                                     m->_2668 = i;
                                 } else {
-                                    fn_8000C52C(str + 0x311f);
+                                    fn_8000C52C("## ERROR ## turn end action clientNo is bad.\n");
                                 }
                                 break;
                             case 0: break;
@@ -9586,13 +9593,13 @@ void fn_80023790(Unk8063E970 *m, Unk80035CB0 *unused, Unk8000EC58 *e, u8 c) {
                 break;
             case 0x34:
                 if (c == mi->_1250[0] && e->_04 == 0x86) {
-                    fn_8000C52C(str + 0x2f4f);
+                    fn_8000C52C("[Jikkyo Script] REQUEST Play Sound [%d] : hinshi_turn_end\n");
                     m->_2668 = i;
                 }
                 break;
             case 0x35:
                 if (e->_04 == 0x87) {
-                    fn_8000C52C(str + 0x2f4f);
+                    fn_8000C52C("[Jikkyo Script] REQUEST Play Sound [%d] : hinshi_turn_end\n");
                     m->_2668 = i;
                 }
                 break;
@@ -9647,7 +9654,7 @@ int fn_80023AB0(Unk8063E970 *p, u16 k, u32 y, u8 a, u16 b, Unk80035CB0 *x) {
         for (i = (u8)p->_2668 + 1; i < p->_1170; i++) {
             int j = i;
             if (t == p->_123c[j] && a == p->_11d8[j] && b == p->_11ec[j]) {
-                fn_8000C52C(lbl_80408AB9);
+                fn_8000C52C("[Jikkyo Script] REQUEST Play Sound [%d] : Miss\n");
                 p->_2668 = i;
             }
         }
@@ -9704,7 +9711,7 @@ int fn_80023BC0(Unk8063E970 *arg0, int arg1, u32 arg2, u8 arg3, u16 arg4, Unk800
     if (type != 0) {
         for (s8 i = arg0->_2668 + 1; i < arg0->_1170; i++) {
             if (type == arg0->_123c[i] && arg3 == arg0->_11d8[i] && arg4 == arg0->_11ec[i]) {
-                fn_8000C52C(lbl_80408AB9, i);
+                fn_8000C52C("[Jikkyo Script] REQUEST Play Sound [%d] : Miss\n", i);
                 arg0->_2668 = i;
             }
         }
@@ -9713,8 +9720,8 @@ int fn_80023BC0(Unk8063E970 *arg0, int arg1, u32 arg2, u8 arg3, u16 arg4, Unk800
 }
 
 // TODO Prints the current event.
-void fn_80023DF0() {
-    fn_8000C52C(lbl_80409170, fn_80035ED8(fn_80035D9C()));
+void Unk8063E970::fn_80023DF0(int) {
+    fn_8000C52C("[Jikkyo Script] ---- unknown method ID %u:actClient ----\n", fn_80035ED8(fn_80035D9C()));
 }
 
 // TODO Returns whether message id can be queued.
@@ -9858,13 +9865,11 @@ u32 fn_80024254(Unk8063E970 *bp, u8 k) {
 
 // TODO Returns the offset of the first record of type key in the packet, or -1.
 int fn_800242D0(Unk8063E970 *p, u8 k, u32 start) {
-    char *str;
     u32 total;
     u32 pos;
     u8 *end;
     u8 *cur;
     total = p->_0064;
-    str = lbl_80405FC0;
     cur = p->_0068 + start;
     end = p->_0068 + total;
     pos = start;
@@ -9904,9 +9909,9 @@ int fn_800242D0(Unk8063E970 *p, u8 k, u32 start) {
             case 26: sz = 4; break;
             case 30: sz = 4; break;
             default:
-                fn_8000C52C(str + 0x31ea, t);
-                fn_8000C52C(str + 0x1640, start, pos);
-                fn_8000C52C(str + 0x165d, total);
+                fn_8000C52C("## WARNING ## The log command (%d) is unknown.\n", t);
+                fn_8000C52C("[Jikkyo] logofs  : %d -> %d\n", start, pos);
+                fn_8000C52C("[Jikkyo] logsize : %d\n", total);
                 cur = end;
                 break;
         }
@@ -9930,7 +9935,7 @@ void fn_80024480(Unk8063E970 *bp, Unk80035CB0 *x) {
     if (bp->_9db3 == 1) {
         return;
     }
-    fn_8000C52C(lbl_80409258);
+    fn_8000C52C("[Jikkyo] Setup Appear Weather.\n");
     bp->_9db3 = 1;
     c0 = 0;
     c1 = 0;
@@ -9979,12 +9984,19 @@ void fn_80024480(Unk8063E970 *bp, Unk80035CB0 *x) {
 // TODO Returns 0 while the 0x9DB5 count is below the 0x9DB4 count.
 u32 fn_80024688(Unk8063E970 *p) {
     if (p->_0050 == 0 && p->_9db4 != 0) {
-        fn_8000C52C(lbl_80409278, p->_9db5, p->_9db4);
+        fn_8000C52C("[Jikkyo] Appear Weather %d / %d\n", p->_9db5, p->_9db4);
         if (p->_9db5 < p->_9db4) {
             return 0;
         }
     }
     return 1;
+}
+
+// TODO Only its error text is left. The linker stripped it.
+void PlaySoundMsgAndWait(Unk8063E970 *p) {
+    if (p->_0000) {
+        fn_8000C52C("## ERROR ## can'not use PlaySoundMsgAndWait in JIKKYO Alive\n");
+    }
 }
 
 // TODO Starts the sound of the current event; returns 1 when it is ready.
@@ -10003,23 +10015,22 @@ int fn_80024700() {
             }
         }
     }
-    fn_8000C52C(lbl_804092D6);
+    fn_8000C52C("## ERROR ## Nakigoe Prelaod is failed.\n");
     return 0;
 }
 
 // TODO Plays the sound started by fn_80024700 when it matches n.
 int fn_800247AC(u32 n) {
-    char *str = lbl_80405FC0;
     int r;
-    fn_8000C52C(str + 0x333e, fn_80035ED8(fn_80035D9C()));
+    fn_8000C52C("[Jikkyo Script] ---- TPC_JIKKYO_NAKIGOE ID %u:actClient ----\n", fn_80035ED8(fn_80035D9C()));
     if (n < 1 || n > 0x1ed) {
         if (n != 0x259) {
-            fn_8000C52C(str + 0x337c, n);
+            fn_8000C52C("## ERROR ## MonsNo of Nakigoe sound is invalid. MonsNo = %d\n", n);
         }
         return 0;
     }
     if (lbl_8063E978 == 0) {
-        fn_8000C52C(str + 0x33b9);
+        fn_8000C52C("## ERROR ## Nakigoe sound is null.\n");
         return 0;
     }
     r = 0;
@@ -10027,7 +10038,7 @@ int fn_800247AC(u32 n) {
         if (fn_8000B42C(lbl_8063E978) == 1) {
             r = fn_8000B3B4(lbl_8063E978, 0);
         } else {
-            fn_8000C52C(str + 0x33dd);
+            fn_8000C52C("## ERROR ## Nakigoe sound is not still loaded.\n");
             fn_8000B46C(lbl_8063E978, 0);
         }
     }
@@ -10039,11 +10050,11 @@ int fn_800247AC(u32 n) {
 int fn_800248A0(u32 n) {
     if (n < 1 || n > 0x1ed) {
         if (n != 0x259) {
-            fn_8000C52C(lbl_8040933C, n);
+            fn_8000C52C("## ERROR ## MonsNo of Nakigoe sound is invalid. MonsNo = %d\n", n);
         }
         return 0;
     }
-    return fn_8000B170(n + 0x2f, 0, lbl_80640698);
+    return fn_8000B170(n + 0x2f, 0, 1.0f);
 }
 
 #pragma dont_inline off

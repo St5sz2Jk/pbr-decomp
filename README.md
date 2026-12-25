@@ -25,7 +25,7 @@ This repository contains no game assets or assembly. You need your own copy of t
 [![Overview](https://decomp.dev/pbr-ret/pbr-decomp.svg?mode=overview)][progress site]
 
 <!-- progress:start -->
-**99.94%** of the code matches the original (13,982 of 13,985 functions). **95.68%** is in finished units linked into the build.
+**99.94%** of the code matches the original (13,982 of 13,985 functions). **98.28%** is in finished units linked into the build.
 
 | Area | Size | Matched | |
 |---|---:|---:|---|

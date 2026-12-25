@@ -151,7 +151,7 @@ void FloorModule_BattleMain::fn_8000A814(u32 floorId, u32) {
     if (result != NULL) {
         result->fn_8017C6D8(settings);
     }
-    fn_8000D26C(fn_8000C7E8());
+    StartJikkyoPre(fn_8000C7E8());
     fn_8016A25C();
     if (lbl_8063E9B0 != NULL) {
         fn_80025278(lbl_8063E9B0, 1, "battleInit", 0, 0, 0, 0);
@@ -239,7 +239,7 @@ void FloorModule_BattleMain::fn_8000A814(u32 floorId, u32) {
     lbl_8063F158 = fn_80227574(fn_8016A7E0, NULL, 0x4000, 9, 1);
     fn_800584E8();
     fn_800583A4();
-    fn_8000D3C4(fn_8000C7E8());
+    StartJikkyo(fn_8000C7E8());
     fn_80009808(0);
 }
 
@@ -256,7 +256,7 @@ void FloorModule_BattleMain::fn_8000A95C(u32 floorId, u32) {
         effects->fn_8004D904();
     }
     fn_8000B570(0.5f + 30.0f * lbl_8063D988);
-    fn_8000D68C(fn_8000C7E8());
+    EndJikkyo(fn_8000C7E8());
     fn_8000B608(0.5f + 5.0f * lbl_8063D988);
     fn_8000B678(0.5f + 5.0f * lbl_8063D988);
     fn_8000B6B0(0.5f + 5.0f * lbl_8063D988);
