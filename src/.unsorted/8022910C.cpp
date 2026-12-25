@@ -246,6 +246,11 @@ struct Unk8022A028Block {
     /* 0x18 */ u32 _8;
     /* 0x1C */ u8 _unk1C[0x4];
     /* 0x20 */ u8 mData[];
+
+    // TODO Name
+    s32 *getHeader() {
+        return &mCount;
+    }
 };
 
 static inline Unk8022A028Block *getBlock(CChank *file, const char *tag) {
@@ -430,7 +435,7 @@ bool Tiga::fn_8022A028(CChank *file) {
 
     block = getBlock(file, "ARRY");
     if (block != NULL) {
-        s32 *arrays = &block->mCount;
+        s32 *arrays = block->getHeader();
         _96C = arrays[0];
         _970 = (Unk8022DB40 **)(arrays + 4);
         for (s32 i = 0; i < _96C; i++) {

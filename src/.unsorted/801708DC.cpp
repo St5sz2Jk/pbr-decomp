@@ -396,10 +396,9 @@ int fn_80170EE8(Unk80170EE8 *arg0, Unk80035CB0 *battle) {
         action._2c[i]._00 = 0xFF;
         action._2c[i]._0B = 0xFF;
         action._2c[i]._36 = 0xFF;
-        action._2c[i]._18[0] = 0xFF;
-        action._2c[i]._18[1] = 0xFF;
-        action._2c[i]._18[2] = 0xFF;
-        action._2c[i]._18[3] = 0xFF;
+        for (s32 j = 0; j < 4; j++) {
+            action._2c[i]._18[j] = 0xFF;
+        }
     }
     arg0->_10 = 0;
     arg0->_21 = 0;

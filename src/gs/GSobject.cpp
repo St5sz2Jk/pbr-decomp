@@ -1090,6 +1090,11 @@ void GSobject::update(f32 deltaTime, bool updateNodes) {
 
 // TODO Renders the shadow of the object and its children from light into _44
 // (and _48), and sets up the matrices that project it
+// TODO Name
+static inline GSobject *getObject(GSlistNode *node) {
+    return static_cast<GSobject *>(node->mData);
+}
+
 bool GSobject::fn_801F6AFC(GScamera *camera, GSlight *light) {
     GSlistNode *node;
     u16 i;
@@ -1140,7 +1145,7 @@ bool GSobject::fn_801F6AFC(GScamera *camera, GSlight *light) {
 
     GSboundingBox bbox = mBoundingBox;
     for (node = _38.mHead; node; node = node->sll.mNext) {
-        GSmath::expandBoundingBox(&bbox, &static_cast<GSobject *>(node->mData)->mBoundingBox);
+        GSmath::expandBoundingBox(&bbox, &getObject(node)->mBoundingBox);
     }
 
     lightPos = light->fn_801E6944();
@@ -1354,7 +1359,7 @@ bool GSobject::fn_801F6AFC(GScamera *camera, GSlight *light) {
         }
     }
     for (node = _38.mHead; node; node = node->sll.mNext) {
-        GSobject *child = static_cast<GSobject *>(node->mData);
+        GSobject *child = getObject(node);
         if (!child->checkFlag(1 << 0)) {
             continue;
         }

@@ -180,13 +180,17 @@ void animInterpolateQuat(f32 cursor, GSanimTrackData *track, GSkeyframe *kf1, GS
 }
 
 // TODO: Interpolates a colour
+static inline GScolor<u8> &getColor(GSkeyframe *kf, GSanimTrackData *const track) {
+    return GET_COLOR(track, kf->mValueIdx);
+}
+
 void fn_802216D8(f32 cursor, GSanimTrackData *track, GSkeyframe *kf1, GSkeyframe *kf2, u32 arg4) {
     u16 valueIdx = kf1->mValueIdx;
     switch (kf1->mInterpType) {
         case GS_INTERP_LINEAR: {
             f32 t = (cursor - kf1->mTime) / (kf2->mTime - kf1->mTime);
             GScolor<u8> &from = GET_COLOR(track, valueIdx);
-            GScolor<u8> &to = GET_COLOR(track, kf2->mValueIdx);
+            GScolor<u8> &to = getColor(kf2, track);
             f32 value;
             value = (1.f - t) * u8tof32(from.r);
             value += t * u8tof32(to.r);
@@ -207,7 +211,7 @@ void fn_802216D8(f32 cursor, GSanimTrackData *track, GSkeyframe *kf1, GSkeyframe
             GScolor<f32> &controlFrom = GET_COLOR_CONTROL(track, kf1->mControlIdxR);
             GScolor<f32> &controlTo = GET_COLOR_CONTROL(track, kf2->mControlIdxL);
             GScolor<u8> &from = GET_COLOR(track, valueIdx);
-            GScolor<u8> &to = GET_COLOR(track, kf2->mValueIdx);
+            GScolor<u8> &to = getColor(kf2, track);
             CACHED_COLOR(track).r =
                 f32tou8(0.5f + (from.r * h00 + to.r * h01 + controlFrom.r * h10 + controlTo.r * h11));
             CACHED_COLOR(track).g =
