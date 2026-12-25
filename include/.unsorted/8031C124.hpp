@@ -946,6 +946,7 @@ void fn_80333948(Unk803331D0 *friendData, u64 arg1);
 void fn_803339C0(const Unk80333578 *loginIds, Unk803331D0 *friendData);
 void fn_80333A5C(Unk803331D0 *friendData, s32 profileId);
 BOOL fn_80333C4C(const Unk803331D0 *friendData1, const Unk803331D0 *friendData2);
+void fn_80333D0C(const Unk80333578 *loginIds, const Unk803331D0 *friendData);
 void fn_80333F58(Unk80333578 *loginIds);
 u64 fn_803318F4();
 void fn_8033401C(s32 arg0);
