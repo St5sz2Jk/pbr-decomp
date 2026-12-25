@@ -508,7 +508,7 @@ void fn_80206DF4(void *arg0) {
         return;
     }
     if (file->mUsers == 0) {
-        fn_802068D0((Unk802068D0Node *)((Unk80206DF4Entry *)(file + 1) + file->mCount));
+        fn_802068D0(getNode(file));
         fn_802069E8(file);
     }
 }

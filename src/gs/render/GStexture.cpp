@@ -8,8 +8,8 @@
 
 #include "common.hpp"
 
-static u32 sTexturePoolCount;
 static GStexture *sTexturePool;
+static u32 sTexturePoolCount;
 
 // Four rows of the widest screen
 static u16 sTileRows[4 * 640];
@@ -697,32 +697,14 @@ void fn_8023E6F0(GStexture *texture) {
     u16 *texels = (u16 *)fn_8023E434(texture, 0);
     for (s32 y = 0; y < texture->mHeight; y += 4) {
         u16 *tile = texels + y * texture->mWidth;
-        u16 *rows = sTileRows;
         for (s32 x = 0; x < texture->mWidth; x += 4) {
-            u16 *row = rows;
-            *row++ = *tile++;
-            *row++ = *tile++;
-            *row++ = *tile++;
-            *row++ = *tile++;
-            row += texture->mWidth;
-            row -= 4;
-            *row++ = *tile++;
-            *row++ = *tile++;
-            *row++ = *tile++;
-            *row++ = *tile++;
-            row += texture->mWidth;
-            row -= 4;
-            *row++ = *tile++;
-            *row++ = *tile++;
-            *row++ = *tile++;
-            *row++ = *tile++;
-            row += texture->mWidth;
-            row -= 4;
-            *row++ = *tile++;
-            *row++ = *tile++;
-            *row++ = *tile++;
-            *row++ = *tile++;
-            rows += 4;
+            u16 *row = sTileRows + x;
+            for (s32 i = 0; i < 4; i++) {
+                for (s32 j = 0; j < 4; j++) {
+                    *row++ = *tile++;
+                }
+                row = row + texture->mWidth - 4;
+            }
         }
         memcpy(texels + y * texture->mWidth, sTileRows, texture->mWidth * 4 * sizeof(u16));
     }
@@ -730,33 +712,6 @@ void fn_8023E6F0(GStexture *texture) {
 }
 
 // Changes the texels from rows to tiles
-// Appends a 4x4 tile of texels to the row buffer
-static inline void readTile(GStexture *texture, u16 *texels, s32 x, s32 y, u16 *&tile) {
-    u16 *row = texels + y * texture->mWidth + x;
-    *tile++ = *row++;
-    *tile++ = *row++;
-    *tile++ = *row++;
-    *tile++ = *row++;
-    row += texture->mWidth;
-    row -= 4;
-    *tile++ = *row++;
-    *tile++ = *row++;
-    *tile++ = *row++;
-    *tile++ = *row++;
-    row += texture->mWidth;
-    row -= 4;
-    *tile++ = *row++;
-    *tile++ = *row++;
-    *tile++ = *row++;
-    *tile++ = *row++;
-    row += texture->mWidth;
-    row -= 4;
-    *tile++ = *row++;
-    *tile++ = *row++;
-    *tile++ = *row++;
-    *tile++ = *row++;
-}
-
 void fn_8023E88C(GStexture *texture) {
     if (texture->mTextureFormat != GS_TF_RGB565 && texture->mTextureFormat != GS_TF_RG5A3) {
         return;
@@ -769,7 +724,13 @@ void fn_8023E88C(GStexture *texture) {
     for (s32 y = 0; y < texture->mHeight; y += 4) {
         u16 *tile = sTileRows;
         for (s32 x = 0; x < texture->mWidth; x += 4) {
-            readTile(texture, texels, x, y, tile);
+            u16 *row = texels + y * texture->mWidth + x;
+            for (s32 i = 0; i < 4; i++) {
+                for (s32 j = 0; j < 4; j++) {
+                    *tile++ = *row++;
+                }
+                row = row + texture->mWidth - 4;
+            }
         }
         memcpy(texels + y * texture->mWidth, sTileRows, texture->mWidth * 4 * sizeof(u16));
     }

@@ -1126,7 +1126,7 @@ config.libs = [
             Object(Matching, "gs/render/GSrenderTarget.cpp"),
             Object(Matching, "gs/render/8023B64C.cpp"),
             Object(Matching, "gs/render/8023B9F4.cpp"),
-            Object(NonMatching, "gs/render/GStexture.cpp"),
+            Object(Matching, "gs/render/GStexture.cpp"),
             Object(Matching, "gs/render/8023EA44.cpp"),
             Object(Matching, "gs/GSvideo.cpp"),
             Object(NonMatching, "gs/input/GSinput.cpp"),
