@@ -104,6 +104,10 @@ struct Unk802293BC {
     BOOL fn_8022976C(Unk8023076CStream *stream);
     void fn_80229B08();
 
+    s32 getId() {
+        return mId;
+    }
+
     // volatile, since the threads of other functions change the flags
     BOOL isRunning() const volatile {
         return mFlags & SCRIPT_THREAD_RUNNING;
@@ -123,15 +127,15 @@ struct Unk802293BC {
     }
 };
 
-namespace GSscript {
-
 // NOTE Name known from RTTI
 // size: 0x10
-class CChnkBlock : public CChank {
+class CChankBlock : public CChank {
 public:
-    CChnkBlock() {}
-    virtual ~CChnkBlock() {}
+    CChankBlock() {}
+    virtual ~CChankBlock() {}
 };
+
+namespace GSscript {
 
 // TODO Name; a function of a script
 // size: 0x8
@@ -144,7 +148,7 @@ struct Unk8022D02C {
 // size: 0x98C
 class Tiga {
 public:
-    /* 0x000 */ CChnkBlock mFile;
+    /* 0x000 */ CChankBlock mFile;
     /* 0x010 */ u32 _10; // size of the file
     /* 0x014 */ u32 _14;
     /* 0x018 */ Unk802291C8 mVecs;
@@ -243,6 +247,16 @@ public:
         }
     }
 
+    // Reads the timers and flags of a saved state
+    void readVariables(Unk8023076CStream *stream) {
+        for (s32 i = 0; i < 4; i++) {
+            mTimers[i] = stream->readF32();
+        }
+        for (s32 i = 0; i < 16; i++) {
+            mFlags[i] = stream->readU8();
+        }
+    }
+
     Unk8022DB40 *getArray(s32 index) const {
         if (index < 0 || index >= _96C) {
             return NULL;
@@ -250,11 +264,15 @@ public:
         return _970[index];
     }
 
-    const Unk8023020CPair *findPair(u32 a, u32 b) const {
+    const Unk8023020CPair *getPair(s32 index) const {
+        return &_968[index];
+    }
+
+    const Unk8023020CPair *findPair(u32 a, u32 b) {
         for (s32 i = 0; i < _964; i++) {
-            const Unk8023020CPair *pair = &_968[i];
+            const Unk8023020CPair *pair = getPair(i);
             if (a == pair->_0 && b == pair->_4) {
-                return &_968[i];
+                return getPair(i);
             }
         }
         return NULL;

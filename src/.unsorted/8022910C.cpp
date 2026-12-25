@@ -1201,12 +1201,17 @@ s32 Tiga::fn_8022D02C(const char *name) {
     return 0;
 }
 
+static inline Tiga *getCurrent() {
+    return lbl_8063F670;
+}
+
 // TODO Continues from a saved state; returns FALSE if it belongs to another file.
 BOOL Tiga::fn_8022D0D0(const u8 *data, u32 size) {
-    Tiga *previous = lbl_8063F670;
+    s32 i;
+    Tiga *previous = getCurrent();
     Unk8023076CStream stream;
-    stream.mData = data;
     stream.mPos = data;
+    stream.mData = data;
     stream.mSize = size;
     lbl_8063F670 = this;
     if (size == 0) {
@@ -1229,21 +1234,16 @@ BOOL Tiga::fn_8022D0D0(const u8 *data, u32 size) {
         return FALSE;
     }
     mThreadCount = stream.readU32();
-    for (s32 i = 0; i < 4; i++) {
-        mTimers[i] = stream.readF32();
-    }
-    for (s32 i = 0; i < 16; i++) {
-        mFlags[i] = stream.readU8();
-    }
+    readVariables(&stream);
     mNextId = stream.readU32();
     _92C = stream.readU8() != 0;
     _930 = stream.readU32();
     mGlobalCount = stream.readU32();
-    for (s32 i = 0; i < mGlobalCount; i++) {
+    for (i = 0; i < mGlobalCount; i++) {
         mGlobals[i].fn_8023076C(&stream);
     }
     _96C = stream.readU32();
-    for (s32 i = 0; i < _96C; i++) {
+    for (i = 0; i < _96C; i++) {
         stream.readU8();
         if (_970[i]->_8 == 0) {
             stream.readU32();
@@ -1252,12 +1252,9 @@ BOOL Tiga::fn_8022D0D0(const u8 *data, u32 size) {
             }
         }
     }
-    s32 count = 8;
     s32 savedCount = stream.readU32();
-    if (savedCount < 8) {
-        count = savedCount;
-    }
-    for (s32 i = 0; i < count; i++) {
+    s32 count = savedCount < 8 ? savedCount : 8;
+    for (i = 0; i < count; i++) {
         mThreads[i]->fn_802295C4();
         mThreads[i]->fn_8022976C(&stream);
         if (mThreads[i]->mFlags != 0) {
@@ -1269,9 +1266,9 @@ BOOL Tiga::fn_8022D0D0(const u8 *data, u32 size) {
             }
         }
     }
-    for (s32 i = 0; i < count; i++) {
+    for (i = 0; i < count; i++) {
         if (mThreads[i]->mFlags != 0) {
-            s32 id = mThreads[i]->mId;
+            s32 id = mThreads[i]->getId();
             GSthreadHandle *handle = createScriptThread();
             GSthreadParam param;
             param.asPointer = this;

@@ -48,7 +48,9 @@ struct Unk8023076CStream {
     /* 0x8 */ u32 mSize;
 
     u8 readU8() {
-        return *mPos++;
+        const u8 *pos = mPos;
+        mPos = pos + 1;
+        return *pos;
     }
 
     u16 readU16() {
@@ -162,11 +164,11 @@ struct Unk8022DD34 {
         _4.asInt = 0;
     }
 
-    f32 getX() const {
+    f32 getZ() const {
         if (_0 == 4) {
-            return _4.asVec->x;
+            return _4.asVec->z;
         }
-        fn_8022910C("vec.vx not access");
+        fn_8022910C("vec.vz not access");
         return 0.0f;
     }
 
@@ -178,11 +180,11 @@ struct Unk8022DD34 {
         return 0.0f;
     }
 
-    f32 getZ() const {
+    f32 getX() const {
         if (_0 == 4) {
-            return _4.asVec->z;
+            return _4.asVec->x;
         }
-        fn_8022910C("vec.vz not access");
+        fn_8022910C("vec.vx not access");
         return 0.0f;
     }
 
@@ -272,7 +274,7 @@ public:
 
 // NOTE Name known from RTTI
 // size: 0x18
-class TigaArrayDynamic {
+class tigaArrayDynamic {
 private:
     /* 0x00 */ s32 mCount;
     /* 0x04 */ u32 _4;
@@ -283,7 +285,7 @@ private:
 
 public:
     // vtable pointer: 0x14
-    /* 0x08 */ virtual ~TigaArrayDynamic();
+    /* 0x08 */ virtual ~tigaArrayDynamic();
 
     Unk8022DD34 *get(s32 index);
     Unk8022DD34 *next();

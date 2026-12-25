@@ -58,9 +58,11 @@ GSscript::tigaCellMemory::tigaCellMemory() {
     memset(lbl_80493A58, 0, sizeof(lbl_80493A58));
 }
 
-static inline void freeString(char *string) {
+// Frees a string and clears its slot
+static inline void freeString(char *&string) {
     if (string != NULL) {
         GSmem::free(string);
+        string = NULL;
     }
 }
 
@@ -70,7 +72,6 @@ GSscript::tigaCellMemory::~tigaCellMemory() {
             for (s32 i = 0; i < SCRIPT_STRING_COUNT; i++) {
                 if (lbl_80493658[i] != NULL) {
                     freeString(lbl_80493658[i]);
-                    lbl_80493658[i] = NULL;
                 }
             }
         }
@@ -130,7 +131,7 @@ void GSscript::tigaCellMemory::fn_8022D9AC(Unk8022DD34 *value) {
 
 namespace GSscript {
 
-TigaArrayDynamic::~TigaArrayDynamic() {
+tigaArrayDynamic::~tigaArrayDynamic() {
     for (s32 i = 0; i < mCount; i++) {
         mEntries[i].clear();
     }
@@ -138,10 +139,10 @@ TigaArrayDynamic::~TigaArrayDynamic() {
 }
 
 // TODO Names; the linker stripped these two, only their messages are in the game. Like those of Unk8022DB40.
-Unk8022DD34 *TigaArrayDynamic::get(s32 index) {
+Unk8022DD34 *tigaArrayDynamic::get(s32 index) {
     if (index < 0 || index >= mCount) {
         char message[64];
-        sprintf(message, "over index(%d)", index);
+        sprintf(message, "over index (%d)", index);
         fn_8022910C(message);
         lbl_8063F680.setInt(0);
         return &lbl_8063F680;
@@ -149,10 +150,10 @@ Unk8022DD34 *TigaArrayDynamic::get(s32 index) {
     return &mEntries[index];
 }
 
-Unk8022DD34 *TigaArrayDynamic::next() {
+Unk8022DD34 *tigaArrayDynamic::next() {
     if (_4 >= (u32)mCount) {
         char message[64];
-        sprintf(message, "foreach over index(%d)", _4);
+        sprintf(message, "foreach over index (%d)", _4);
         fn_8022910C(message);
         lbl_8063F680.setInt(0);
         return &lbl_8063F680;
@@ -798,7 +799,7 @@ void Unk8022DD34::fn_8023076C(Unk8023076CStream *stream) {
 }
 
 /* 0x80424384 */ static const char *lbl_80424384[9] = {
-    "type_node",
+    "type_nodef",
     "type_integer",
     "type_single",
     "type_string",

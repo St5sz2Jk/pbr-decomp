@@ -3169,7 +3169,16 @@ src/.unsorted/802F4D18.cpp:
 	.sdata      start:0x8063DEC0 end:0x8063DEC8
 
 src/.unsorted/802F519C.cpp:
-	.text       start:0x802F519C end:0x802F7B34
+	.text       start:0x802F519C end:0x802F61FC
+	.data       start:0x80445E00 end:0x80445FE0
+	.bss        start:0x8057AAB8 end:0x8057AAD0
+	.sdata      start:0x8063DEC8 end:0x8063DED0
+	.sbss       start:0x80640218 end:0x80640228
+
+src/.unsorted/802F61FC.cpp:
+	.text       start:0x802F61FC end:0x802F7B34
+	.data       start:0x80445FE0 end:0x80445FF0
+	.bss        start:0x8057AAD0 end:0x8057AAE0
 
 src/.unsorted/802F7B34.cpp:
 	.text       start:0x802F7B34 end:0x802F7E94
