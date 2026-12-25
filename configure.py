@@ -970,7 +970,7 @@ config.libs = [
             Object(Matching, "snd/snd_InstancePool.cpp"),
             Object(Matching, "snd/snd_Lfo.cpp"),
             Object(Matching, "snd/snd_MemorySoundArchive.cpp"),
-            Object(NonMatching, "snd/snd_MidiSeqPlayer.cpp"),
+            Object(Matching, "snd/snd_MidiSeqPlayer.cpp"),
             Object(Matching, "snd/snd_MmlParser.cpp"),
             Object(Matching, "snd/snd_MmlSeqTrack.cpp"),
             Object(Matching, "snd/snd_MmlSeqTrackAllocator.cpp"),
