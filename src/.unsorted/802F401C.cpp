@@ -50,9 +50,7 @@ void fn_802F401C(const char *file, int line, const char *format, ...) {
     va_end(list);
 }
 
-static inline void setInformation(const Unk802EEB88 *text, u16 index) {
-    Unk802F4B30 *information = &lbl_80579200[index];
-
+static inline void setInformation(const Unk802EEB88 *text, Unk802F4B30 *information) {
     information->_00 = text->_0_4;
     information->_04 = text->_0_0;
     information->_08 = text->mLength;
@@ -62,6 +60,7 @@ static inline void setInformation(const Unk802EEB88 *text, u16 index) {
 
 // TODO: callback of the parent.
 void fn_802F40FC(Unk802EF150 *parent, s32 event, u32 arg) {
+    Unk802F4B30 *information;
     u16 index;
 
     switch (event) {
@@ -71,7 +70,8 @@ void fn_802F40FC(Unk802EF150 *parent, s32 event, u32 arg) {
                 case 2:
                     if (!lbl_80640208) {
                         fn_802F0418(parent, index, 3);
-                        setInformation(&parent->mEntries[index]._8.mText, index);
+                        information = &lbl_80579200[index];
+                        setInformation(&parent->mEntries[index]._8.mText, information);
                     } else {
                         fn_802F0418(parent, index, 0);
                     }
@@ -244,7 +244,7 @@ s32 fn_802F4650(Unk802F4650 *config) {
                         program,
                         fn_802F428C,
                         (const Unk802F428C *)program);
-            setInformation(&parent->mEntries[0]._8.mText, 0);
+            setInformation(&parent->mEntries[0]._8.mText, lbl_80579200);
             config->mConfiguration.mPorts[1].mCallback = fn_802F44B0;
             config->mConfiguration.mPorts[1]._4 = 2;
             result = fn_802F0588(&config->mConfiguration);
