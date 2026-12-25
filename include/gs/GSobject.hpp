@@ -359,14 +359,13 @@ public:
     }
 
     GSvolume *getVolume(u16 index) const {
-        u16 *lookup = mVolumeLookup;
-        if (!lookup) {
+        if (!mVolumeLookup) {
             return NULL;
         }
         if (index >= mVolumeCount) {
             return NULL;
         }
-        return static_cast<GSvolume *>(getNode(lookup[index]));
+        return static_cast<GSvolume *>(getNode(mVolumeLookup[index]));
     }
 
     // TODO(samm) Name?

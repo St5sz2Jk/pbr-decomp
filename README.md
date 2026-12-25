@@ -25,13 +25,13 @@ This repository contains no game assets or assembly. You need your own copy of t
 [![Overview](https://decomp.dev/pbr-ret/pbr-decomp.svg?mode=overview)][progress site]
 
 <!-- progress:start -->
-**99.37%** of the code matches the original (13,961 of 13,985 functions). **92.49%** is in finished units linked into the build.
+**99.38%** of the code matches the original (13,962 of 13,985 functions). **92.74%** is in finished units linked into the build.
 
 | Area | Size | Matched | |
 |---|---:|---:|---|
 | Startup | 10 KiB | 100.0 % | `████████████████████` |
 | Game entry point | 37 KiB | 100.0 % | `████████████████████` |
-| Battle presentation | 288 KiB | 98.7 % | `████████████████████` |
+| Battle presentation | 288 KiB | 98.8 % | `████████████████████` |
 | Scenes and menus | 1,024 KiB | 100.0 % | `████████████████████` |
 | Save data and Wi-Fi data | 68 KiB | 100.0 % | `████████████████████` |
 | Battle loop and camera | 375 KiB | 100.0 % | `████████████████████` |
