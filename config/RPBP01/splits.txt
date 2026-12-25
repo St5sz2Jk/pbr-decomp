@@ -1695,7 +1695,8 @@ src/gs/math/GSboundingBox.cpp:
 src/.unsorted/80220DC4.cpp:
 	.text       start:0x80220DC4 end:0x802233C8
 	.ctors      start:0x803E2100 end:0x803E2104
-	.sdata2     start:0x80642200 end:0x80642220
+	.sbss       start:0x8063F578 end:0x8063F580
+	.sdata2     start:0x806421F8 end:0x80642220
 
 src/.unsorted/802233C8.cpp:
 	.text       start:0x802233C8 end:0x80223694

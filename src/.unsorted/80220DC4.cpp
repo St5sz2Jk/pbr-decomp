@@ -59,7 +59,6 @@ static inline f32 getValueU16(const GSanimTrackData *track, u16 idx, u32 fracBit
     return GET_USHORT(track, idx) / (f32)(1 << fracBits);
 }
 
-// TODO: animInterpolateS8, U8 and S16 differ from the original in the register of the second value index.
 void animInterpolateS8(f32 cursor, GSanimTrackData *track, GSkeyframe *kf1, GSkeyframe *kf2, u32 fracBits) {
     u16 valueIdx = kf1->mValueIdx;
     switch (kf1->mInterpType) {
@@ -75,6 +74,8 @@ void animInterpolateS8(f32 cursor, GSanimTrackData *track, GSkeyframe *kf1, GSke
             calcHermiteBasis(t, h00, h01, h10, h11);
             f32 value = h00 * getValueS8(track, valueIdx, fracBits);
             value += h01 * getValueS8(track, kf2->mValueIdx, fracBits);
+            // unused: only the presence of an f32 read with this index is certain
+            f32 value2 = GET_FLOAT(track, kf2->mValueIdx);
             value += h10 * GET_FLOAT_CONTROL(track, kf1->mControlIdxR);
             value += h11 * GET_FLOAT_CONTROL(track, kf2->mControlIdxL);
             track->mCachedByte = value * (f32)(1 << fracBits);
@@ -99,6 +100,8 @@ void animInterpolateU8(f32 cursor, GSanimTrackData *track, GSkeyframe *kf1, GSke
             calcHermiteBasis(t, h00, h01, h10, h11);
             f32 value = h00 * getValueU8(track, valueIdx, fracBits);
             value += h01 * getValueU8(track, kf2->mValueIdx, fracBits);
+            // unused: only the presence of an f32 read with this index is certain
+            f32 value2 = GET_FLOAT(track, kf2->mValueIdx);
             value += h10 * GET_FLOAT_CONTROL(track, kf1->mControlIdxR);
             value += h11 * GET_FLOAT_CONTROL(track, kf2->mControlIdxL);
             track->mCachedUByte = value * (f32)(1 << fracBits);
@@ -123,6 +126,8 @@ void animInterpolateS16(f32 cursor, GSanimTrackData *track, GSkeyframe *kf1, GSk
             calcHermiteBasis(t, h00, h01, h10, h11);
             f32 value = h00 * getValueS16(track, valueIdx, fracBits);
             value += h01 * getValueS16(track, kf2->mValueIdx, fracBits);
+            // unused: only the presence of an f32 read with this index is certain
+            f32 value2 = GET_FLOAT(track, kf2->mValueIdx);
             value += h10 * GET_FLOAT_CONTROL(track, kf1->mControlIdxR);
             value += h11 * GET_FLOAT_CONTROL(track, kf2->mControlIdxL);
             track->mCachedShort = value * (f32)(1 << fracBits);
