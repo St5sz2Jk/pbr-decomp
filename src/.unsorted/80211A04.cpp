@@ -332,13 +332,10 @@ BOOL Unk80211A04::fn_80212D5C(
     }
     inv = 1.0f - t;
     for (u32 i = 0; i < count; i++) {
-        colors[0] = inv * (f32)values[0] + t * (f32)nextValues[0];
-        colors[1] = inv * (f32)values[1] + t * (f32)nextValues[1];
-        colors[2] = inv * (f32)values[2] + t * (f32)nextValues[2];
-        colors[3] = inv * (f32)values[3] + t * (f32)nextValues[3];
-        colors += 4;
-        values += 4;
-        nextValues += 4;
+        colors[i * 4 + 0] = inv * values[i * 4 + 0] + t * nextValues[i * 4 + 0];
+        colors[i * 4 + 1] = inv * values[i * 4 + 1] + t * nextValues[i * 4 + 1];
+        colors[i * 4 + 2] = inv * values[i * 4 + 2] + t * nextValues[i * 4 + 2];
+        colors[i * 4 + 3] = inv * values[i * 4 + 3] + t * nextValues[i * 4 + 3];
     }
     return TRUE;
 }
