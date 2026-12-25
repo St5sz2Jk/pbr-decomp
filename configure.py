@@ -1485,7 +1485,7 @@ config.libs = [
             Object(Matching, ".unsorted/802FA0DC.cpp", mw_version="GC/3.0a5"),
             Object(Matching, ".unsorted/802FAA50.cpp", mw_version="GC/3.0a5"),
             Object(Matching, ".unsorted/802FEB18.cpp", mw_version="GC/3.0a5"),
-            Object(NonMatching, ".unsorted/802FF858.cpp", mw_version="GC/3.0a5", extra_cflags=["-inline auto"]),
+            Object(Matching, ".unsorted/802FF858.cpp", mw_version="GC/3.0a5", extra_cflags=["-inline auto"]),
             Object(Matching, ".unsorted/802FFF1C.cpp"),
             Object(Matching, ".unsorted/8031C124.cpp"),
             Object(Matching, ".unsorted/8031C48C.cpp"),

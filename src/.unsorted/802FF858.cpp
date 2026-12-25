@@ -18,8 +18,6 @@
 extern "C" {
 
 static Unk802FEB18 *lbl_80640228;
-static Unk8057AAE0 *lbl_8064022C;
-static Unk8057AAE0 lbl_8057AAE0 ALIGN32;
 
 static Unk802FEB18 *NHTTPi_ControlConnectionList(Unk802FFEEC *lock, void *object, u32 operation) {
     Unk802FEB18 *result = NULL;
@@ -178,16 +176,18 @@ void NHTTPi_CompleteCallback(Unk802FFEEC *lock, Unk802FEB18 *connection) {
 }
 
 Unk8057AAE0 *NHTTPi_GetSystemInfoP() {
-    if (lbl_8064022C == NULL) {
-        Unk8057AAE0 *library = &lbl_8057AAE0;
-        lbl_8064022C = library;
+    static Unk8057AAE0 instance ALIGN32;
+    static Unk8057AAE0 *current;
+    if (current == NULL) {
+        Unk8057AAE0 *library = &instance;
+        current = library;
         fn_802F7B34(&library->_000);
         NHTTPi_InitListInfo(&library->_800);
         NHTTPi_InitRequestInfo(&library->_808);
         NHTTPi_InitMutexInfo(&library->_80C);
         NHTTPi_InitThreadInfo(&library->_840);
     }
-    return lbl_8064022C;
+    return current;
 }
 
 Unk802FFED0 *NHTTPi_GetBgnEndInfoP(Unk8057AAE0 *arg0) {
