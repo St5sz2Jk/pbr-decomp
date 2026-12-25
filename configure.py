@@ -540,7 +540,7 @@ config.libs = [
             Object(Matching, "os/OSArena.c"),
             Object(Matching, "os/OSContext.c"),
             Object(Matching, "os/OSError.c"),
-            Object(NonMatching, "os/OSExec.c"),
+            Object(Matching, "os/OSExec.c"),
             Object(Matching, "os/OSFatal.c"),
             Object(Matching, "os/OSFont.c"),
             Object(Matching, "os/OSInterrupt.c"),

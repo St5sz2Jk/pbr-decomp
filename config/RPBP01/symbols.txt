@@ -18068,6 +18068,7 @@ DriveInfo = .bss:0x80503CA0; // type:object size:0x20 scope:local
 DriveBlock = .bss:0x80503CC0; // type:object size:0x30 scope:local
 __OSErrorTable = .bss:0x80503CF0; // type:object size:0x44 data:4byte
 views = .bss:0x80503D40; // type:object size:0xBD00 scope:local align:32
+...bss.0 = .bss:0x80503D40; // type:label scope:local
 gameTocBuffer = .bss:0x8050FA40; // type:object size:0x20 scope:local
 partInfoBuffer = .bss:0x8050FA60; // type:object size:0x20 scope:local
 tmdBuffer = .bss:0x8050FA80; // type:object size:0x49E4 scope:local

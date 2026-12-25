@@ -377,8 +377,11 @@ void __OSRelaunchTitle(void) {
     }
 }
 
-static void ReadDisc(void *addr, u32 length, u32 offset) {
+static void ReadDisc(void *addr, s32 length, u32 offset) {
     DVDCommandBlock block;
+    // Unused, as in ACreTeam/cf-decomp (CC0): probably the colors of an error screen in the debug library.
+    GXColor bg = {0, 0, 0, 0};
+    GXColor fg = {255, 255, 255, 0};
 
     DVDReadAbsAsyncPrio(&block, addr, length, offset, NULL, 0);
 
