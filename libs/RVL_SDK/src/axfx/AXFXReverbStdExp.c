@@ -1,64 +1,10 @@
-// Imported from koopthekoopa/wii-ipl (CC0), libs/RVL_SDK/src/axfx/AXFXReverbStd.c; callback types of the header
-// Imported from koopthekoopa/wii-ipl (CC0), libs/RVL_SDK/src/axfx/AXFXReverbStdExp.c; adapted to C++
-#include ".unsorted/80294B5C.hpp"
-
-#include <cmath>
-#include <cstring>
+// Imported from koopthekoopa/wii-ipl (CC0), libs/RVL_SDK/src/axfx/AXFXReverbStdExp.c
+#include <math.h>
+#include <string.h>
 #include <private/axfx.h>
 #include <revolution/ax.h>
 #include <revolution/axfx.h>
 #include <revolution/os.h>
-
-extern "C" {
-
-static void __ParamConvert(AXFX_REVERBSTD *reverb);
-
-// TODO Does not match yet: AXFXReverbStdExpGetMemSize is inlined here, because AXFXReverbStdExp.c is in the same unit
-// (0x64 bytes instead of 0xC).
-u32 AXFXReverbStdGetMemSize(AXFX_REVERBSTD *reverb) {
-    reverb->reverbInner.preDelayTimeMax = reverb->preDelay;
-    return AXFXReverbStdExpGetMemSize(&reverb->reverbInner);
-}
-
-BOOL AXFXReverbStdInit(AXFX_REVERBSTD *reverb) {
-    __ParamConvert(reverb);
-    return AXFXReverbStdExpInit(&reverb->reverbInner);
-}
-
-// TODO Does not match yet: AXFXReverbStdExpShutdown is inlined here, because AXFXReverbStdExp.c is in the same unit
-// (0x58 bytes instead of 0x24).
-BOOL AXFXReverbStdShutdown(AXFX_REVERBSTD *reverb) {
-    AXFXReverbStdExpShutdown(&reverb->reverbInner);
-    return TRUE;
-}
-
-// TODO Does not match yet: AXFXReverbStdExpSettings is inlined here, because AXFXReverbStdExp.c is in the same unit
-// (0x128 bytes instead of 0x5C).
-BOOL AXFXReverbStdSettings(AXFX_REVERBSTD *reverb) {
-    __ParamConvert(reverb);
-    return AXFXReverbStdExpSettings(&reverb->reverbInner);
-}
-
-void AXFXReverbStdCallback(void *chans, void *context) {
-    AXFXReverbStdExpCallback(static_cast<AXFX_BUFFERUPDATE *>(chans),
-                             &static_cast<AXFX_REVERBSTD *>(context)->reverbInner);
-}
-
-static void __ParamConvert(AXFX_REVERBSTD *reverb) {
-    reverb->reverbInner.earlyMode = 5;
-    reverb->reverbInner.preDelayTimeMax = reverb->preDelay;
-    reverb->reverbInner.preDelayTime = reverb->preDelay;
-    reverb->reverbInner.fusedMode = 0;
-    reverb->reverbInner.fusedTime = reverb->time;
-    reverb->reverbInner.coloration = reverb->coloration;
-    reverb->reverbInner.damping = reverb->damping;
-    reverb->reverbInner.earlyGain = 0.0f;
-    reverb->reverbInner.fusedGain = 1.0f;
-    reverb->reverbInner.busIn = NULL;
-    reverb->reverbInner.busOut = NULL;
-    reverb->reverbInner.outGain = reverb->mix;
-    reverb->reverbInner.sendGain = 0.0f;
-}
 
 static BOOL __AllocDelayLine(AXFX_REVERBSTD_EXP *reverb);
 static void __BzeroDelayLines(AXFX_REVERBSTD_EXP *reverb);
@@ -320,13 +266,13 @@ static BOOL __AllocDelayLine(AXFX_REVERBSTD_EXP *reverb) {
     u32 i, j;
 
     for (i = 0; i < AXFX_STEREO_CHANNEL_MAX; i++) {
-        reverb->earlyLine[i] = static_cast<f32 *>(__AXFXAlloc(reverb->earlyMaxLength * 4));
+        reverb->earlyLine[i] = __AXFXAlloc(reverb->earlyMaxLength * 4);
         ASSERTMSGLINE(608, reverb->earlyLine[i], "Can't allocate the memory.");
         if (!reverb->earlyLine[i]) {
             return FALSE;
         }
         if (reverb->preDelayMaxLength) {
-            reverb->preDelayLine[i] = static_cast<f32 *>(__AXFXAlloc(reverb->preDelayMaxLength * 4));
+            reverb->preDelayLine[i] = __AXFXAlloc(reverb->preDelayMaxLength * 4);
             ASSERTMSGLINE(615, reverb->preDelayLine[i], "Can't allocate the memory.");
             if (!reverb->preDelayLine[i]) {
                 return FALSE;
@@ -335,14 +281,14 @@ static BOOL __AllocDelayLine(AXFX_REVERBSTD_EXP *reverb) {
             reverb->preDelayLine[i] = NULL;
         }
         for (j = 0; j < 2; j++) {
-            reverb->combLine[i][j] = static_cast<f32 *>(__AXFXAlloc(reverb->combMaxLength[j] * 4));
+            reverb->combLine[i][j] = __AXFXAlloc(reverb->combMaxLength[j] * 4);
             ASSERTMSGLINE(627, reverb->combLine[i][j], "Can't allocate the memory.");
             if (!reverb->combLine[i][j]) {
                 return FALSE;
             }
         }
         for (j = 0; j < 2; j++) {
-            reverb->allpassLine[i][j] = static_cast<f32 *>(__AXFXAlloc(reverb->allpassMaxLength[j] * 4));
+            reverb->allpassLine[i][j] = __AXFXAlloc(reverb->allpassMaxLength[j] * 4);
             ASSERTMSGLINE(635, reverb->allpassLine[i][j], "Can't allocate the memory.");
             if (!reverb->allpassLine[i][j]) {
                 return FALSE;
@@ -507,5 +453,3 @@ static BOOL __InitParams(AXFX_REVERBSTD_EXP *reverb) {
 
     return TRUE;
 }
-
-} // extern "C"

@@ -297,8 +297,18 @@ src/.unsorted/8004DE88.cpp:
 	.sdata2     start:0x80640A30 end:0x80640A48
 
 src/.unsorted/8004E9F0.cpp:
-	.text       start:0x8004E9F0 end:0x8004F37C
+	.text       start:0x8004E9F0 end:0x8004ED4C
+	.sdata2     start:0x80640A48 end:0x80640A58
+
+src/.unsorted/8004ED4C.cpp:
+	.text       start:0x8004ED4C end:0x8004F0BC
+	.sdata2     start:0x80640A58 end:0x80640A60
+
+src/.unsorted/8004F0BC.cpp:
+	.text       start:0x8004F0BC end:0x8004F37C
 	.ctors      start:0x803E1F00 end:0x803E1F04
+	.sbss       start:0x8063EB00 end:0x8063EB08
+	.sdata2     start:0x80640A60 end:0x80640A68
 
 src/.unsorted/8004F37C.cpp:
 	.text       start:0x8004F37C end:0x8005018C
@@ -2160,6 +2170,7 @@ libs/RVL_SDK/src/os/OSAlarm.c:
 
 libs/RVL_SDK/src/os/OSAlloc.c:
 	.text       start:0x80269EB0 end:0x8026A0CC
+	.sdata      start:0x8063DA68 end:0x8063DA70
 	.sbss       start:0x8063FA78 end:0x8063FA80
 
 libs/RVL_SDK/src/os/OSArena.c:
@@ -2253,10 +2264,8 @@ libs/RVL_SDK/src/os/OSThread.c:
 	.sbss       start:0x8063FAE8 end:0x8063FAF8
 
 libs/RVL_SDK/src/os/OSTime.c:
-	.text       start:0x802727B8 end:0x80272BCC
-
-src/.unsorted/80272BCC.cpp:
-	.text       start:0x80272BCC end:0x80272E6C
+	.text       start:0x802727B8 end:0x80272E6C
+	.data       start:0x80427DC8 end:0x80427E28
 
 libs/RVL_SDK/src/os/OSUtf.c:
 	.text       start:0x80272E6C end:0x802730A4
@@ -2308,11 +2317,8 @@ libs/RVL_SDK/src/exi/EXIBios.c:
 	.sdata      start:0x8063DAB8 end:0x8063DAC0
 	.sbss       start:0x8063FB48 end:0x8063FB50
 
-src/.unsorted/80275DEC.cpp:
-	.text       start:0x80275DEC end:0x80275F64
-
 libs/RVL_SDK/src/exi/EXIUart.c:
-	.text       start:0x80275F64 end:0x80276120
+	.text       start:0x80275DEC end:0x80276120
 	.sbss       start:0x8063FB50 end:0x8063FB60
 
 src/.unsorted/80276120.cpp:
@@ -2323,21 +2329,17 @@ src/.unsorted/80276120.cpp:
 	.sbss       start:0x8063FB60 end:0x8063FB70
 
 libs/RVL_SDK/src/si/SISamplingRate.c:
-	.text       start:0x802772B4 end:0x8027738C
-
-src/.unsorted/8027738C.cpp:
-	.text       start:0x8027738C end:0x80277394
+	.text       start:0x802772B4 end:0x80277394
+	.data       start:0x80433FE0 end:0x80434078
+	.sbss       start:0x8063FB70 end:0x8063FB78
 
 libs/RVL_SDK/src/db/db.c:
 	.text       start:0x80277394 end:0x80277498
 	.data       start:0x80434078 end:0x80434090
 	.sbss       start:0x8063FB78 end:0x8063FB80
 
-src/.unsorted/80277498.cpp:
-	.text       start:0x80277498 end:0x8027762C
-
 libs/RVL_SDK/src/vi/vi.c:
-	.text       start:0x8027762C end:0x80279E6C
+	.text       start:0x80277498 end:0x80279E6C
 	.data       start:0x80434090 end:0x80434510
 	.bss        start:0x805157A0 end:0x80515910
 	.sdata      start:0x8063DAC8 end:0x8063DAE8
@@ -2545,34 +2547,54 @@ libs/RVL_SDK/src/ax/AXProf.c:
 
 libs/RVL_SDK/src/axfx/AXFXReverbHi.c:
 	.text       start:0x80292364 end:0x80292460
+	.sdata2     start:0x80642838 end:0x80642840
 
 libs/RVL_SDK/src/axfx/AXFXReverbHiDpl2.c:
 	.text       start:0x80292460 end:0x8029259C
+	.sdata2     start:0x80642840 end:0x80642848
 
-src/.unsorted/8029259C.cpp:
-	.text       start:0x8029259C end:0x802944C8
-	.data       start:0x8043A380 end:0x8043A6E0
+libs/RVL_SDK/src/axfx/AXFXReverbHiExp.c:
+	.text       start:0x8029259C end:0x802934CC
+	.data       start:0x8043A380 end:0x8043A520
+	.sdata2     start:0x80642848 end:0x80642888
+
+libs/RVL_SDK/src/axfx/AXFXReverbHiExpDpl2.c:
+	.text       start:0x802934CC end:0x802944C8
+	.data       start:0x8043A520 end:0x8043A6E0
+	.sdata2     start:0x80642888 end:0x806428C8
 
 libs/RVL_SDK/src/axfx/AXFXDelay.c:
 	.text       start:0x802944C8 end:0x80294B5C
+	.sdata2     start:0x806428C8 end:0x806428D8
 
-src/.unsorted/80294B5C.cpp:
-	.text       start:0x80294B5C end:0x80295894
+libs/RVL_SDK/src/axfx/AXFXReverbStd.c:
+	.text       start:0x80294B5C end:0x80294C48
+	.sdata2     start:0x806428D8 end:0x806428E0
+
+libs/RVL_SDK/src/axfx/AXFXReverbStdExp.c:
+	.text       start:0x80294C48 end:0x80295894
 	.data       start:0x8043A6E0 end:0x8043A770
+	.sdata2     start:0x806428E0 end:0x80642920
 
 libs/RVL_SDK/src/axfx/AXFXChorus.c:
 	.text       start:0x80295894 end:0x802959F8
+	.sdata2     start:0x80642920 end:0x80642938
 
-src/.unsorted/802959F8.cpp:
-	.text       start:0x802959F8 end:0x80296480
-	.data       start:0x8043A770 end:0x8043A970
+libs/RVL_SDK/src/axfx/AXFXChorusExp.c:
+	.text       start:0x802959F8 end:0x80296474
 	.sdata2     start:0x80642938 end:0x80642968
+
+libs/RVL_SDK/src/axfx/AXFXLfoTable.c:
+	.text       start:0x80296474 end:0x80296480
+	.data       start:0x8043A770 end:0x8043A970
 
 libs/RVL_SDK/src/axfx/AXFXSrcCoef.c:
 	.text       start:0x80296480 end:0x80296494
+	.data       start:0x8043A970 end:0x8043B170
 
 libs/RVL_SDK/src/axfx/AXFXHooks.c:
 	.text       start:0x80296494 end:0x802964CC
+	.sdata      start:0x8063DBB8 end:0x8063DBC0
 
 libs/RVL_SDK/src/mem/mem_heapCommon.c:
 	.text       start:0x802964CC end:0x80296938

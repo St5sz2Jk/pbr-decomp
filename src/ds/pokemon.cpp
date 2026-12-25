@@ -89,6 +89,10 @@ extern const u8 gGameLanguage;
     { 3,  2,   1},
 };
 
+// TODO The .data does not match: its order says that Pokemon_EnterDecryptionContext, Pokemon_GetValue,
+// BoxPokemon_SetDataInternal, Pokemon_IncreaseValue, BoxPokemon_IncreaseDataInternal, Pokemon_LoadExperienceTableOf and
+// Pokemon_GetExpRateBaseExpAt come earlier in the source, as in the DS games, although their code is at the end.
+
 // The original inlines these where they are used, so they exist both as functions and inline.
 static inline u8 BoxPokemon_InlineGetNature(BoxPokemon *boxMon) {
     BOOL reencrypt = BoxPokemon_EnterDecryptionContext(boxMon);
