@@ -18,10 +18,7 @@ public:
     /* 0x0C */ virtual void fn_80116358(s32 arg0, BOOL arg1) = 0;
 };
 
-// The object of the main menu. The layouts of 801166F8 and 8009C1A8 read it too.
-//
-// TODO The constructor was probably inline, but splits.txt has its code at the start of 801166F8, so it is defined
-// there.
+// The object of the main menu. The layouts of 80116708 and 8009C1A8 read it too.
 //
 // size: 0x320
 class menuRootMenu : public HomeButtonListener {
@@ -126,7 +123,6 @@ public:
     void fn_801163A0();
     void fn_80116688(s32 layout, u32 arg1);
     void fn_801166A4(u16 layout, u32 arg1);
-    menuRootMenu();
 };
 
 /* 0x8041AAC8 */ extern u16 lbl_8041AAC8[3][6];

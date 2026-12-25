@@ -1,4 +1,4 @@
-#include ".unsorted/801166F8.hpp"
+#include ".unsorted/80116708.hpp"
 
 #include ".unsorted/8000ADC0.hpp"
 #include ".unsorted/800559D4.hpp"
@@ -18,18 +18,6 @@
 #include <string.h>
 
 #include "common.hpp"
-
-extern "C" {
-
-extern u8 __vt__12menuRootMenu[];
-
-// TODO Constructor of menuRootMenu. It belongs to 80104354 (issue #92). It is a C function with the mangled name,
-// because a constructor written in C++ here would add the vtable and the RTTI of HomeButtonListener to the data of this
-// unit.
-void __ct__12menuRootMenuFv(u8 *p) {
-    *(u8 **)(p + 0x0) = __vt__12menuRootMenu;
-}
-}
 
 // Labels of the rows that fn_80117BE0 draws, indexed by the entries of _12e.
 /* 0x8041B8E8 */ static u16 lbl_8041B8E8[22] = {0x2e0d, 0x2e0e, 0x2e0f, 0x2e10, 0x2e11, 0x2e12, 0x2e13, 0x2e14,

@@ -553,7 +553,7 @@ src/.unsorted/800F8AC4.cpp:
 	.sdata2     start:0x80641208 end:0x80641268
 
 src/.unsorted/80104354.cpp:
-	.text       start:0x80104354 end:0x801166F8
+	.text       start:0x80104354 end:0x80116708
 	.ctors      start:0x803E1F78 end:0x803E1F7C
 	.rodata     start:0x803FC1D8 end:0x803FC358
 	.data       start:0x8041AAC8 end:0x8041B8E8
@@ -562,8 +562,8 @@ src/.unsorted/80104354.cpp:
 	.sbss       start:0x8063EF40 end:0x8063EF60
 	.sdata2     start:0x80641268 end:0x80641300
 
-src/.unsorted/801166F8.cpp:
-	.text       start:0x801166F8 end:0x8011B19C
+src/.unsorted/80116708.cpp:
+	.text       start:0x80116708 end:0x8011B19C
 	.ctors      start:0x803E1F7C end:0x803E1F80
 	.data       start:0x8041B8E8 end:0x8041BF08
 	.sbss       start:0x8063EF60 end:0x8063EF68

@@ -69,7 +69,8 @@ Unk80033090 *fn_80033088() {
 }
 
 // TODO Name; the viewport manager, two viewports with one scene camera each.
-// TODO Does not match yet: the original has 35.f before 1.28f in .sdata2, the code is the same.
+// TODO Does not link yet: the original has 35.f before 1.28f in .sdata2, the code is the same. A local with 35.f that
+// is declared before aspect and not used gives that order.
 Unk80033090::Unk80033090() {
     GSvec eye(2.f, 5.f, 20.f);
     _1a5 = 0;

@@ -25,18 +25,18 @@ This repository contains no game assets or assembly. You need your own copy of t
 [![Overview](https://decomp.dev/pbr-ret/pbr-decomp.svg?mode=overview)][progress site]
 
 <!-- progress:start -->
-**89.43%** of the code matches the original (13,593 of 13,993 functions). **49.26%** is in finished units linked into the build.
+**92.22%** of the code matches the original (13,616 of 13,993 functions). **67.65%** is in finished units linked into the build.
 
 | Area | Size | Matched | |
 |---|---:|---:|---|
 | Startup | 10 KiB | 18.7 % | `████░░░░░░░░░░░░░░░░` |
 | Game entry point | 37 KiB | 97.1 % | `███████████████████░` |
-| Battle presentation | 288 KiB | 95.1 % | `███████████████████░` |
-| Scenes and menus | 1,024 KiB | 86.5 % | `█████████████████░░░` |
-| Save data and Wi-Fi data | 68 KiB | 88.3 % | `██████████████████░░` |
+| Battle presentation | 288 KiB | 97.6 % | `████████████████████` |
+| Scenes and menus | 1,024 KiB | 95.6 % | `███████████████████░` |
+| Save data and Wi-Fi data | 68 KiB | 100.0 % | `████████████████████` |
 | Battle loop and camera | 375 KiB | 99.4 % | `████████████████████` |
 | Runtime, C library and MetroTRK | 79 KiB | 100.0 % | `████████████████████` |
-| gs engine | 470 KiB | 87.1 % | `█████████████████░░░` |
+| gs engine | 470 KiB | 87.3 % | `█████████████████░░░` |
 | Game sound | 46 KiB | 90.8 % | `██████████████████░░` |
 | Game networking | 51 KiB | 93.5 % | `███████████████████░` |
 | Revolution SDK | 627 KiB | 94.9 % | `███████████████████░` |
