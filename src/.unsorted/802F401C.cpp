@@ -330,20 +330,16 @@ u32 fn_802F49BC() {
     return entries;
 }
 
-static inline BOOL isActive(s32 station) {
-    s32 state = getWork()->mParent->mEntries[station].mState;
-
-    return state >= 2 && state <= 6;
-}
-
 // TODO: copies the information of a station when it is an active entry. Returns whether it is one.
 BOOL fn_802F4B30(s32 station, Unk802F4B30 *info) {
     BOOL result = FALSE;
 
     if (lbl_80640214) {
-        BOOL isParent = station == 0;
-        BOOL active = isActive(station);
-        BOOL isDone = (lbl_8064020C & (1 << station)) != 0;
+        const Unk802EF004 &entry = lbl_80640200->mParent->mEntries[station];
+        bool isParent = station == 0;
+        s32 state = entry.mState;
+        bool active = state >= 2 && state <= 6;
+        bool isDone = (lbl_8064020C & (1 << station)) != 0;
 
         result = isParent || active || isDone;
         if (result) {
