@@ -260,7 +260,8 @@ BOOL Unk80213694::fn_80214B24(
     f32 slant = 0.0f;
     degrees = hasAngle ? angle : _0->_5C;
     if (fabsf(degrees) > EPSILON) {
-        slant = data->mHeight * (f32)tan(0.017453292f * degrees);
+        f32 slope = tan(0.017453292f * degrees);
+        slant = data->mHeight * slope;
     }
     for (y = 0; y < rowCount; y++) {
         f32 depth = hasZ ? *z : 0.0f;
@@ -731,22 +732,24 @@ BOOL Unk80213694::fn_802165DC(
     s32 index, u32 hasColumns, const f32 *columns, const f32 *rows, u32 hasOffsets, const f32 *offsets) {
     s32 x;
     s32 y;
-    GSvec2 *dst = mTexCoords[index];
-    if (dst == NULL) {
+    if (mTexCoords[index] == NULL) {
         return FALSE;
     }
+    GSvec2 *dst = mTexCoords[index];
     s32 columnCount = _0->mColumns + 1;
     f32 offset = 0.0f;
     s32 rowCount = _0->mRows + 1;
     const GSvec2 *src = _0->mTexCoords;
+    const f32 *row = rows;
+    const f32 *rowOffset = offsets;
     for (y = 0; y < rowCount; y++) {
         if (hasOffsets == TRUE) {
-            offset = *offsets;
+            offset = *rowOffset;
         }
         if (hasColumns == TRUE) {
             for (x = 0; x < columnCount; x++) {
                 dst->x = offset + columns[x];
-                dst->y = *rows;
+                dst->y = *row;
                 dst++;
             }
         } else {
@@ -757,8 +760,8 @@ BOOL Unk80213694::fn_802165DC(
                 dst++;
             }
         }
-        offsets++;
-        rows++;
+        rowOffset++;
+        row++;
     }
     return TRUE;
 }
@@ -949,7 +952,7 @@ BOOL Unk80213694::fn_80217294(f32 distance, const GSmtx *mtx0, const GSmtx *mtx1
         if (_0->_9 == 1) {
             normal.y = 0.0f;
             position.y = 0.0f;
-            if (VECSquareMag(&normal) > 1.0e-10f && VECSquareMag(&position) > 1.0e-10f) {
+            if (VECSquareMag(&normal) > EPSILON * EPSILON && VECSquareMag(&position) > EPSILON * EPSILON) {
                 VECNormalize(&normal, &normal);
                 VECNormalize(&position, &position);
                 light = fn_802171F0(fabsf(VECDotProduct(&normal, &position)), _0->_D0);
@@ -959,7 +962,7 @@ BOOL Unk80213694::fn_80217294(f32 distance, const GSmtx *mtx0, const GSmtx *mtx1
         } else if (_0->_9 == 2) {
             normal.x = 0.0f;
             position.x = 0.0f;
-            if (VECSquareMag(&normal) > 1.0e-10f && VECSquareMag(&position) > 1.0e-10f) {
+            if (VECSquareMag(&normal) > EPSILON * EPSILON && VECSquareMag(&position) > EPSILON * EPSILON) {
                 VECNormalize(&normal, &normal);
                 VECNormalize(&position, &position);
                 light = fn_802171F0(fabsf(VECDotProduct(&normal, &position)), _0->_D0);
@@ -972,7 +975,7 @@ BOOL Unk80213694::fn_80217294(f32 distance, const GSmtx *mtx0, const GSmtx *mtx1
                 GSvec cross;
                 mtx.multVecSR(axis, axis);
                 VECCrossProduct(&position, &axis, &cross);
-                if (VECSquareMag(&cross) > 1.0e-10f && VECSquareMag(&position) > 1.0e-10f) {
+                if (VECSquareMag(&cross) > EPSILON * EPSILON && VECSquareMag(&position) > EPSILON * EPSILON) {
                     VECNormalize(&cross, &cross);
                     VECNormalize(&position, &position);
                     GSmtx rotation;
@@ -983,7 +986,7 @@ BOOL Unk80213694::fn_80217294(f32 distance, const GSmtx *mtx0, const GSmtx *mtx1
                     light = 0.0f;
                 }
             } else {
-                if (VECSquareMag(&normal) > 1.0e-10f && VECSquareMag(&position) > 1.0e-10f) {
+                if (VECSquareMag(&normal) > EPSILON * EPSILON && VECSquareMag(&position) > EPSILON * EPSILON) {
                     VECNormalize(&normal, &normal);
                     VECNormalize(&position, &position);
                     light = fn_802171F0(fabsf(VECDotProduct(&normal, &position)), _0->_D0);
