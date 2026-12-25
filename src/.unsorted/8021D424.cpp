@@ -37,22 +37,20 @@ ModelBreak::ModelBreak(GSobject *object) {
 
     u32 vertexCount = 0;
     u16 volumeCount = object->getVolumeCount();
-    // TODO: the registers of faceCount and j are swapped in the second loop.
-    GSvolume *volume;
-    GSvec *vertices;
-    u16 faceCount;
-    Piece *piece;
+    u16 pieceCount;
     GSvolumeData *data;
+    u16 faceCount;
+    u16 i;
     _UnkVolumeData_1 *face;
     u16 j;
-    u16 i;
+    GSvolume *volume;
 
     for (i = 0; i < volumeCount; i++) {
         volume = object->getVolume(i);
         if (volume) {
             data = volume->getData();
-            face = data->_40;
             faceCount = data->_34;
+            face = data->_40;
             for (j = 0; j < faceCount; j++, face++) {
                 vertexCount += face->_3;
             }
@@ -65,15 +63,15 @@ ModelBreak::ModelBreak(GSobject *object) {
         if (_14) {
             _18 = new GSvec[vertexCount];
             if (_18) {
-                vertices = _18;
-                piece = _14;
+                Piece *piece = _14;
+                GSvec *vertices = _18;
                 for (i = 0; i < volumeCount; i++) {
                     volume = object->getVolume(i);
                     if (volume) {
                         data = volume->getData();
-                        faceCount = data->_34;
+                        pieceCount = data->_34;
                         face = data->_40;
-                        for (j = 0; j < faceCount; j++, face++, piece++) {
+                        for (j = 0; j < pieceCount; face++, piece++, j++) {
                             piece->mVertexCount = face->_3;
                             piece->mVertices = vertices;
                             vertices += piece->mVertexCount;

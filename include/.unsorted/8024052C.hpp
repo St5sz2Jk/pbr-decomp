@@ -76,7 +76,7 @@ public:
     // TODO Name; sets the viewport of camera index, clamped to the screen, and its flags
     void fn_80242A3C(s32 index, bool arg1, bool arg2, f32 x, f32 y, f32 w, f32 h);
     // TODO Name; fills the viewport of camera index, the whole screen for some modes
-    void fn_80242B88(u32 index, f32 *x, f32 *y, f32 *w, f32 *h);
+    void fn_80242B88(u32 index, f32 *x, f32 *y, f32 *w, f32 *h) const;
     // TODO Name; fills the viewport of camera index, scaled to the screen
     void fn_80242BF4(u32 index, f32 *x, f32 *y, f32 *w, f32 *h);
     // TODO Name; takes two points on the borders of the screen, in the 0 to 1 range

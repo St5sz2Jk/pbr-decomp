@@ -482,7 +482,7 @@ void GSsplitTarget::fn_80242A3C(s32 index, bool arg1, bool arg2, f32 x, f32 y, f
 }
 
 // TODO: the loads and stores for a single view are in another order.
-void GSsplitTarget::fn_80242B88(u32 index, f32 *x, f32 *y, f32 *w, f32 *h) {
+void GSsplitTarget::fn_80242B88(u32 index, f32 *x, f32 *y, f32 *w, f32 *h) const {
     switch (mMode) {
         case GS_SPLIT_NONE:
         case GS_SPLIT_MASK:
@@ -494,14 +494,12 @@ void GSsplitTarget::fn_80242B88(u32 index, f32 *x, f32 *y, f32 *w, f32 *h) {
             *h = 1.f;
             break;
         case GS_SPLIT_VIEWPORTS:
-        case GS_SPLIT_LINE:      {
-            View *view = &mViews[index];
-            *x = view->mX;
-            *y = view->mY;
-            *w = view->mWidth;
-            *h = view->mHeight;
+        case GS_SPLIT_LINE:
+            *x = mViews[index].mX;
+            *y = mViews[index].mY;
+            *w = mViews[index].mWidth;
+            *h = mViews[index].mHeight;
             break;
-        }
     }
 }
 
