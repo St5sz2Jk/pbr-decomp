@@ -3523,7 +3523,33 @@ src/.unsorted/80335DB4.cpp:
 	.text       start:0x80335DB4 end:0x80335DB8
 
 src/.unsorted/80335DB8.cpp:
-	.text       start:0x80335DB8 end:0x803629D8
+	.text       start:0x80335DB8 end:0x8033680C
+
+src/.unsorted/8033680C.cpp:
+	.text       start:0x8033680C end:0x80336CA4
+
+src/.unsorted/80336CA4.cpp:
+	.text       start:0x80336CA4 end:0x80337BC4
+	.data       start:0x8044A3E0 end:0x8044A420
+	.sdata      start:0x8063E1E0 end:0x8063E1E8
+
+src/.unsorted/80337BC4.cpp:
+	.text       start:0x80337BC4 end:0x80339358
+	.data       start:0x8044A420 end:0x8044A430
+	.bss        start:0x80610928 end:0x80610AF8
+	.sdata      start:0x8063E1E8 end:0x8063E1F8
+	.sbss       start:0x80640358 end:0x80640368
+	.sdata2     start:0x80642AB8 end:0x80642AC8
+
+src/.unsorted/80339358.cpp:
+	.text       start:0x80339358 end:0x80339694
+	.data       start:0x8044A430 end:0x8044A458
+	.bss        start:0x80610AF8 end:0x80610BD0
+	.sdata      start:0x8063E1F8 end:0x8063E200
+	.sbss       start:0x80640368 end:0x80640370
+
+src/.unsorted/80339694.cpp:
+	.text       start:0x80339694 end:0x803629D8
 
 libs/nw4r/src/ut/ut_list.cpp:
 	.text       start:0x803629D8 end:0x80362B38

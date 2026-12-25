@@ -1560,14 +1560,14 @@ extern "C" {
 Unk80335EE8 *fn_80335DB8(s32 elementSize, s32 count, Unk80335DB8FreeCallback freeCallback);
 void fn_80335E54(Unk80335EE8 *array);
 s32 fn_80335EE8(const Unk80335EE8 *array);
-void *fn_80335EF0(const Unk80335EE8 *array, s32 index);
+void *fn_80335EF0(Unk80335EE8 *array, s32 index);
 void fn_80335F20(Unk80335EE8 *array, const void *element);
 void fn_80336044(Unk80335EE8 *array, const void *element, int (*compare)(const void *, const void *));
 void fn_80336270(Unk80335EE8 *array, s32 index);
 void fn_80336360(Unk80335EE8 *array, const void *element, s32 index);
 void fn_80336418(Unk80335EE8 *array, Unk80336430CompareCallback compareCallback);
 s32 fn_80336430(
-    Unk80335EE8 *array, const void *element, Unk80336430CompareCallback compareCallback, s32 arg3, s32 arg4);
+    Unk80335EE8 *array, const void *element, Unk80336430CompareCallback compareCallback, s32 arg3, BOOL arg4);
 void fn_803365C8(Unk80335EE8 *array, Unk803365C8Callback callback, void *param);
 void *fn_80336664(Unk80335EE8 *array, Unk80336664Callback callback, void *param);
 void fn_80336708(Unk80335EE8 *array);

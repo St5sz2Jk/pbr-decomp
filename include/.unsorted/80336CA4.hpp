@@ -60,6 +60,10 @@ struct Unk80610BD0 {
     /* 0xC */ u32 _C; // 1 between the start and the end
 };
 
+static inline u32 rotateLeft(u32 value, s32 bits) {
+    return value << bits | value >> (32 - bits);
+}
+
 // The library is C code. 8033F008.hpp has the other prototypes of this range.
 extern "C" {
 void fn_80336F54(u32 *state, u8 *block);
