@@ -89,8 +89,8 @@ void *Unk8025716C::fn_8025A984(void *param) {
     u32 copied;
     u32 length;
     player->_71 = true;
-    player->_80 = 0;
     stopped = false;
+    player->_80 = 0;
     while (true) {
         if (!GSrender::sInstance->_unkCondition1() && (!player->_70 || player->_75 == 0)) {
             frame = player->fn_8025AC88();

@@ -1372,7 +1372,7 @@ config.libs = [
             Object(Matching, ".unsorted/80254460.cpp", extra_cflags=["-sym on"]),
             Object(Matching, ".unsorted/8025716C.cpp"),
             Object(Matching, ".unsorted/80259AA4.cpp"),
-            Object(NonMatching, ".unsorted/8025A710.cpp"),
+            Object(Matching, ".unsorted/8025A710.cpp"),
             Object(Matching, ".unsorted/8025AD84.cpp"),
             Object(Matching, ".unsorted/8025B164.cpp"),
             Object(Matching, ".unsorted/8025B6E8.cpp"),

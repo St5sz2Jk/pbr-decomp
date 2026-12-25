@@ -159,7 +159,7 @@ public:
     /* 0x076 */ s16 _76;          // result of the picture decoder
     /* 0x078 */ u8 *_78;          // read buffer, or first frame of the loop for a movie in memory
     /* 0x07C */ u32 _7C;          // size of the read buffer
-    /* 0x080 */ u32 _80;          // 1 when a read is over
+    /* 0x080 */ volatile u32 _80; // 1 when a read is over, set by the callback of the read
     /* 0x084 */ u32 _84;          // offset of the first frame to play
     /* 0x088 */ u32 _88;          // offset of the next read
     /* 0x08C */ u32 _8C;          // size of the first frame to play
