@@ -114,6 +114,8 @@ typedef struct {
 
 } KPADInsideStatus;
 
+void KPADSetObjInterval(f32 interval);
+void KPADResetSensorHeight(s32 chan);
 void KPADReset(void);
 
 void reset_kpad(KPADInsideStatus* kp);

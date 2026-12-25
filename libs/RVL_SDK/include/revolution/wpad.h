@@ -72,7 +72,9 @@ enum {
 #define WPAD_BUTTON_B (1 << 10)      // 0x400
 #define WPAD_BUTTON_A (1 << 11)      // 0x800
 #define WPAD_BUTTON_MINUS (1 << 12)  // 0x1000
-#define WPAD_BUTTON_HOME (1 << 15)   // 0x2000
+#define WPAD_BUTTON_Z (1 << 13)      // 0x2000
+#define WPAD_BUTTON_C (1 << 14)      // 0x4000
+#define WPAD_BUTTON_HOME (1 << 15)   // 0x8000
 
 /* CLASSIC CONTROLLER */
 

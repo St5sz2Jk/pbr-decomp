@@ -2,7 +2,6 @@
 
 #include ".unsorted/80259AA4.hpp"
 #include ".unsorted/80297890.hpp"
-#include ".unsorted/8029B918.hpp"
 #include "gs/GScache.hpp"
 #include "gs/GSfsys.hpp"
 #include "gs/GSmath.hpp"
@@ -11,6 +10,7 @@
 #include "gs/render/GSrenderTarget.hpp"
 #include "gs/render/GStexture.hpp"
 
+#include <revolution/thp.h>
 #include <revolution/vi.h>
 #include <string.h>
 

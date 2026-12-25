@@ -139,6 +139,7 @@ void __THPDecompressiMCURow512x448(void);
 void __THPDecompressiMCURow640x480(void);
 void __THPDecompressiMCURowNxN(void);
 void __THPInverseDCTNoYPos(THPCoeff *, u32);
+void __THPInverseDCTY8(THPCoeff *, u32);
 void __THPHuffDecodeDCTCompY(THPFileInfo *, THPCoeff *);
 void __THPHuffDecodeDCTCompU(THPFileInfo *, THPCoeff *);
 void __THPHuffDecodeDCTCompV(THPFileInfo *, THPCoeff *);

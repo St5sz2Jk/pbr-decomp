@@ -2609,14 +2609,34 @@ libs/RVL_SDK/src/dsp/dsp_task.c:
 	.data       start:0x8043BD80 end:0x8043BEC0
 	.sbss       start:0x8063FF30 end:0x8063FF48
 
-src/.unsorted/8029B918.cpp:
-	.text       start:0x8029B918 end:0x802A270C
+libs/RVL_SDK/src/tpl/TPL.c:
+	.text       start:0x8029B918 end:0x8029BB2C
+	.data       start:0x8043BEC0 end:0x8043BEF0
+	.sdata      start:0x8063DBC8 end:0x8063DBD0
+	.sdata2     start:0x80642978 end:0x80642980
+
+libs/RVL_SDK/src/thp/THPDec.c:
+	.text       start:0x8029BB2C end:0x8029EEFC
 	.rodata     start:0x803FD9D8 end:0x803FDA68
-	.data       start:0x8043BEC0 end:0x8043BF90
-	.bss        start:0x80535580 end:0x80536B60
-	.sdata      start:0x8063DBC8 end:0x8063DC48
-	.sbss       start:0x8063FF60 end:0x806400A8
-	.sdata2     start:0x80642978 end:0x80642A00
+	.data       start:0x8043BEF0 end:0x8043BF38
+	.bss        start:0x80535580 end:0x805356D0
+	.sdata      start:0x8063DBD0 end:0x8063DBD8
+	.sbss       start:0x8063FF60 end:0x80640088
+	.sdata2     start:0x80642980 end:0x806429A0
+
+libs/RVL_SDK/src/thp/THPAudio.c:
+	.text       start:0x8029EEFC end:0x8029F390
+
+libs/RVL_SDK/src/kpad/KPAD.c:
+	.text       start:0x8029F390 end:0x802A2244
+	.data       start:0x8043BF38 end:0x8043BF90
+	.bss        start:0x805356D0 end:0x80536B60
+	.sdata      start:0x8063DBD8 end:0x8063DC48
+	.sbss       start:0x80640088 end:0x806400A8
+	.sdata2     start:0x806429A0 end:0x80642A00
+
+libs/RVL_SDK/src/cx/CXCompression.c:
+	.text       start:0x802A2244 end:0x802A270C
 
 libs/RVL_SDK/src/cx/CXUncompression.c:
 	.text       start:0x802A270C end:0x802A2880

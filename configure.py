@@ -846,8 +846,28 @@ config.libs = [
         ],
     ),
     RVLSDKLib(
+        "tpl",
+        [
+            Object(Matching, "tpl/TPL.c"),
+        ],
+    ),
+    RVLSDKLib(
+        "thp",
+        [
+            Object(Matching, "thp/THPDec.c"),
+            Object(Matching, "thp/THPAudio.c"),
+        ],
+    ),
+    RVLSDKLib(
+        "kpad",
+        [
+            Object(Matching, "kpad/KPAD.c"),
+        ],
+    ),
+    RVLSDKLib(
         "cx",
         [
+            Object(Matching, "cx/CXCompression.c"),
             Object(Matching, "cx/CXUncompression.c"),
         ],
     ),
@@ -1344,7 +1364,6 @@ config.libs = [
             Object(NonMatching, ".unsorted/802959F8.cpp", extra_cflags=["-inline auto"]),
             Object(Matching, ".unsorted/802973F8.cpp"),
             Object(Matching, ".unsorted/80297890.cpp"),
-            Object(NonMatching, ".unsorted/8029B918.cpp"),
             Object(Matching, ".unsorted/802A2904.cpp", extra_cflags=["-inline auto"]),
             Object(Matching, ".unsorted/802A5B28.cpp"),
             Object(Matching, ".unsorted/802AD0D4.cpp"),
