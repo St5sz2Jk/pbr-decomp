@@ -172,11 +172,13 @@ void Unk8004F4D4::fn_8004FB10() {
     }
 }
 
-// BUG: This returns nothing for NULL. It works, since the register of the result still has the NULL.
+// BUG: The result is not set for NULL. It works, since its register still has the NULL.
 static inline GSobject *getModel(Unk80036F88 *object) {
+    GSobject *model;
     if (object) {
-        return object->_C04;
+        model = object->_C04;
     }
+    return model;
 }
 
 // TODO Removes the light from an object.

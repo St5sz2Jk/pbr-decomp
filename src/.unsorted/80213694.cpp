@@ -789,7 +789,7 @@ BOOL Unk80213694::fn_802168CC(f32 s, f32 t, s32 index, const GSmtx *mtx, BOOL ke
     if (index == 0 && _0->mTexCoordCount >= 2) {
         return FALSE;
     }
-    vectors = _0->mNormals;
+    vectors = _0->getNormals();
     if (vectors == NULL) {
         return FALSE;
     }

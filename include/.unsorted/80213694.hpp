@@ -81,6 +81,10 @@ struct Unk80213694Data {
     /* 0xD0 */ f32 _D0; // width of the light, for fn_802171F0
     /* 0xD4 */ u8 _unkd4[0x4];
     /* 0xD8 */ u8 _D8; // GXCullMode
+
+    const GSvec *getNormals() const {
+        return mNormals;
+    }
 };
 
 // TODO Name: size of all copies
