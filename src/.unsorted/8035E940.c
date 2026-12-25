@@ -344,13 +344,15 @@ static inline void handleDisconnection(Unk8035F028 *list) {
 
 // TODO Name: sends data to the server that gives the list. Connects again if that fails.
 Unk8035F028Result fn_8035F4F0(Unk8035F028 *list, const char *data, s32 length) {
-    s32 tries = 1;
-    s32 sent;
     Unk8035F028Result result;
+    s32 sent;
+    s32 tries;
 
-    do {
-        sent = fn_80337E60(list->_6B4, data, length, 0);
+    assert(list != NULL);
+    assert(data != NULL);
+    for (tries = 1; tries >= 0;) {
         tries--;
+        sent = fn_80337E60(list->_6B4, data, length, 0);
         if (sent > 0 || tries < 0) {
             break;
         }
@@ -360,7 +362,7 @@ Unk8035F028Result fn_8035F4F0(Unk8035F028 *list, const char *data, s32 length) {
             handleDisconnection(list);
             return result;
         }
-    } while (tries >= 0);
+    }
     if (sent <= 0) {
         return UNK_8035F028_CONNECTION_FAILED;
     }
@@ -370,9 +372,10 @@ Unk8035F028Result fn_8035F4F0(Unk8035F028 *list, const char *data, s32 length) {
 // Fills 0x74 of the list. A bit of each character depends on those before it.
 static inline void setRandomCharacters(Unk8035F028 *list) {
     s32 i;
-    s32 odd = 0;
+    s32 odd;
 
     list->_074[0] = rand() % 93 + 33;
+    odd = 0;
     for (i = 1; i < 8; i++) {
         odd ^= (list->_074[0] & 1) ^ ((i ^ list->_074[i - 1]) & 1) ^ (list->_074[0] < 79) ^
                (list->_074[i - 1] < list->_074[0]);
@@ -397,22 +400,35 @@ static inline void appendString(char **end, s32 *length, const char *string) {
 }
 
 static inline void appendInteger(char **end, s32 *length, u32 value) {
-    value = SOHtoNl(value);
-    appendData(end, length, &value, sizeof(value));
+    u32 number = SOHtoNl(value);
+    appendData(end, length, &number, sizeof(number));
+}
+
+static inline u32 swap(u32 value) {
+    u32 result = (value << 24);
+    result |= ((value << 8) & 0xFF0000);
+    result |= ((value >> 8) & 0xFF00);
+    result |= (value >> 24);
+    return result;
 }
 
 // Little-endian
 static inline void appendSwappedInteger(char **end, s32 *length, u32 value) {
-    value = SOHtoNl(value);
-    value = (value << 24) | ((value & 0xFF00) << 8) | ((value >> 8) & 0xFF00) | (value >> 24);
-    appendData(end, length, &value, sizeof(value));
+    u32 swapped;
+    swapped = swap(SOHtoNl(value));
+    appendData(end, length, &swapped, sizeof(swapped));
+}
+
+static inline void appendAddress(char **end, s32 *length, u32 address) {
+    appendData(end, length, &address, sizeof(address));
 }
 
 // TODO Name: connects to the server that gives the list and asks for it
 Unk8035F028Result fn_8035F880(Unk8035F028 *list, const char *keys, const char *filter, s32 options, s32 limit) {
     char message[767];
-    char *end;
+    u32 number;
     s32 length;
+    char *end;
     u16 messageLength;
     Unk8035F028Result result;
 
@@ -434,13 +450,13 @@ Unk8035F028Result fn_8035F880(Unk8035F028 *list, const char *keys, const char *f
     }
     list->_7C8 = options;
     setRandomCharacters(list);
-    length = 2;
-    end = &message[2];
-    *end++ = 0;
-    *end++ = 1;
-    *end++ = 3;
-    length += 3;
-    appendSwappedInteger(&end, &length, list->_6BC);
+    message[2] = 0;
+    message[3] = 1;
+    message[4] = 3;
+    number = swap(SOHtoNl(list->_6BC));
+    memcpy(&message[5], &number, sizeof(number));
+    length = 9;
+    end = &message[9];
     appendString(&end, &length, list->_00C);
     appendString(&end, &length, list->_030);
     appendData(&end, &length, list->_074, sizeof(list->_074));
@@ -448,7 +464,7 @@ Unk8035F028Result fn_8035F880(Unk8035F028 *list, const char *keys, const char *f
     appendString(&end, &length, keys);
     appendInteger(&end, &length, options);
     if (list->_7C8 & 8) {
-        appendData(&end, &length, &list->_6A8, sizeof(list->_6A8));
+        appendAddress(&end, &length, list->_6A8);
     }
     if (list->_7C8 & 0x80) {
         appendSwappedInteger(&end, &length, limit);
@@ -473,8 +489,9 @@ Unk8035F028Result fn_8035F880(Unk8035F028 *list, const char *keys, const char *f
 
 // TODO Name: searches the servers of the local network, on a range of ports
 Unk8035F028Result fn_8035FD80(Unk8035F028 *list, u16 firstPort, u16 lastPort, Unk8035CC1CKind kind) {
-    u8 query[8] = {0xFE, 0xFD, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00};
+    int p;
     SOSockAddrIn to;
+    u8 query[8] = {0xFE, 0xFD, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00};
     SOSockAddrIn own;
 
     if (list->_000 != UNK_8035F028_CLOSED) {
@@ -497,14 +514,15 @@ Unk8035F028Result fn_8035FD80(Unk8035F028 *list, u16 firstPort, u16 lastPort, Un
     if (lastPort - firstPort > 500) {
         lastPort = firstPort + 500;
     }
-    while (firstPort <= lastPort) {
-        to.port = SOHtoNs(firstPort);
+    p = firstPort;
+    while ((u16)p <= lastPort) {
+        to.port = SOHtoNs(p);
         if (kind == 1) {
             fn_80337E94(list->_6B4, query, sizeof(query), 0, &to, sizeof(to));
         } else {
             fn_80337E94(list->_6B4, "\\echo\\test", sizeof("\\echo\\test") - 1, 0, &to, sizeof(to));
         }
-        firstPort++;
+        p = (u16)(p + 1);
     }
     list->_000 = UNK_8035F028_LOCAL;
     list->_6B8 = fn_80338FD8();
@@ -589,7 +607,7 @@ BOOL fn_803604B8(Unk8035F028 *list, const char *data, s32 length) {
     s32 count = fn_80335EE8(list->_008);
     s32 i;
     s32 size;
-    u8 index;
+    s32 index;
 
     for (i = 0; i < count; i++) {
         switch (((const Unk8035F028Key *)fn_80335EF0(list->_008, i))->_4) {
@@ -605,7 +623,7 @@ BOOL fn_803604B8(Unk8035F028 *list, const char *data, s32 length) {
                 if (length < 1) {
                     return FALSE;
                 }
-                index = *data;
+                index = (u8)*data;
                 data++;
                 length--;
                 if (index == 0xFF) {
@@ -794,20 +812,21 @@ s32 fn_803608C0(Unk8035F028 *list, const char *data, s32 length) {
 static inline void setUpCipher(Unk8035F028 *list, const char *data, s32 length) {
     s32 i;
     s32 size = strlen(list->_054);
+    const char *name = list->_054;
 
     for (i = 0; i < length; i++) {
-        list->_074[(i * list->_054[i % size]) % 8] ^= (list->_074[i % 8] ^ data[i]) & 0xFF;
+        list->_074[(i * name[i % size]) % 8] ^= (char)(list->_074[i % 8] ^ data[i]);
     }
     fn_8035C59C(&list->_6C0, (const u8 *)list->_074, sizeof(list->_074));
 }
 
 // TODO Name: reads the parts of the list. Stops where data is missing, and goes on there at the next call.
 Unk8035F028Result fn_80360A7C(Unk8035F028 *list) {
-    char *data = list->_07C;
-    s32 length = list->_080;
     s32 size;
     s32 start;
     s32 count;
+    char *data = list->_07C;
+    s32 length = list->_080;
     Unk8035F028Key key;
 
     switch (list->_7CC) {
@@ -815,20 +834,22 @@ Unk8035F028Result fn_80360A7C(Unk8035F028 *list) {
             if (length < 1) {
                 break;
             }
-            start = ((u8)data[0] ^ 0xEC) + 2;
-            if (length < start) {
+            size = ((u8)data[0] ^ 0xEC) + 2;
+            if (length < size) {
                 break;
             }
-            count = (u8)data[start - 1] ^ 0xEA;
-            if (length < start + count) {
+            count = (u8)data[size - 1] ^ 0xEA;
+            start = size;
+            size += count;
+            if (length < size) {
                 break;
             }
             setUpCipher(list, data + start, count);
             list->_7CC = 1;
             memcpy(&list->_7D0, data + 1, sizeof(list->_7D0));
             list->_7D0 = SONtoHs(list->_7D0);
-            data += start + count;
-            length -= start + count;
+            data += size;
+            length -= size;
             fn_8035C848(&list->_6C0, (u8 *)data, length);
         case 1:
             if (length < 6) {
@@ -923,8 +944,8 @@ Unk8035F028Result fn_80360A7C(Unk8035F028 *list) {
                 if (size == -1) {
                     list->_7CC = 5;
                     list->_000 = UNK_8035F028_OPEN;
-                    data += 5;
                     length -= 5;
+                    data += 5;
                     list->_488(list, UNK_8035F028_END, lbl_80640448, list->_494);
                     break;
                 }
@@ -948,11 +969,12 @@ Unk8035F028Result fn_80360A7C(Unk8035F028 *list) {
 
 // TODO Name: reads the names of the keys
 Unk8035F028Result fn_803613A0(Unk8035F028 *list, const char *data, s32 length) {
-    s32 count = (u8)data[0];
     s32 i;
+    s32 count;
     s32 size;
     Unk8035F028Key key;
 
+    count = (u8)data[0];
     data++;
     length--;
     if (list->_008 != NULL) {
@@ -981,14 +1003,14 @@ Unk8035F028Result fn_803613A0(Unk8035F028 *list, const char *data, s32 length) {
 
 // TODO Name: reads where players are
 Unk8035F028Result fn_80361578(Unk8035F028 *list, const char *data, s32 length) {
-    s32 i;
-    s32 size;
-    s32 count;
-    u8 isLast;
     u32 address;
+    s32 count;
     u16 port;
-    s64 time;
+    u8 isLast;
     const char *name;
+    s64 time;
+    s32 size;
+    s32 i;
 
     if (length < 2) {
         return UNK_8035F028_BAD_DATA;
@@ -1069,9 +1091,9 @@ Unk8035F028Result fn_8036173C(Unk8035F028 *list, const char *data, s32 length) {
     memcpy(&time, data + 6, 4);
     time = SONtoHl(time);
     count = (u8)data[10];
-    data += 11;
     length -= 11;
-    for (i = 0; i < count && i < ARRAY_LENGTH(strings); i++) {
+    data += 11;
+    for (i = 0; i < count && i < (s32)ARRAY_LENGTH(strings); i++) {
         if (length < 1) {
             break;
         }

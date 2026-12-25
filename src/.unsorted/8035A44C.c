@@ -11,17 +11,19 @@
 #define LOCAL_ADDRESS 0x7F000001 // 127.0.0.1
 #define NATNEG_MESSAGE_SIZE 21
 
-extern char lbl_806211E8[2][22];
-extern s32 lbl_806403F0;        // buffer that fn_8035A44C used last
-extern u8 lbl_80621218[0x200];  // what fn_8035A5CC receives
 extern u8 lbl_8063E768[]; // six bytes that start the messages of the NAT negotiation
-extern BOOL lbl_8064040C;       // whether the answer 1 came
-extern BOOL lbl_80640408;       // whether the answer 2 came
-extern BOOL lbl_80640404;       // whether the answer 3 came
-extern BOOL lbl_80640400;       // whether the address 0 came
-extern BOOL lbl_806403F8;       // whether the address 1 came
-extern BOOL lbl_806403F4;       // whether the address 2 came
-extern BOOL lbl_806403FC;       // whether the address 3 came
+
+char lbl_806211E8[2][22];
+u8 lbl_80621218[0x200]; // what fn_8035A5CC receives
+
+s32 lbl_806403F0 = 0;      // buffer that fn_8035A44C used last
+BOOL lbl_806403F4 = FALSE; // whether the address 2 came
+BOOL lbl_806403F8 = FALSE; // whether the address 1 came
+BOOL lbl_806403FC = FALSE; // whether the address 3 came
+BOOL lbl_80640400 = FALSE; // whether the address 0 came
+BOOL lbl_80640404 = FALSE; // whether the answer 3 came
+BOOL lbl_80640408 = FALSE; // whether the answer 2 came
+BOOL lbl_8064040C = FALSE; // whether the answer 1 came
 
 // TODO Name: writes an IP address and a port, like fn_8034DB4C
 const char *fn_8035A44C(u32 address, u16 port, char *string) {

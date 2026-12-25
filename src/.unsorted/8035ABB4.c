@@ -17,23 +17,26 @@
 
 extern char lbl_80610AF8[64]; // name of the game
 extern s32 lbl_80640368;
-extern u8 lbl_8063E768[6];        // six bytes that start the messages of the NAT negotiation
-extern Unk80335EE8 *lbl_80640410; // Unk8035B548
-extern u32 lbl_80640414;          // IP address of the first server
-extern u32 lbl_80640418;          // of the second
-extern u32 lbl_8064041C;          // of the third
-extern BOOL lbl_80640420;         // whether fn_8035B128 is to be called. No code sets it
-extern const char *lbl_80640430;  // host in place of the third server. No code writes it
-extern const char *lbl_80640434;  // of the second
-extern const char *lbl_80640438;  // of the first
-extern char lbl_806214F0[0x200];  // what fn_8035B5F4 receives
-extern Unk8035A8F4 lbl_80621418;
-extern s32 lbl_8063E770;                 // socket for fn_8035B128, or -1. No code stores another value
-extern s32 lbl_8063E774;                 // the same
-extern Unk8035A8F4Kind lbl_8063E778;     // from lbl_80621418, UNK_8035A8F4_UNKNOWN at the start
-extern Unk8035A8F4Ports lbl_80640424;    // from lbl_80621418
-extern u32 lbl_80640428;                 // time at which fn_8035B128 starts to count. No code writes it
-extern Unk8035B128Callback lbl_8064042C; // No code writes it
+
+u8 lbl_8063E768[6] = {0xFD, 0xFC, 0x1E, 0x66, 0x6A, 0xB2}; // start of the messages of the NAT negotiation
+s32 lbl_8063E770 = -1;                               // socket for fn_8035B128, or -1. No code stores another value
+s32 lbl_8063E774 = -1;                               // the same
+Unk8035A8F4Kind lbl_8063E778 = UNK_8035A8F4_UNKNOWN; // from lbl_80621418
+
+Unk8035A8F4 lbl_80621418;
+char lbl_806214F0[0x200]; // what fn_8035B5F4 receives
+
+Unk80335EE8 *lbl_80640410 = NULL;        // Unk8035B548
+u32 lbl_80640414 = 0;                    // IP address of the first server
+u32 lbl_80640418 = 0;                    // of the second
+u32 lbl_8064041C = 0;                    // of the third
+BOOL lbl_80640420 = FALSE;               // whether fn_8035B128 is to be called. No code sets it
+Unk8035A8F4Ports lbl_80640424 = 0;       // from lbl_80621418
+u32 lbl_80640428 = 0;                    // time at which fn_8035B128 starts to count. No code writes it
+Unk8035B128Callback lbl_8064042C = NULL; // No code writes it
+const char *lbl_80640430 = NULL;         // host in place of the third server. No code writes it
+const char *lbl_80640434 = NULL;         // of the second
+const char *lbl_80640438 = NULL;         // of the first
 
 // TODO Name: frees lbl_80640410
 void fn_8035ABB4() {
@@ -282,6 +285,7 @@ s32 fn_8035B22C(s32 socket,
                 Unk8035B22CCallback callback,
                 void *param) {
     Unk8035B548 *negotiation;
+    Unk8035B548 added;
 
     if (lbl_80640368 != 1) {
         return 2;
@@ -289,7 +293,12 @@ s32 fn_8035B22C(s32 socket,
     if (!findServers()) {
         return 3;
     }
-    negotiation = addNegotiation();
+    memset(&added, 0, sizeof(added));
+    if (lbl_80640410 == NULL) {
+        lbl_80640410 = fn_80335DB8(sizeof(added), 4, NULL);
+    }
+    fn_80335F20(lbl_80640410, &added);
+    negotiation = (Unk8035B548 *)fn_80335EF0(lbl_80640410, fn_80335EE8(lbl_80640410) - 1);
     if (negotiation == NULL) {
         return 1;
     }

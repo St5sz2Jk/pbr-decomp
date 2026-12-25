@@ -9,7 +9,7 @@
 #include <string.h>
 
 Unk80336828 *lbl_80640440 = NULL; // Unk8035F12C
-Unk8035D660 *lbl_80640448 = NULL;
+Unk8035D660 *lbl_80640448;
 
 // TODO Name: hash of a string, whatever the case of its letters
 s32 fn_8035D3D4(const void *element, s32 bucketCount) {
@@ -292,12 +292,12 @@ void fn_8035DA50(Unk8035D660 *server, const char *data, s32 length) {
 void fn_8035DC34(Unk8035D660 *server, const char *data, s32 length) {
     char text[128];
     const char *name;
-    const char *value;
     s32 size;
-    s32 type;
-    s32 index;
-    u32 part;
     BOOL isLast = FALSE;
+    u32 part;
+    s32 type;
+    const char *value;
+    s32 index;
 
     if (*data == '\0') {
         return;
