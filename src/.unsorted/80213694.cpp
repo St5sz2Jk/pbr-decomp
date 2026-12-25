@@ -1014,25 +1014,27 @@ BOOL Unk80213694::fn_80217294(f32 distance, const GSmtx *mtx0, const GSmtx *mtx1
 // TODO Name: refracts what is behind the surface: the texture coordinates are the points on the screen, moved along the
 // normals
 BOOL Unk80213694::fn_802177FC(f32 s, f32 t, f32, const GSmtx *mtx0, const GSmtx *mtx1, const GSmtx *mtx2) {
-    s32 rowCount;
     s32 layer;
-    f32 width;
-    s32 point;
-    f32 screenX;
-    u32 size;
+    const GSvec *positions;
+    s32 x;
+    s32 y;
+    s32 columnCount;
+    s32 rowCount;
+    s32 firstColumn;
     s32 firstRow;
     s32 i;
-    s32 columnCount;
-    s32 y;
+    f32 width;
+    f32 screenX;
+    u32 size;
     f32 screenY;
     GSrender *render;
     f32 screenZ;
-    s32 column;
-    s32 row;
+    int below;
     f32 projection[7];
     f32 viewport[6];
     GSmtx normalMtx;
     GSmtx viewMtx;
+
     render = GSrender::sInstance;
     render->getProjection(projection);
     viewport[0] = 0.0f;
@@ -1045,15 +1047,15 @@ BOOL Unk80213694::fn_802177FC(f32 s, f32 t, f32, const GSmtx *mtx0, const GSmtx 
     viewport[5] = 1.0f;
     size = _0->mPointCount * sizeof(GSvec2);
     for (layer = 0; layer < _0->mTexCoordCount; layer++) {
-        const GSvec *normals = _0->mNormals;
-        const GSvec *positions = _0->mPositions;
+        const GSvec *normals = _0->getNormals();
+        positions = _0->mPositions;
         if (normals == NULL) {
             continue;
         }
-        GSvec2 *dst = mTexCoords[layer];
-        if (dst == NULL) {
+        if (mTexCoords[layer] == NULL) {
             continue;
         }
+        GSvec2 *dst = mTexCoords[layer];
         if (layer == 0) {
             MTXCopy(*mtx1, normalMtx);
             MTXConcat(*mtx0, normalMtx, normalMtx);
@@ -1067,7 +1069,7 @@ BOOL Unk80213694::fn_802177FC(f32 s, f32 t, f32, const GSmtx *mtx0, const GSmtx 
         rowCount = _0->mRows + 1;
         s = fraction(s);
         t = fraction(t);
-        s32 firstColumn = (s32)(s * (f32)_0->mColumns) % _0->mColumns;
+        firstColumn = (s32)(s * (f32)_0->mColumns) % _0->mColumns;
         firstRow = (s32)(t * (f32)_0->mRows) % _0->mRows;
         f32 columnPos = (f32)_0->mColumns * (s - (f32)firstColumn / (f32)_0->mColumns);
         f32 rowPos = (f32)_0->mRows * (t - (f32)firstRow / (f32)_0->mRows);
@@ -1076,10 +1078,10 @@ BOOL Unk80213694::fn_802177FC(f32 s, f32 t, f32, const GSmtx *mtx0, const GSmtx 
         f32 invS = 1.0f - u;
         f32 invT = 1.0f - v;
         for (y = 0; y < rowCount; y++) {
-            for (s32 x = 0; x < columnCount; x++) {
+            for (x = 0; x < columnCount; x++) {
                 GSvec vec;
-                column = (x + firstColumn) % _0->mColumns;
-                row = (y + firstRow) % _0->mRows;
+                s32 column = (x + firstColumn) % _0->mColumns;
+                s32 row = (y + firstRow) % _0->mRows;
                 if (column == 0 && x == columnCount - 1) {
                     column = _0->mColumns;
                 }
@@ -1091,25 +1093,26 @@ BOOL Unk80213694::fn_802177FC(f32 s, f32 t, f32, const GSmtx *mtx0, const GSmtx 
                     if (row == rowCount - 1) {
                         vec = normals[i];
                     } else {
-                        int below = i + columnCount;
+                        below = i + columnCount;
                         vec = normals[i] * (invS * invT) + normals[i - 1] * (u * invT) + normals[below] * (invS * v) +
                               normals[below + 1] * (u * v);
                     }
                 } else if (row == rowCount - 1) {
-                    int below = i - columnCount;
+                    below = i - columnCount;
                     vec = normals[i] * (invS * invT) + normals[i + 1] * (u * invT) + normals[below] * (invS * v) +
                           normals[below + 1] * (u * v);
                 } else {
-                    int below = i + columnCount;
+                    below = i + columnCount;
                     vec = normals[i] * (invS * invT) + normals[i + 1] * (u * invT) + normals[below] * (invS * v) +
                           normals[below + 1] * (u * v);
                 }
                 normalMtx.multVecSR(vec, vec);
-                point = y * columnCount + x;
+                s32 point = y * columnCount + x;
+                const GSvec &position = positions[point];
                 if (layer == 0) {
-                    GXProject(positions[point].x,
-                              positions[point].y,
-                              positions[point].z,
+                    GXProject(position.x,
+                              position.y,
+                              position.z,
                               viewMtx,
                               projection,
                               viewport,

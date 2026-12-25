@@ -356,6 +356,10 @@ static inline s32 getFirstBit(u32 bits) {
     return 32 - __cntlzw((bits - 1) & ~bits);
 }
 
+static inline u32 getPartCount(u32 size) {
+    return (size + PART_SIZE - 1) / PART_SIZE;
+}
+
 s32 fn_802EF244(Unk802EF150 *parent, Unk802F433C *work) {
     s32 result = -1;
 
@@ -381,15 +385,13 @@ s32 fn_802EF244(Unk802EF150 *parent, Unk802F433C *work) {
         Unk802EFFCC *info;
         u32 remaining;
         u16 isPart;
-        u32 start;
         u32 size;
 
         transfer = parent->_10;
         message = &work->mMessage;
         info = &transfer->mInfo;
-        start = getStart(info);
-        size = offsetof(Unk802EFFCC, mHeader) - start;
-        partCount = (size + PART_SIZE - 1) / PART_SIZE;
+        size = offsetof(Unk802EFFCC, mHeader) - getStart(info);
+        partCount = getPartCount(size);
         isPart = parent->_16 < partCount;
         if (isPart) {
             u8 *dest;
@@ -397,7 +399,7 @@ s32 fn_802EF244(Unk802EF150 *parent, Unk802F433C *work) {
             u32 offset;
             const u8 *source;
 
-            source = (const u8 *)&transfer->mInfo + start;
+            source = (const u8 *)&transfer->mInfo + getStart(info);
             dest = message->mPart.mData;
             offset = parent->_16 * PART_SIZE;
             partSize = size - offset >= PART_SIZE ? PART_SIZE : size - offset;
@@ -409,9 +411,9 @@ s32 fn_802EF244(Unk802EF150 *parent, Unk802F433C *work) {
         } else {
             u16 count;
             u16 newEntries;
+            Unk802EEB88 *text;
             s32 i;
             u16 entries;
-            Unk802EEB88 *text;
 
             if (parent->_17 != info->mHeader._6) {
                 parent->_17 = info->mHeader._6;

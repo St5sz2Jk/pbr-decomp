@@ -656,25 +656,33 @@ void fn_800461B8(Unk8063EAB8 *arg0) {
     }
 }
 
+static inline GSobject *objectOf(const GSscene *scene, u16 index) {
+    return scene->getObject(index);
+}
+static inline GSvolume *volumeOf(const GSobject *object, u16 index) {
+    return object->getVolume(index);
+}
+
 // TODO Name; whether the volume belongs to the model of the field
 // TODO Does not match yet: the same instructions, with other registers for the scene, the counts and the object.
 BOOL fn_8004628C(Unk8063EAB8 *arg0, GSvolume *volume) {
+    u32 volumeCount;
     if (arg0->_008 == NULL) {
         return FALSE;
     }
-    GSscene *scene = getScene(arg0->_008);
+    GSscene *scene = arg0->_008->_C00;
     if (scene == NULL) {
         return FALSE;
     }
-    u16 objectCount = getSceneObjectCount(scene);
+    u32 objectCount = scene->getObjectCount();
     for (u16 i = 0; i < objectCount; i++) {
-        GSobject *object = scene->getObject(i);
+        GSobject *object = objectOf(scene, i);
         if (object == NULL) {
             return FALSE;
         }
-        u16 volumeCount = object->getVolumeCount();
+        volumeCount = object->getVolumeCount();
         for (u16 j = 0; j < volumeCount; j++) {
-            if (volume == object->getVolume(j)) {
+            if (volume == volumeOf(object, j)) {
                 return TRUE;
             }
         }

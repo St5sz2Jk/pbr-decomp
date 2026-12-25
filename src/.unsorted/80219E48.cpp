@@ -425,13 +425,13 @@ void Unk80219E48::fn_8021AA88(f32 time, s32 user) {
             continue;
         }
         if (user >= 0 && user < 256 && surface->_438[user] != NULL) {
-            u8 *copy = (u8 *)surface->_438[user];
+            u8 *copies = (u8 *)surface->_438[user];
             s32 count = data->mPointCount;
             offset = 0;
             if (mBuffer != 0) {
                 offset = count * (data->mTexCoordCount * sizeof(GSvec2) + 16);
             }
-            copy = offset + copy;
+            u8 *copy = (u8 *)(offset + (u32)copies);
             surface->mPositions = (GSvec *)copy;
             copy += count * sizeof(GSvec);
             surface->mColors = copy;
