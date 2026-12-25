@@ -1106,7 +1106,7 @@ config.libs = [
             Object(Matching, "gs/scene/GSmesh.cpp"),
             Object(Matching, "gs/scene/GSmodel.cpp"),
             Object(NonMatching, "gs/scene/GSnull.cpp"),
-            Object(NonMatching, "gs/GSobject.cpp"),  # 801F40E0
+            Object(Matching, "gs/GSobject.cpp"),  # 801F40E0
             Object(Matching, "gs/scene/GSparticle.cpp"),
             Object(Matching, "gs/GSscene.cpp"),  # 801FA094
             Object(Matching, "gs/GShierarchyModule.cpp"),  # 802000BC
