@@ -231,14 +231,14 @@ void fn_800334A0(Unk80033090 *manager, f32 deltaTime) {
     if (((manager->_000[0]._01 ? 1 : 0) | (manager->_000[1]._01 ? 2 : 0)) == 0) {
         return;
     }
-    Unk80242A00 *target = (Unk80242A00 *)GSrenderTarget::findTarget(2);
+    GSsplitTarget *target = (GSsplitTarget *)GSrenderTarget::findTarget(2);
     if (target == NULL) {
         return;
     }
     switch (manager->_1a0) {
         case 0: {
             GScamera *camera = fn_80035970(&manager->_000[0]);
-            target->_20 = 0;
+            target->mMode = 0;
             target->_c = camera;
             break;
         }
@@ -246,10 +246,10 @@ void fn_800334A0(Unk80033090 *manager, f32 deltaTime) {
         case 2:
         case 3:
             target->fn_80242A00(1);
-            target->_24 = fn_80035970(&manager->_000[0]);
-            target->_39 = 1;
-            target->_64 = fn_80035970(&manager->_000[1]);
-            target->_79 = 0;
+            target->mViews[0].mCamera = fn_80035970(&manager->_000[0]);
+            target->mViews[0]._15 = 1;
+            target->mViews[1].mCamera = fn_80035970(&manager->_000[1]);
+            target->mViews[1]._15 = 0;
             {
                 f32 h = manager->_000[0]._0c._0[3] - manager->_000[0]._0c._0[1];
                 f32 w = manager->_000[0]._0c._0[2] - manager->_000[0]._0c._0[0];
@@ -265,10 +265,10 @@ void fn_800334A0(Unk80033090 *manager, f32 deltaTime) {
             if (target->fn_80242A00(2) == 0) {
                 break;
             }
-            target->_24 = fn_80035970(&manager->_000[0]);
-            target->_39 = 0;
-            target->_64 = fn_80035970(&manager->_000[1]);
-            target->_79 = 0;
+            target->mViews[0].mCamera = fn_80035970(&manager->_000[0]);
+            target->mViews[0]._15 = 0;
+            target->mViews[1].mCamera = fn_80035970(&manager->_000[1]);
+            target->mViews[1]._15 = 0;
             target->fn_80242CD0(&manager->_1a8, &manager->_1b0);
             break;
         case 5:
@@ -276,55 +276,55 @@ void fn_800334A0(Unk80033090 *manager, f32 deltaTime) {
                 break;
             }
             target->fn_80242A00(3);
-            target->_24 = fn_80035970(&manager->_000[0]);
-            target->_39 = 0;
-            target->_64 = fn_80035970(&manager->_000[1]);
-            target->_79 = 0;
-            target->_a8 = manager->_1e0;
-            target->_c4.r = manager->_1dc.r;
-            target->_c4.g = manager->_1dc.g;
-            target->_c4.b = manager->_1dc.b;
-            target->_c4.a = manager->_1dc.a;
-            target->_ac = manager->_1e8;
-            target->_b0 = manager->_1ec;
-            target->_b4 = manager->_1f0;
-            target->_b8 = manager->_1f4;
-            target->_bc = manager->_1f8;
+            target->mViews[0].mCamera = fn_80035970(&manager->_000[0]);
+            target->mViews[0]._15 = 0;
+            target->mViews[1].mCamera = fn_80035970(&manager->_000[1]);
+            target->mViews[1]._15 = 0;
+            target->mMask = manager->_1e0;
+            target->mColor.r = manager->_1dc.r;
+            target->mColor.g = manager->_1dc.g;
+            target->mColor.b = manager->_1dc.b;
+            target->mColor.a = manager->_1dc.a;
+            target->mPosition.x = manager->_1e8;
+            target->mPosition.y = manager->_1ec;
+            target->mRotation = manager->_1f0;
+            target->mScale.x = manager->_1f4;
+            target->mScale.y = manager->_1f8;
             break;
         case 6:
             target->fn_80242A00(4);
             switch (manager->_1e4) {
-                case 0: target->_c8 = 0; break;
+                case 0: target->mShape = 0; break;
                 case 1: target->fn_80243538(0xc, 0.75f, 0.5f, 0.1f, 0.9f, 0.1f); break;
             }
-            target->_24 = fn_80035970(&manager->_000[0]);
-            target->_39 = 0;
-            target->_64 = fn_80035970(&manager->_000[1]);
-            target->_79 = 0;
-            target->_c4.r = manager->_1dc.r;
-            target->_c4.g = manager->_1dc.g;
-            target->_c4.b = manager->_1dc.b;
-            target->_c4.a = manager->_1dc.a;
-            target->_ac = manager->_1e8;
-            target->_b0 = manager->_1ec;
-            target->_b4 = manager->_1f0;
-            target->_b8 = manager->_1f4;
-            target->_bc = manager->_1f8;
+            target->mViews[0].mCamera = fn_80035970(&manager->_000[0]);
+            target->mViews[0]._15 = 0;
+            target->mViews[1].mCamera = fn_80035970(&manager->_000[1]);
+            target->mViews[1]._15 = 0;
+            target->mColor.r = manager->_1dc.r;
+            target->mColor.g = manager->_1dc.g;
+            target->mColor.b = manager->_1dc.b;
+            target->mColor.a = manager->_1dc.a;
+            target->mPosition.x = manager->_1e8;
+            target->mPosition.y = manager->_1ec;
+            target->mRotation = manager->_1f0;
+            target->mScale.x = manager->_1f4;
+            target->mScale.y = manager->_1f8;
             break;
         case 7:
             target->fn_80242A00(5);
-            target->_24 = fn_80035970(&manager->_000[0]);
-            target->_39 = 0;
-            target->_64 = fn_80035970(&manager->_000[1]);
-            target->_79 = 0;
-            target->_c4.r = manager->_1dc.r;
-            target->_c4.g = manager->_1dc.g;
-            target->_c4.b = manager->_1dc.b;
-            target->_c4.a = manager->_1dc.a;
-            target->_ac = manager->_1e8;
-            target->_b0 = manager->_1ec;
-            target->_b4 = manager->_1f0;
-            target->_c0 = manager->_1fc;
+            target->mViews[0].mCamera = fn_80035970(&manager->_000[0]);
+            target->mViews[0]._15 = 0;
+            target->mViews[1].mCamera = fn_80035970(&manager->_000[1]);
+            target->mViews[1]._15 = 0;
+            target->mColor.r = manager->_1dc.r;
+            target->mColor.g = manager->_1dc.g;
+            target->mColor.b = manager->_1dc.b;
+            target->mColor.a = manager->_1dc.a;
+            target->mPosition.x = manager->_1e8;
+            target->mPosition.y = manager->_1ec;
+            target->mRotation = manager->_1f0;
+            target->mWidth = manager->_1fc;
             break;
     }
     manager->_1a4 = 0;

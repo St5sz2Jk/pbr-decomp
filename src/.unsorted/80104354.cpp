@@ -658,7 +658,7 @@ void fn_80105298() {
                     particle->_104 = (particle->_104 | 1) & ~6;
                     delayed->_108 = 0.f;
                     NodeAccess::setLocalTranslation(lbl_8063EF58, GSvec(0.f, 0.f, 0.f));
-                    Unk80242A00 *target = static_cast<Unk80242A00 *>(GSrenderTarget::findTarget(2));
+                    GSsplitTarget *target = static_cast<GSsplitTarget *>(GSrenderTarget::findTarget(2));
                     if (target) {
                         GScamera *camera = target->_c;
                         GSvec center(11.49f, 8.79f, 7.62f);
@@ -6414,7 +6414,7 @@ void menuRootMenu::fn_80114B5C() {
     }
     _0e8 = true;
     fn_80114A70(false);
-    Unk80242A00 *target = static_cast<Unk80242A00 *>(GSrenderTarget::findTarget(2));
+    GSsplitTarget *target = static_cast<GSsplitTarget *>(GSrenderTarget::findTarget(2));
     lbl_8063D540->_0fc = target->_c;
     lbl_8063D540->_100 = 0xFF;
     lbl_8063D540->_108 = 0xFF;
@@ -6425,7 +6425,7 @@ void menuRootMenu::fn_80114B5C() {
 
 // TODO Deletes the two scenes and restores the camera.
 void menuRootMenu::fn_80114CDC() {
-    Unk80242A00 *target = static_cast<Unk80242A00 *>(GSrenderTarget::findTarget(2));
+    GSsplitTarget *target = static_cast<GSsplitTarget *>(GSrenderTarget::findTarget(2));
     if (lbl_8063D540->_0fc) {
         target->_c = lbl_8063D540->_0fc;
     }
@@ -6470,7 +6470,7 @@ void menuRootMenu::fn_80114D94() {
     for (u32 i = 0; i < count; i++) {
         fn_80114B34(_0f0->getObject(i), visible);
     }
-    Unk80242A00 *target = static_cast<Unk80242A00 *>(GSrenderTarget::findTarget(2));
+    GSsplitTarget *target = static_cast<GSsplitTarget *>(GSrenderTarget::findTarget(2));
     lbl_8063D540->_0fc = target->_c;
     GSobject *object = _0f0->getObject(0);
     GScamera *camera = object->getCamera(0);
@@ -6483,7 +6483,7 @@ void menuRootMenu::fn_80114D94() {
 
 // TODO Deletes the scene of fsys 0x6F and restores the camera.
 void menuRootMenu::fn_80114F50() {
-    Unk80242A00 *target = static_cast<Unk80242A00 *>(GSrenderTarget::findTarget(2));
+    GSsplitTarget *target = static_cast<GSsplitTarget *>(GSrenderTarget::findTarget(2));
     if (lbl_8063D540->_0fc) {
         target->_c = lbl_8063D540->_0fc;
     }
@@ -6801,7 +6801,7 @@ void menuRootMenu::fn_80115ECC(s8 animId) {
     if (animId < 0 || animId >= 5) {
         return;
     }
-    Unk80242A00 *target = static_cast<Unk80242A00 *>(GSrenderTarget::findTarget(2));
+    GSsplitTarget *target = static_cast<GSsplitTarget *>(GSrenderTarget::findTarget(2));
     GSobject *object = _0f0->getObject(0);
     GScamera *camera = object->getCamera(0);
     if (camera) {

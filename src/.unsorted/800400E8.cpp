@@ -1523,9 +1523,9 @@ BOOL fn_80044554(Unk80040EA4 *camera, const GSvec *point, GSvec *out) {
     }
     s32 index = fn_80033B98(manager, camera->_4b4);
     if ((u16)index != 0xffff) {
-        Unk80242A00 *target = (Unk80242A00 *)GSrenderTarget::findTarget(2);
-        if (target->_20 == 1) {
-            target->fn_80242B88(index, &viewport._00, &viewport._04, &viewport._08, &viewport._0c);
+        GSsplitTarget *target = (GSsplitTarget *)GSrenderTarget::findTarget(2);
+        if (target->mMode == GS_SPLIT_VIEWPORTS) {
+            target->fn_80242B88((u16)index, &viewport._00, &viewport._04, &viewport._08, &viewport._0c);
         }
     }
     viewport._00 = 0.f;

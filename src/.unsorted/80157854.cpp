@@ -71,7 +71,7 @@ void FloorModule_Ending::fn_8000A814(u32 floorId, u32) {
         if (renderTarget == NULL) {
             break;
         }
-        Unk80242A00 *target = static_cast<Unk80242A00 *>(renderTarget);
+        GSsplitTarget *target = static_cast<GSsplitTarget *>(renderTarget);
         if (!GSfsys::loadFsys(0x407)) {
             break;
         }
@@ -229,7 +229,7 @@ void FloorModule_Ending::fn_8000A95C(u32 floorId, u32) {
         fn_800097D8();
         _1D = false;
     }
-    Unk80242A00 *target = static_cast<Unk80242A00 *>(GSrenderTarget::findTarget(2));
+    GSsplitTarget *target = static_cast<GSsplitTarget *>(GSrenderTarget::findTarget(2));
     if (target != NULL) {
         target->setCamera(lbl_80496754[1]);
     }

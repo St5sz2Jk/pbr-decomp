@@ -78,6 +78,17 @@ public: // TODO Make private
         _104 |= CAMERA_FLAG_UP_DIRTY | CAMERA_FLAG_VIEW_DIRTY;
     }
 
+    // TODO Name; for a camera that draws on a part of the screen
+    void setAspectOverride(f32 aspect, bool enabled) {
+        _178 = aspect;
+        _104 |= CAMERA_FLAG_PROJECTION_DIRTY;
+        if (enabled) {
+            _104 |= CAMERA_FLAG_80;
+        } else {
+            _104 &= ~CAMERA_FLAG_80;
+        }
+    }
+
     // TODO Name
     const GSvec &getUp() {
         if ((_104 & CAMERA_FLAG_UP_DIRTY)) {

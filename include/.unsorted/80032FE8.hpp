@@ -67,7 +67,7 @@ struct Unk80033090 {
     /* 0x1D4 */ f32 _1d4;
     /* 0x1D8 */ f32 _1d8;
     /* 0x1DC */ GScolor<u8> _1dc;
-    /* 0x1E0 */ s32 _1e0;
+    /* 0x1E0 */ GStexture *_1e0;
     /* 0x1E4 */ s32 _1e4;
     /* 0x1E8 */ f32 _1e8;
     /* 0x1EC */ f32 _1ec;

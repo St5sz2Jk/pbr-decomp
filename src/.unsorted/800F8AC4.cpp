@@ -3657,7 +3657,7 @@ u32 fn_80101E58(int gender) {
 
 // TODO Puts the camera of the model in its render target.
 void fn_80101E88() {
-    Unk80242A00 *target = static_cast<Unk80242A00 *>(GSrenderTarget::findTarget(4));
+    GSsplitTarget *target = static_cast<GSsplitTarget *>(GSrenderTarget::findTarget(4));
     if (!target) {
         return;
     }
@@ -3684,7 +3684,7 @@ void fn_80101E88() {
 
 // TODO Puts back the camera that fn_80101E88 replaced.
 void fn_80101FC4() {
-    Unk80242A00 *target = static_cast<Unk80242A00 *>(GSrenderTarget::findTarget(4));
+    GSsplitTarget *target = static_cast<GSsplitTarget *>(GSrenderTarget::findTarget(4));
     target->_c = lbl_8063D530->_dc;
     delete lbl_8063D530->_d8;
     lbl_8063D530->_d8 = NULL;

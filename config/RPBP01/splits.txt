@@ -1878,6 +1878,10 @@ src/.unsorted/80240060.cpp:
 src/.unsorted/8024052C.cpp:
 	.text       start:0x8024052C end:0x802437EC
 	.ctors      start:0x803E21A0 end:0x803E21A4
+	.data       start:0x80424928 end:0x80424958
+	.sdata      start:0x8063D990 end:0x8063D998
+	.sbss       start:0x8063F7A0 end:0x8063F7A8
+	.sdata2     start:0x80642438 end:0x80642488
 
 src/gs/input/GSinput.cpp:
 	.text       start:0x802437EC end:0x802448E8

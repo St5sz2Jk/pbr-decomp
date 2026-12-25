@@ -282,7 +282,7 @@ void FloorModule_BattleMain::fn_8000A95C(u32 floorId, u32) {
     fn_80034E68(manager, false);
     fn_80034FA4(manager, false);
     fn_80035278(manager, false);
-    static_cast<Unk80242A00 *>(GSrenderTarget::findTarget(2))->fn_80242A00(0);
+    static_cast<GSsplitTarget *>(GSrenderTarget::findTarget(2))->fn_80242A00(0);
     effects = fn_8004D80C();
     if (effects != NULL) {
         GXColor color;

@@ -309,6 +309,10 @@ void eulerToQuat(GSquat *quat, GSvec *euler);
 struct GSquat : public Quaternion {
     GSquat() {}
 
+    GSquat(const GSvec &axis, f32 rad) {
+        QUATRotAxisRad(this, &axis, rad);
+    }
+
     explicit GSquat(const GSvec &euler) {
         GSmath::eulerToQuat(this, const_cast<GSvec *>(&euler));
     }
@@ -485,6 +489,12 @@ struct GSmtx : public _UnkMatrixBase {
     void rotate(char axis, f32 rad) {
         GSmtx rotation;
         rotation.setRotRad(axis, rad);
+        preConcat(rotation);
+    }
+
+    void rotate(const GSquat &quat) {
+        GSmtx rotation;
+        rotation.setQuat(quat);
         preConcat(rotation);
     }
 

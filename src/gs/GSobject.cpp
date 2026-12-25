@@ -1181,7 +1181,7 @@ bool GSobject::fn_801F6AFC(GScamera *camera, GSlight *light) {
     }
 
     bool visible = false;
-    Unk80242A00 *target = static_cast<Unk80242A00 *>(GSrenderTarget::findTarget(2));
+    GSsplitTarget *target = static_cast<GSsplitTarget *>(GSrenderTarget::findTarget(2));
     if (target) {
         f32 viewport[6];
         viewport[4] = 0.f;
@@ -1197,7 +1197,7 @@ bool GSobject::fn_801F6AFC(GScamera *camera, GSlight *light) {
                 default: visible = true; break;
             }
 
-            if (!visible && target->_20) {
+            if (!visible && target->mMode) {
                 targetCamera = target->getCamera(1);
                 if (targetCamera) {
                     target->fn_80242BF4(1, &viewport[0], &viewport[1], &viewport[2], &viewport[3]);

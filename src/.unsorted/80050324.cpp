@@ -893,7 +893,7 @@ static inline void startParticle(GSparticle *particle) {
 
 // TODO Name: loads the scene of the title.
 void Unk80475338::fn_80054498() {
-    Unk80242A00 *target = static_cast<Unk80242A00 *>(GSrenderTarget::findTarget(4));
+    GSsplitTarget *target = static_cast<GSsplitTarget *>(GSrenderTarget::findTarget(4));
     mSceneData = static_cast<GSsceneData *>(GScache::getCachedFile(1000, 0x21320400));
     if (mSceneData == NULL) {
         return;
@@ -937,7 +937,7 @@ void Unk80475338::fn_80054498() {
 
 // TODO Name: frees what fn_80054498 loads.
 void Unk80475338::fn_80054730() {
-    Unk80242A00 *target = static_cast<Unk80242A00 *>(GSrenderTarget::findTarget(4));
+    GSsplitTarget *target = static_cast<GSsplitTarget *>(GSrenderTarget::findTarget(4));
     if (mPreviousCamera) {
         target->_c = mPreviousCamera;
         mPreviousCamera = NULL;
@@ -1013,7 +1013,7 @@ GSobject *Unk80475338::fn_8005498C() {
 
 // TODO Name: shows the background loaded by fn_80054A34.
 void Unk80475338::fn_80054E58() {
-    Unk80242A00 *target = static_cast<Unk80242A00 *>(GSrenderTarget::findTarget(2));
+    GSsplitTarget *target = static_cast<GSsplitTarget *>(GSrenderTarget::findTarget(2));
     if (mBackgroundState != BACKGROUND_LOADED) {
         return;
     }
@@ -1067,7 +1067,7 @@ void Unk80475338::fn_80054E58() {
 
 // TODO Name: frees the background.
 void Unk80475338::fn_80055064() {
-    Unk80242A00 *target = static_cast<Unk80242A00 *>(GSrenderTarget::findTarget(2));
+    GSsplitTarget *target = static_cast<GSsplitTarget *>(GSrenderTarget::findTarget(2));
     if (mPreviousScene != NULL) {
         GShierarchyModule::setCurrentScene(mPreviousScene);
         mPreviousScene = NULL;

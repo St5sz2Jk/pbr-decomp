@@ -902,10 +902,10 @@ void fn_800578BC() {
     lbl_8063D4A0->_0024 = NULL;
 }
 
-// TODO Name; writes the value that Unk80242A00::getCamera(0) reads back when _20 is 0. Inlined in fn_800579FC and
+// TODO Name; writes the value that GSsplitTarget::getCamera(0) reads back when _20 is 0. Inlined in fn_800579FC and
 // fn_80057FB4.
-static inline void fn_80057FB4Inline(Unk80242A00 *target, GScamera *camera) {
-    target->_20 = 0;
+static inline void fn_80057FB4Inline(GSsplitTarget *target, GScamera *camera) {
+    target->mMode = 0;
     target->_c = camera;
 }
 
@@ -928,14 +928,14 @@ static inline void fn_8023B3B8Inline(u32 key) {
 
 // TODO Switches the display to the layout (1) or to one of the two scenes (2, 3).
 void fn_800579FC(int mode) {
-    Unk80242A00 *target = static_cast<Unk80242A00 *>(GSrenderTarget::findTarget(2));
+    GSsplitTarget *target = static_cast<GSsplitTarget *>(GSrenderTarget::findTarget(2));
     switch (mode) {
         case 1:
             if (lbl_8063D4A0->_0008.b25_24 == 1) {
                 break;
             }
             if (lbl_8063D4A0->_0008.b25_24 == 2) {
-                Unk80242A00 *currentTarget = static_cast<Unk80242A00 *>(GSrenderTarget::findTarget(2));
+                GSsplitTarget *currentTarget = static_cast<GSsplitTarget *>(GSrenderTarget::findTarget(2));
                 GSobject *object;
                 GScamera *camera;
                 if (currentTarget && (camera = lbl_8063D4A0->_0038) != NULL) {
@@ -1045,7 +1045,7 @@ void fn_800579FC(int mode) {
 
 // TODO Leaves the display mode set by fn_800579FC.
 void fn_80057FB4(int mode) {
-    Unk80242A00 *target = static_cast<Unk80242A00 *>(GSrenderTarget::findTarget(2));
+    GSsplitTarget *target = static_cast<GSsplitTarget *>(GSrenderTarget::findTarget(2));
     switch (mode) {
         case 1:
             if (lbl_8063D4A0->_0020) {

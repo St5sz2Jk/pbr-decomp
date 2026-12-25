@@ -31,7 +31,7 @@ void Unk80496754::fn_80235A88() {
 
     GSrenderTarget *target1 = new GSrenderTarget(1, true, true, 0x303060);
     target1->set_c(lbl_80496754._8);
-    GSrenderTarget *target2 = new Unk80242A00(2, false, false, 0x006060);
+    GSrenderTarget *target2 = new GSsplitTarget(2, false, false, 0x006060);
     target2->set_c(lbl_80496754._4);
     GSrenderTarget *target3 = new GSrenderTarget(3, false, true, 0x600060);
     target3->set_c(lbl_80496754._4);

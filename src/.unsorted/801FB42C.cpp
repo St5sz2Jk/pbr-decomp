@@ -567,9 +567,9 @@ void GSfilterModule::fn_801FE14C() {
         bool depth = false;
         u8 glow = _40d;
         if (_414 && _40f) {
-            Unk80242A00 *target = static_cast<Unk80242A00 *>(GSrenderTarget::findTarget(2));
+            GSsplitTarget *target = static_cast<GSsplitTarget *>(GSrenderTarget::findTarget(2));
             if (target) {
-                depth = target->_20 == 0;
+                depth = target->mMode == 0;
             }
         }
 

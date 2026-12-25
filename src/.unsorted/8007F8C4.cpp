@@ -476,7 +476,7 @@ void fn_8007FA58() {
     if (!lbl_8063ED68) {
         lbl_8063ED68 = new Unk8063ED68();
     }
-    Unk80242A00 *target = static_cast<Unk80242A00 *>(GSrenderTarget::findTarget(4));
+    GSsplitTarget *target = static_cast<GSsplitTarget *>(GSrenderTarget::findTarget(4));
     GScamera *camera = target->_c;
     if (camera) {
         GSvec eye(0.0f, 13.0f, 16.0f);
@@ -688,7 +688,7 @@ void fn_80080D90() {
             lbl_8063ED68->_08[i] = NULL;
         }
     }
-    Unk80242A00 *target = static_cast<Unk80242A00 *>(GSrenderTarget::findTarget(4));
+    GSsplitTarget *target = static_cast<GSsplitTarget *>(GSrenderTarget::findTarget(4));
     GScamera *camera = target->_c;
     if (camera) {
         camera->setLookAt(lbl_8047B790, GSmath::sYAxis, lbl_8047B79C);
