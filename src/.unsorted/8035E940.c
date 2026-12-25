@@ -15,7 +15,6 @@
 // when it has no socket, or no answer 2000 ms after it sent its packet again.
 extern s32 lbl_80640368;
 extern Unk8035D660 *lbl_80640448;
-char *lbl_8063E7CC = "Query Error: "; // start of the text of an error
 
 char *lbl_80640450 = NULL;        // host to connect to in place of "%s.ms%d.gs.nintendowifi.net"
 Unk8035F028 *lbl_80640454 = NULL; // list that fn_8035ED94 sorts
@@ -297,6 +296,8 @@ void fn_8035F24C(Unk8035F028 *list,
     fn_80338FD0();
 }
 
+char *lbl_8063E7CC = "Query Error: "; // start of the text of an error
+
 // TODO Name: connects to the server that gives the list; the name of the game gives the number in its host
 Unk8035F028Result fn_8035F364(Unk8035F028 *list) {
     SOSockAddrIn address;
@@ -377,8 +378,8 @@ static inline void setRandomCharacters(Unk8035F028 *list) {
     list->_074[0] = rand() % 93 + 33;
     odd = 0;
     for (i = 1; i < 8; i++) {
-        odd ^= (list->_074[0] & 1) ^ ((i ^ list->_074[i - 1]) & 1) ^ (list->_074[0] < 79) ^
-               (list->_074[i - 1] < list->_074[0]);
+        odd = odd ^ ((i ^ list->_074[i - 1]) & 1) ^ (list->_074[0] & 1) ^ (list->_074[0] < 79 ? 1 : 0) ^
+              (list->_074[i - 1] < list->_074[0] ? 1 : 0);
         list->_074[i] = rand() % 93 + 33;
         if ((odd && (list->_074[i] & 1) == 0) || (!odd && (list->_074[i] & 1) == 1)) {
             list->_074[i]++;

@@ -1549,7 +1549,7 @@ config.libs = [
             Object(Matching, ".unsorted/8035C928.c", extra_cflags=["-lang=c99", "-inline auto"]),
             Object(Matching, ".unsorted/8035D3D4.c", extra_cflags=["-lang=c99", "-inline auto"]),
             Object(Matching, ".unsorted/8035E084.c", extra_cflags=["-lang=c99", "-inline auto"]),
-            Object(NonMatching, ".unsorted/8035E940.c", extra_cflags=["-lang=c99", "-inline auto"]),
+            Object(Matching, ".unsorted/8035E940.c", extra_cflags=["-lang=c99", "-inline auto"]),
             Object(Matching, ".unsorted/803D9EB4.cpp", extra_cflags=["-O4,s", "-inline noauto"]),
             Object(Matching, "ds/trainer_info.cpp", extra_cflags=["-O4,s", "-inline noauto"]),
             Object(Matching, "ds/field_battle_data_transfer.cpp", extra_cflags=["-O4,s", "-inline noauto"]),
