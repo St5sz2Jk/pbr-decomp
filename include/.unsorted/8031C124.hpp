@@ -255,7 +255,7 @@ struct Unk8031F888 {
 struct Unk8031F918 {
     /* 0x0 */ s32 _0; // profile id
     /* 0x4 */ s32 _4;
-    /* 0x8 */ const char *_8;
+    /* 0x8 */ char *_8;
 };
 
 // size: >= 0xC
@@ -288,6 +288,64 @@ struct Unk80320A10 {
     /* 0x04 */ s32 _04; // profile id
     /* 0x08 */ u8 _unk8[0x86];
     /* 0x8E */ char _8E[31]; // "lastname"
+};
+
+// Error codes of the buddy server, from the names that fn_80323834 prints.
+enum GPErrorCode {
+    GP_GENERAL                  = 0x0,
+    GP_PARSE                    = 0x1,
+    GP_NOT_LOGGED_IN            = 0x2,
+    GP_BAD_SESSKEY              = 0x3,
+    GP_DATABASE                 = 0x4,
+    GP_NETWORK                  = 0x5,
+    GP_FORCED_DISCONNECT        = 0x6,
+    GP_CONNECTION_CLOSED        = 0x7,
+    GP_LOGIN                    = 0x100,
+    GP_LOGIN_TIMEOUT            = 0x101,
+    GP_LOGIN_BAD_NICK           = 0x102,
+    GP_LOGIN_BAD_EMAIL          = 0x103,
+    GP_LOGIN_BAD_PASSWORD       = 0x104,
+    GP_LOGIN_BAD_PROFILE        = 0x105,
+    GP_LOGIN_PROFILE_DELETED    = 0x106,
+    GP_LOGIN_CONNECTION_FAILED  = 0x107,
+    GP_LOGIN_SERVER_AUTH_FAILED = 0x108,
+    GP_NEWUSER                  = 0x200,
+    GP_NEWUSER_BAD_NICK         = 0x201,
+    GP_NEWUSER_BAD_PASSWORD     = 0x202,
+    GP_UPDATEUI                 = 0x300,
+    GP_UPDATEUI_BAD_EMAIL       = 0x301,
+    GP_NEWPROFILE               = 0x400,
+    GP_NEWPROFILE_BAD_NICK      = 0x401,
+    GP_NEWPROFILE_BAD_OLD_NICK  = 0x402,
+    GP_UPDATEPRO                = 0x500,
+    GP_UPDATEPRO_BAD_NICK       = 0x501,
+    GP_ADDBUDDY                 = 0x600,
+    GP_ADDBUDDY_BAD_FROM        = 0x601,
+    GP_ADDBUDDY_BAD_NEW         = 0x602,
+    GP_ADDBUDDY_ALREADY_BUDDY   = 0x603,
+    GP_AUTHADD                  = 0x700,
+    GP_AUTHADD_BAD_FROM         = 0x701,
+    GP_AUTHADD_BAD_SIG          = 0x702,
+    GP_STATUS                   = 0x800,
+    GP_BM                       = 0x900,
+    GP_BM_NOT_BUDDY             = 0x901,
+    GP_GETPROFILE               = 0xA00,
+    GP_GETPROFILE_BAD_PROFILE   = 0xA01,
+    GP_DELBUDDY                 = 0xB00,
+    GP_DELBUDDY_NOT_BUDDY       = 0xB01,
+    GP_DELPROFILE               = 0xC00,
+    GP_DELPROFILE_LAST_PROFILE  = 0xC01,
+    GP_SEARCH                   = 0xD00,
+    GP_SEARCH_CONNECTION_FAILED = 0xD01,
+};
+
+// Error of the buddy server.
+// size: 0x10
+struct Unk80323834 {
+    /* 0x0 */ s32 _0; // Unk8033FC68Result
+    /* 0x4 */ s32 _4; // GPErrorCode
+    /* 0x8 */ const char *_8;
+    /* 0xC */ BOOL _C; // whether the connection is lost
 };
 
 // Result of the connection to the buddy server.
@@ -723,6 +781,7 @@ Unk80349DB8 *fn_80322F88(u8 aid);
 u8 fn_80323024(Unk80349DB8 *connection);
 s32 fn_80323048();
 Unk80349DB8 **fn_803230EC(s32 idx);
+Unk80349DB8 **fn_80323100(s32 profileId, s32 count);
 Unk803231FC *fn_803231FC(s32 idx);
 BOOL fn_80323210(u8 aid);
 s32 fn_8032328C(s32 result);
@@ -761,16 +820,23 @@ void fn_803250F8(u8 arg0,
                  void *param,
                  Unk803225B8NewClientCallback newClientCallback,
                  void *newClientParam);
+void fn_803252DC(s32 profileId,
+                 Unk803225B8Callback callback,
+                 void *param,
+                 Unk803225B8NewClientCallback newClientCallback,
+                 void *newClientParam);
 void fn_803254A8(BOOL isActive);
 BOOL fn_8032639C(Unk80349DE8 *socket, u32 address, u16 port, void *message, s32 size);
 void fn_80326510(
     Unk80349DE8 *socket, Unk80349DB8 *connection, u32 address, u16 port, s32 latency, void *message, s32 size);
 void fn_80326A5C(Unk80349DB8 *connection, s32 result, void *message, s32 length);
-void fn_80326E3C(s32 arg0, s32 profileId, char *text);
+void fn_80326E3C(Unk8033DB54 **arg0, s32 profileId, char *text);
 void fn_80326F00(s32 error, s32 code);
 void fn_8032708C();
 void fn_803270BC(u8 aid, u16 type, u8 *data);
+BOOL fn_80327434(s32 error, s32 code, s32 profileId);
 void fn_80327860(s32 arg0);
+s32 fn_80327878(s32 idx, s32 count);
 s32 fn_80327BC0();
 s32 fn_80327BDC();
 void fn_80327BF8();

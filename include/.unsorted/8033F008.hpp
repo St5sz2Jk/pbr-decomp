@@ -1623,6 +1623,7 @@ void fn_803390EC(const char *source, char *destination, s32 length, s32 alphabet
 void *fn_80339314(u32 size);
 void *fn_80339324(void *block, u32 size);
 void fn_80339338(void *block);
+void fn_80339358(const char *gameName);
 BOOL fn_8033F178(Unk8033DB54 **, Unk80345578 *profile, void *index);
 Unk8033FC68Result fn_8033F1A0(Unk8033DB54 **connection, s32 profileId, BOOL send);
 Unk8033FC68Result fn_8033F31C(Unk8033DB54 **connection, Unk8033F31C *buffer, char value);
