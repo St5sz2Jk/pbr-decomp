@@ -4,6 +4,7 @@
 
 #include <cctype>
 #include <revolution/nand.h>
+#include <revolution/ncd.h>
 #include <revolution/nhttp.h>
 #include <revolution/os.h>
 #include <revolution/types.h>
@@ -592,25 +593,51 @@ struct Unk80322E90 {
 struct Unk8033401C {
     /* 0x000 */ s32 _000;
     /* 0x004 */ char _004[0x12D];
-    /* 0x131 */ char _131[0x7F];
+    /* 0x131 */ char _131[0x4A];
+    /* 0x17B */ char _17B[0x35]; // locator
     /* 0x1B0 */ u64 _1B0;
     /* 0x1B8 */ s32 _1B8;
-    /* 0x1BC */ u8 _unk1BC[0xC];
+    /* 0x1C0 */ OSTime _1C0; // time of the server less OSGetTime
     /* 0x1C8 */ NHTTPResponse *_1C8;
     /* 0x1CC */ u8 _unk1CC[0x4];
+};
+
+// Other values that the authentication server sent.
+// size: 0x174
+struct Unk806106B0 {
+    /* 0x000 */ BOOL _000;        // whether statusdata is "Y"
+    /* 0x004 */ char _004[65];    // svchost
+    /* 0x045 */ char _045[0x12D]; // servicetoken
+};
+
+// Contents of "/shared2/DWC_AUTHDATA".
+// size: 0x20
+struct Unk8033408CFile {
+    /* 0x00 */ u64 _00; // user ID
+    /* 0x08 */ u8 _unk8[0x18];
 };
 
 // State of the authentication while it runs.
 // size: 0x5730
 struct Unk8033408C {
-    /* 0x0000 */ u8 _unk0[0x55C8];
+    /* 0x0000 */ Unk8033408CFile _0000;
+    /* 0x0020 */ u8 _unk20[0x4000];
+    /* 0x4020 */ NCDIfConfig _4020;
+    /* 0x417E */ u16 _417E[26];      // ingamesn
+    /* 0x41B2 */ char _41B2[12];     // gsbrcd
+    /* 0x41BE */ char _41BE[5];      // svc
+    /* 0x41C3 */ char _41C3[0x1000]; // buffer of the request
+    /* 0x51C3 */ char _51C3[0x400];  // encoded values of the request
+    /* 0x55C4 */ s32 _55C4;          // number of tries
     /* 0x55C8 */ s32 _55C8;
     /* 0x55CC */ s32 _55CC;
     /* 0x55D0 */ NHTTPConnection _55D0;
-    /* 0x55D4 */ u8 _unk55D4[0x148];
+    /* 0x55D4 */ s32 _55D4;
+    /* 0x55D8 */ NANDCommandBlock _55D8;
+    /* 0x5690 */ NANDFileInfo _5690;
     /* 0x571C */ Unk8033408CAlloc _571C;
     /* 0x5720 */ Unk8031C598Free _5720;
-    /* 0x5724 */ u8 _unk5724[0xC];
+    /* 0x5728 */ OSTime _5728; // start of the request
 };
 
 // size: >= 0x8
