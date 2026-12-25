@@ -602,7 +602,7 @@ config.libs = [
             Object(Matching, "bte/gki_time.c"),
             Object(Matching, "bte/gki_ppc.c"),
             Object(Matching, "bte/hcisu_h2.c"),
-            Object(NonMatching, "bte/uusb_ppc.c"),
+            Object(Matching, "bte/uusb_ppc.c"),
             Object(Matching, "bte/bta_dm_cfg.c"),
             Object(Matching, "bte/bta_hh_cfg.c"),
             Object(Matching, "bte/bta_sys_cfg.c"),
@@ -727,8 +727,8 @@ config.libs = [
             Object(Matching, "vf/pf_file.c"),
             Object(Matching, "vf/pf_path.c"),
             Object(Matching, "vf/pf_sector.c"),
-            Object(NonMatching, "vf/pf_volume.c"),
-            Object(NonMatching, "vf/pf_cp932.c"),
+            Object(Matching, "vf/pf_volume.c"),
+            Object(Matching, "vf/pf_cp932.c"),
             Object(Matching, "vf/pf_api_util.c"),
             Object(Matching, "vf/pf_errnum.c"),
             Object(Matching, "vf/pf_fclose.c"),
@@ -909,6 +909,13 @@ config.libs = [
         ],
     ),
     Nw4rLib(
+        "nw4r_db",
+        [
+            Object(Matching, "db/db_console.cpp"),
+            Object(Matching, "db/db_assert.cpp"),
+        ],
+    ),
+    Nw4rLib(
         "nw4r_ut",
         [
             Object(Matching, "ut/ut_list.cpp"),
@@ -1085,6 +1092,7 @@ config.libs = [
             Object(Matching, "gs/GSmenuModule.cpp"),
             Object(Matching, "gs/math/GSboundingBox.cpp"),
             Object(Matching, "gs/math/GSmtx44.cpp"),  # 80223694
+            Object(NonMatching, "gs/math/GSeuler.cpp"),  # 802236C0
             Object(Matching, "gs/math/GSrand.cpp"),  # 80223830
             Object(Matching, "gs/math/GStrig.cpp"),
             Object(Matching, "gs/math/GSquat.cpp"),
@@ -1336,7 +1344,6 @@ config.libs = [
             Object(NonMatching, ".unsorted/8021FB44.cpp"),
             Object(NonMatching, ".unsorted/80220DC4.cpp"),
             Object(Matching, ".unsorted/802233C8.cpp"),
-            Object(NonMatching, ".unsorted/802236C0.cpp"),
             Object(NonMatching, ".unsorted/8022494C.cpp"),
             Object(Matching, ".unsorted/80224B10.cpp"),
             Object(Matching, ".unsorted/80225E44.cpp"),
@@ -1367,7 +1374,7 @@ config.libs = [
             Object(Matching, ".unsorted/8025D3B8.cpp"),
             Object(Matching, ".unsorted/8025D7CC.cpp"),
             Object(Matching, ".unsorted/8025DCC0.cpp"),
-            Object(NonMatching, ".unsorted/8025DF80.cpp"),
+            Object(Matching, ".unsorted/8025DF80.cpp"),
             Object(Matching, ".unsorted/8025E348.cpp"),
             Object(Matching, ".unsorted/8025E86C.cpp"),
             Object(Matching, ".unsorted/8025EC68.cpp"),
@@ -1520,7 +1527,6 @@ config.libs = [
             Object(Matching, ".unsorted/8035D3D4.c", extra_cflags=["-lang=c99", "-inline auto"]),
             Object(Matching, ".unsorted/8035E084.c", extra_cflags=["-lang=c99", "-inline auto"]),
             Object(NonMatching, ".unsorted/8035E940.c", extra_cflags=["-lang=c99", "-inline auto"]),
-            Object(NonMatching, ".unsorted/80362698.cpp"),
             Object(Matching, ".unsorted/803D9EB4.cpp", extra_cflags=["-O4,s", "-inline noauto"]),
             Object(Matching, "ds/trainer_info.cpp", extra_cflags=["-O4,s", "-inline noauto"]),
             Object(Matching, "ds/field_battle_data_transfer.cpp", extra_cflags=["-O4,s", "-inline noauto"]),

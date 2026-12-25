@@ -21,11 +21,10 @@
 #undef NULL
 #define NULL	((void *)(0))
 
-#if UUSB_DBG
-# define UUSBDBG(param, ...)	do { ALOGD(param, ##__VA_ARGS__); } while (FALSE)
-#else
-# define UUSBDBG(param, ...)	do {} while (FALSE)
-#endif
+// The output of this file is part of the retail game, but only appears if trace_state is set.
+#define HCISU_PRINT(...)	do { if (usb.trace_state) OSReport(__VA_ARGS__); } while (FALSE)
+#define HCISU_LOG(...)		HCISU_PRINT("HCISU_LOG: " __VA_ARGS__)
+#define HCISU_ERR(...)		HCISU_PRINT("HCISU_ERR: " __VA_ARGS__)
 
 typedef struct
 {
@@ -174,18 +173,21 @@ static void uusb_CloseDeviceCB(long result, void *p_data)
 static void uusb_ReadIntrDataCB(long result, void *p_data)
 {
 	int sp14 = 0;
-	UINT32 len;
-	void *p_buffer = NULL;
+	UINT32 len = 0;
+	HC_BT_HDR *p_buffer = NULL;
 	HC_BT_HDR *p_buf = p_data;
-	int sp10 = 0;
-	int sp0c = 0;
+	int i;
+	UINT8 *p_bytes;
 
-	len = 0;
+	HCISU_LOG("uusb_ReadIntrDataCB called\n");
 
 	usb.reading_intr_data = FALSE;
 
 	if (usb.state != 2)
 	{
+		HCISU_ERR("uusb_ReadIntrDataCB: usb_state != UUSB_PPC_OPENED_ST\n");
+		HCISU_ERR("************\n* uusb_ReadIntrDataCB(): usb_state != UUSB_PPC_OPENED_ST - stop reading\n************\n");
+
 		GKI_freebuf(p_buf);
 		p_buf = NULL;
 
@@ -199,6 +201,8 @@ static void uusb_ReadIntrDataCB(long result, void *p_data)
 
 	if (result <= 0)
 	{
+		HCISU_ERR("uusb_ReadIntrDataCB(): Got Error code %d\n", result);
+
 		GKI_freebuf(p_buf);
 		p_buf = NULL;
 		goto end;
@@ -219,6 +223,13 @@ static void uusb_ReadIntrDataCB(long result, void *p_data)
 	len = (len >> 2 << 2) + 4; // round up to 4
 	memcpy(p_buffer, p_buf, len);
 
+	HCISU_LOG("uusb_ReadIntrDataCB: len(%d) offset (%d) cp_len(%d) data = ",
+	          p_buffer->len, p_buffer->offset, len);
+	p_bytes = (UINT8 *)(p_buffer + 1) + p_buffer->offset;
+	for (i = 0; i < result; i++)
+		HCISU_PRINT("%02x ", p_bytes[i]);
+	HCISU_PRINT("\n");
+
 	OSSwitchFiberEx((unsigned long)p_buffer, 0, 0, 0, &bta_ci_hci_msg_handler,
 	                __uusb_ppc_stack1 + sizeof __uusb_ppc_stack1);
 
@@ -233,14 +244,18 @@ static void uusb_ReadBulkDataCB(long result, void *p_data)
 {
 	int sp14 = 0;
 	UINT32 len;
-	void *p_buffer = NULL;
+	HC_BT_HDR *p_buffer = NULL;
 	HC_BT_HDR *p_buf = p_data;
-	int sp10 = 0;
+	int i;
+	UINT8 *p_bytes;
 
 	len = 0;
 
 	if (usb.state != 2)
 	{
+		HCISU_ERR("uusb_readBulkDataCB: usb_state != UUSB_PPC_OPENED_ST\n");
+		HCISU_ERR("****\n* uusb_readBulkDataCB(): usb_state != UUSB_PPC_OPENED_ST - stop reading\n****\n");
+
 		GKI_freebuf(p_buf);
 		p_buf = NULL;
 
@@ -251,6 +266,8 @@ static void uusb_ReadBulkDataCB(long result, void *p_data)
 
 	if (result <= 0)
 	{
+		HCISU_ERR("uusb_ReadBulkDataCB(): Got Error code %d\n", result);
+
 		GKI_freebuf(p_buf);
 		p_buf = NULL;
 		goto end;
@@ -270,7 +287,14 @@ static void uusb_ReadBulkDataCB(long result, void *p_data)
 	len = (len >> 2 << 2) + 4;
 	memcpy(p_buffer, p_buf, len);
 
-	p_buffer = l2cap_link_chk_pkt_start(p_buffer);
+	HCISU_LOG("uusb_ReadBulkDataCB: len(%d) offset(%d) cp_len(%d) data = ",
+	          p_buffer->len, p_buffer->offset, len);
+	p_bytes = (UINT8 *)(p_buffer + 1) + p_buffer->offset;
+	for (i = 0; i < p_buffer->len; i++)
+		HCISU_PRINT("%02x ", p_bytes[i]);
+	HCISU_PRINT("\n");
+
+	p_buffer = (HC_BT_HDR *)l2cap_link_chk_pkt_start((BT_HDR *)p_buffer);
 
 	if (p_buffer != NULL && l2cap_link_chk_pkt_end())
 	{
@@ -294,9 +318,14 @@ static void uusb_issue_bulk_read(void)
 	int r28 = 0;
 	IOSError ret;
 
-	do
+	while (TRUE)
+	{
 		p_buf = GKI_getpoolbuf(usb.acl_buffer_pool);
-	while (!p_buf);
+		if (p_buf)
+			break;
+
+		HCISU_ERR("****\n* uusb_issue_bulk_read(): unable to get buffer - try again\n****\n");
+	}
 
 	p_buf->event = 0x1100;
 	p_buf->len = 0;
@@ -312,6 +341,9 @@ static void uusb_issue_bulk_read(void)
 
 	if (ret != 0)
 	{
+		HCISU_ERR("uusb_issue_bulk_read: IUSB_ReadBlkMsgAsync failed with err = %d\n", ret);
+		HCISU_ERR("****\n* uusb_issue_bulk_read: IUSB_ReadBlkMsgAsync failed with err = %d\n****\n", ret);
+
 		GKI_freebuf(p_buf);
 		p_buf = NULL;
 	}
@@ -324,9 +356,14 @@ static void uusb_issue_intr_read(void)
 	int r28 = 0;
 	IOSError ret;
 
-	do
+	while (TRUE)
+	{
 		p_buf = GKI_getpoolbuf(usb.cmd_buffer_pool);
-	while (p_buf == 0);
+		if (p_buf)
+			break;
+
+		HCISU_ERR("****\n* uusb_issue_intr_read(): unable to get buffer - try again\n****\n");
+	}
 
 	p_buf->event = 0x1000;
 	p_buf->len = 0;
@@ -341,6 +378,9 @@ static void uusb_issue_intr_read(void)
 
 	if (ret != 0)
 	{
+		HCISU_ERR("IUSB_ReadIntrMsgAsync failed with err = %d\n", ret);
+		HCISU_ERR("****\n* uusb_issue_intr_read(): IUSB_ReadIntrMsgAsync failed with err = %d\n****\n", ret);
+
 		GKI_freebuf(p_buf);
 		p_buf = NULL;
 	}
@@ -354,8 +394,10 @@ static void uusb_WriteCtrlDataCB(long result, void *p_data)
 	void *p_buffer = NULL;
 	IOSError ret = 0;
 
+	HCISU_LOG("uusb_WriteCtrlDataCB called with err = %d\n", result);
+
 	if (result < 0)
-		UUSBDBG("Result was less than 0 : %d", result);
+		HCISU_ERR("uusb_WriteCtrlDataCB(): Got error (%d)\n", result);
 
 	if (p_data != NULL)
 	{
@@ -384,6 +426,8 @@ static void uusb_WriteCtrlDataCB(long result, void *p_data)
 
 	if (ret < 0)
 	{
+		HCISU_ERR("uusb_WriteCtrlDataCB(): error - unable to write data packet\n");
+
 		GKI_enqueue_head(&usb.intr_buffer_q, p_buf);
 	}
 	else
@@ -402,8 +446,10 @@ static void uusb_WriteBulkDataCB(long result, void *p_data)
 	void *p_buffer = NULL;
 	IOSError ret = 0;
 
+	HCISU_LOG("uusb_WriteBulkDataCB called with err = %d\n", result);
+
 	if (result < 0)
-		UUSBDBG("Result was less than 0 : %d", result);
+		HCISU_ERR("uusb_WriteBulkDataCB(): Got error (%d)\n", result);
 
 	if (p_data != NULL)
 	{
@@ -431,6 +477,8 @@ static void uusb_WriteBulkDataCB(long result, void *p_data)
 
 	if (ret < 0)
 	{
+		HCISU_ERR("uusb_WriteBulkDataCB(): error - unable to write data packet\n");
+
 		GKI_enqueue_head(&usb.bulk_buffer_q, p_buf);
 	}
 	else
@@ -459,8 +507,16 @@ static long uusb_get_devId(int vid, int pid)
 		ret = IUSB_OpenDeviceIds("oh1", vid, pid, &usb.fd);
 	}
 
-	if (0 <= ret)
+	if (ret < 0)
+	{
+		HCISU_ERR("ERROR from IUSB_OpenDeviceIds (%d) : Device (vendor 0x%x product 0x%x) not found\n",
+		          ret, 0x057E, 0x0305);
+		HCISU_ERR("No suitable Bluetooth Device was found. Exiting...\n");
+	}
+	else
+	{
 		__ntd_ios_file_descriptor = ret;
+	}
 
 	return ret;
 }
@@ -483,11 +539,17 @@ void UUSB_Register(tUUSB *uusb)
 
 	ret = IPCCltInit();
 	if (ret != 0)
+	{
+		HCISU_ERR("UUSB_Register: ERROR - failed IPCCltInit\n");
 		return;
+	}
 
 	ret = IUSB_OpenLib();
 	if (ret != 0)
+	{
+		HCISU_ERR("UUSB_Register: ERROR - failed IUSB_OpenLib\n");
 		return;
+	}
 
 	usb.p_uusb_cfg = uusb;
 
@@ -508,7 +570,12 @@ void UUSB_Register(tUUSB *uusb)
 	usb.at_0x13 = 0;
 
 	if (uusb_get_devId(usb.vid, usb.pid) < 0)
+	{
+		HCISU_ERR("UUSB_Register: Error returned from get_devId()\n");
 		return;
+	}
+
+	HCISU_LOG("UUSB_Register: uusb_get_dev_id returned with usb.devId = %d\n", usb.fd);
 
 	usb.bulkEndpoint1 = 2;
 	usb.bulkEndpoint2 = 130;
@@ -527,8 +594,12 @@ void UUSB_Register(tUUSB *uusb)
 	if (usb.cmd_buffer_pool == GKI_INVALID_POOL
 	    || usb.acl_buffer_pool == GKI_INVALID_POOL)
 	{
+		HCISU_LOG("UUSB_Register: Unable to create memory pools\n");
 		return;
 	}
+
+	HCISU_LOG("UUSB_Register: hci_cmd_usb_pool_id (%d) hci_acl_usb_pool_id(%d)\n",
+	          usb.cmd_buffer_pool, usb.acl_buffer_pool);
 
 	GKI_disable();
 
@@ -541,13 +612,18 @@ void UUSB_Register(tUUSB *uusb)
 
 void UUSB_Open(tUUSB *uusb, tUUSB_CBACK *cback)
 {
-	/* Use efficient coding to avoid pipeline stalls */
 	if (usb.state != 4)
+	{
+		HCISU_LOG("UUSB_Open: USB is not in registered state, unable to open\n");
 		return;
+	}
 
 	if (usb.cmd_buffer_pool == GKI_INVALID_POOL
 	    || usb.acl_buffer_pool == GKI_INVALID_POOL)
 	{
+		HCISU_LOG("UUSB_Open: USB Buffer Pool's Invalid\n");
+		HCISU_LOG("UUSB_Open: hci_cmd_usb_pool_id = %d\n", usb.cmd_buffer_pool);
+		HCISU_LOG("UUSB_Open: hci_acl_usb_pool_id = %d\n", usb.acl_buffer_pool);
 		return;
 	}
 
@@ -583,14 +659,22 @@ int UUSB_WriteBuf(/* ... */)
 
 UINT16 UUSB_Write(UINT8 param_1, void *p_data, UINT16 len, void *param_4)
 {
-	short sp18 = 0;
+	UINT16 i;
 	IOSError ret = 0;
 	void *p_buffer = NULL;
-	int sp_0x1c = 0;
 	HC_BT_HDR *p_buf = NULL;
 
 	if (usb.state != 2)
+	{
+		HCISU_ERR("UUSB_Write: usb_state != UUSB_PPC_OPENED_ST\n");
 		return 0;
+	}
+
+	HCISU_LOG("buffer size = %d\n", GKI_get_buf_size(param_4) - sizeof(HC_BT_HDR));
+	HCISU_LOG("UUSB_Write: ep(%d) len(%d) data = ", param_1, len);
+	for (i = 0; i < len; i++)
+		HCISU_PRINT("%02x ", ((UINT8 *)p_data)[i]);
+	HCISU_PRINT("\n");
 
 	switch (param_1)
 	{
@@ -598,7 +682,10 @@ UINT16 UUSB_Write(UINT8 param_1, void *p_data, UINT16 len, void *param_4)
 		p_buf = GKI_getpoolbuf(usb.cmd_buffer_pool);
 
 		if (p_buf == NULL)
+		{
+			HCISU_ERR("UUSB_Write: Unable to get buffer from hci_cmd_usb_pool\n");
 			return 0;
+		}
 
 		p_buf->len = len;
 
@@ -616,17 +703,25 @@ UINT16 UUSB_Write(UINT8 param_1, void *p_data, UINT16 len, void *param_4)
 		else
 		{
 			GKI_enqueue(&usb.intr_buffer_q, p_buf);
+			HCISU_ERR("UUSB_WRITE(): Ctrl Queue count =  %d\n", usb.intr_buffer_q.count);
 
 			return 0;
 		}
 
 		if (ret != 0)
 		{
+			HCISU_ERR("*************************************************************************************\n");
+			HCISU_ERR("*************************************************************************************\n");
+			HCISU_ERR("* UUSB_Write(): IUSB_WriteCtrlMsgAsync error...  (%d), writes outstanding (%d)\n", ret, usb.at_0x48);
+
 			if (ret != -22)
-				UUSBDBG("ret was not negative twenty two: %d", ret);
+				HCISU_ERR("* UUSB_Write(): IUSB_WriteCtrlMsgAsync error... IOS_ERROR_FAIL_ALLOC  (%d), writes outstanding (%d)\n", ret, usb.at_0x38);
 
 			if (ret == -8)
-				UUSBDBG("ret was negative eight: %d (8, eight)", ret);
+				HCISU_ERR("* UUSB_Write(): IUSB_WriteCtrlMsgAsync error... IOS_ERROR_QFULL  (%d), writes outstanding (%d)\n", ret, usb.at_0x38);
+
+			HCISU_ERR("*************************************************************************************\n");
+			HCISU_ERR("*************************************************************************************\n");
 
 			GKI_freebuf(p_buf);
 			p_buf = NULL;
@@ -646,7 +741,10 @@ UINT16 UUSB_Write(UINT8 param_1, void *p_data, UINT16 len, void *param_4)
 		p_buf = GKI_getpoolbuf(usb.acl_buffer_pool);
 
 		if (p_buf == NULL)
+		{
+			HCISU_ERR("UUSB_Write: Unable to get buffer from hci_acl_usb_pool\n");
 			return 0;
+		}
 
 		p_buf->len = len;
 
@@ -657,7 +755,7 @@ UINT16 UUSB_Write(UINT8 param_1, void *p_data, UINT16 len, void *param_4)
 		memcpy(p_buffer, p_data, len);
 
 		if (len > 190)
-			UUSBDBG(" woah ! thats pretty Big ! :%d", param_3);
+			HCISU_ERR("UUSB_Write - writing mem data\n");
 
 		if (usb.at_0x38 < 5 && usb.bulk_buffer_q.count == 0)
 		{
@@ -667,18 +765,25 @@ UINT16 UUSB_Write(UINT8 param_1, void *p_data, UINT16 len, void *param_4)
 		else
 		{
 			GKI_enqueue(&usb.bulk_buffer_q, p_buf);
+			HCISU_ERR("UUSB_WRITE(): Bulk Queue count =  %d\n", usb.bulk_buffer_q.count);
 
 			return 0;
 		}
 
 		if (ret != 0)
 		{
+			HCISU_ERR("*************************************************************************************\n");
+			HCISU_ERR("*************************************************************************************\n");
+			HCISU_ERR("* UUSB_Write(): IUSB_WriteBlkMsgAsync error...  (%d), writes outstanding (%d)\n", ret, usb.at_0x38);
+
 			if (ret != -22)
-				UUSBDBG("ret was negative 2wenty 2wo: %d", ret);
+				HCISU_ERR("* UUSB_Write(): IUSB_WriteBlkMsgAsync error... IOS_ERROR_FAIL_ALLOC  (%d), writes outstanding (%d)\n", ret, usb.at_0x38);
 
 			if (ret == -8)
-				;
-				UUSBDBG("rat was negative eight: %d", ret);
+				HCISU_ERR("* UUSB_Write(): IUSB_WriteBlkMsgAsync error... IOS_ERROR_QFULL  (%d), writes outstanding (%d)\n", ret, usb.at_0x38);
+
+			HCISU_ERR("*************************************************************************************\n");
+			HCISU_ERR("*************************************************************************************\n");
 
 			GKI_freebuf(p_buf);
 			p_buf = NULL;
@@ -697,8 +802,6 @@ UINT16 UUSB_Write(UINT8 param_1, void *p_data, UINT16 len, void *param_4)
 	case 3:
 		break;
 	}
-
-	(void)param_4;
 
 	return ret;
 }

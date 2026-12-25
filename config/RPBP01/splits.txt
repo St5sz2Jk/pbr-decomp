@@ -1661,9 +1661,12 @@ src/gs/math/GSmtx44.cpp:
 	.ctors      start:0x803E2108 end:0x803E210C
 	.sbss       start:0x8063F588 end:0x8063F590
 
-src/.unsorted/802236C0.cpp:
+src/gs/math/GSeuler.cpp:
 	.text       start:0x802236C0 end:0x80223830
 	.ctors      start:0x803E210C end:0x803E2110
+	.bss        start:0x80493310 end:0x80493320
+	.sbss       start:0x8063F590 end:0x8063F598
+	.sdata2     start:0x80642228 end:0x80642238
 
 src/gs/math/GSrand.cpp:
 	.text       start:0x80223830 end:0x802238A0
@@ -2108,6 +2111,7 @@ src/.unsorted/8025DCC0.cpp:
 src/.unsorted/8025DF80.cpp:
 	.text       start:0x8025DF80 end:0x8025E348
 	.ctors      start:0x803E2214 end:0x803E2218
+	.sbss       start:0x8063F990 end:0x8063F9A0
 
 src/.unsorted/8025E348.cpp:
 	.text       start:0x8025E348 end:0x8025E86C
@@ -3355,11 +3359,12 @@ libs/RVL_SDK/src/vf/pf_sector.c:
 	.text       start:0x80318970 end:0x80319060
 
 libs/RVL_SDK/src/vf/pf_volume.c:
-	.text       start:0x80319060 end:0x8031A024
+	.text       start:0x80319060 end:0x80319C00
 	.bss        start:0x8057F5C8 end:0x805A7580
 
 libs/RVL_SDK/src/vf/pf_cp932.c:
-	.text       start:0x8031A024 end:0x8031A110
+	.text       start:0x80319C00 end:0x8031A110
+	.rodata     start:0x803FE2C0 end:0x80402538
 
 libs/RVL_SDK/src/vf/pf_api_util.c:
 	.text       start:0x8031A110 end:0x8031A258
@@ -3748,14 +3753,17 @@ src/.unsorted/8035E084.c:
 	.sdata      start:0x8063E7C0 end:0x8063E7C8
 
 src/.unsorted/8035E940.c:
-	.text       start:0x8035E940 end:0x80362698
+	.text       start:0x8035E940 end:0x803625C4
 	.data       start:0x8044C610 end:0x8044C648
 	.sdata      start:0x8063E7C8 end:0x8063E7D8
 	.sbss       start:0x80640450 end:0x80640458
 	.sdata2     start:0x80642AF0 end:0x80642B08
 
-src/.unsorted/80362698.cpp:
-	.text       start:0x80362698 end:0x803629D8
+libs/nw4r/src/db/db_console.cpp:
+	.text       start:0x803625C4 end:0x803626FC
+
+libs/nw4r/src/db/db_assert.cpp:
+	.text       start:0x803626FC end:0x803629D8
 	.data       start:0x8044C648 end:0x8044C6C8
 	.sdata      start:0x8063E7D8 end:0x8063E7E0
 	.sbss       start:0x80640458 end:0x80640460

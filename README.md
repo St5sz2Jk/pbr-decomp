@@ -25,7 +25,7 @@ This repository contains no game assets or assembly. You need your own copy of t
 [![Overview](https://decomp.dev/pbr-ret/pbr-decomp.svg?mode=overview)][progress site]
 
 <!-- progress:start -->
-**96.90%** of the code matches the original (13,833 of 13,988 functions). **85.25%** is in finished units linked into the build.
+**97.43%** of the code matches the original (13,883 of 13,985 functions). **85.97%** is in finished units linked into the build.
 
 | Area | Size | Matched | |
 |---|---:|---:|---|
@@ -38,9 +38,9 @@ This repository contains no game assets or assembly. You need your own copy of t
 | Runtime, C library and MetroTRK | 79 KiB | 100.0 % | `████████████████████` |
 | gs engine | 470 KiB | 88.2 % | `██████████████████░░` |
 | Game sound | 46 KiB | 92.0 % | `██████████████████░░` |
-| Game networking | 51 KiB | 97.8 % | `████████████████████` |
-| Revolution SDK | 627 KiB | 96.8 % | `███████████████████░` |
-| Other Nintendo libraries (VF, DWC, NW4R, HOME menu) | 602 KiB | 95.0 % | `███████████████████░` |
+| Game networking | 51 KiB | 99.5 % | `████████████████████` |
+| Revolution SDK | 627 KiB | 97.6 % | `████████████████████` |
+| Other Nintendo libraries (VF, DWC, NW4R, HOME menu) | 602 KiB | 97.5 % | `████████████████████` |
 | Battle engine (ported from the DS games) | 204 KiB | 100.0 % | `████████████████████` |
 | Pokémon data | 78 KiB | 100.0 % | `████████████████████` |
 
