@@ -7,18 +7,21 @@
 // The position of a reader in the battle log.
 // size: 0x24
 struct Unk80170EE8 {
-    /* 0x00 */ u8 *_00;
-    /* 0x04 */ u8 _unk04[0x4];
-    /* 0x08 */ u32 _08;
-    /* 0x0C */ u32 _0C;
+    /* 0x00 */ u8 *_00;          // The commands
+    /* 0x04 */ Unk8000EC58 *_04; // Array of 32, for the table at 0x4E0 of the Unk80035CB0
+    /* 0x08 */ u32 _08;          // Size of the commands
+    /* 0x0C */ u32 _0C;          // Offset of the next command
     /* 0x10 */ u32 _10;
     /* 0x14 */ u32 _14;
-    /* 0x18 */ u16 _18;
+    /* 0x18 */ u16 _18; // Move number
     /* 0x1A */ u8 _1A;
     /* 0x1B */ u8 _1B;
-    /* 0x1C */ u8 _unk1C[0x3];
+    /* 0x1C */ u8 _1C; // Battler that acts
+    /* 0x1D */ u8 _1D;
+    /* 0x1E */ u8 _1E; // Number of used entries of _04
     /* 0x1F */ u8 _1F;
-    /* 0x20 */ u8 _unk20[0x2];
+    /* 0x20 */ u8 _20;
+    /* 0x21 */ u8 _21; // Index into _2c of the Unk80035CB0Sub
     /* 0x22 */ u8 _22;
     /* 0x23 */ u8 _unk23[0x1];
 };
@@ -43,7 +46,7 @@ private:
     /* 0x00 */ bool _00; // An archive is loaded
     /* 0x04 */ u32 _04;  // Id of this archive
     /* 0x08 */ s32 _08;
-    /* 0x0C */ u8 _0C[0xC];
+    /* 0x0C */ s32 _0C[3];
 };
 
 // TODO Starts the script functions that show the battle, and waits for them when asked to.
