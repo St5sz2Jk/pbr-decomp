@@ -25,7 +25,7 @@ This repository contains no game assets or assembly. You need your own copy of t
 [![Overview](https://decomp.dev/pbr-ret/pbr-decomp.svg?mode=overview)][progress site]
 
 <!-- progress:start -->
-**98.38%** of the code matches the original (13,925 of 13,985 functions). **89.22%** is in finished units linked into the build.
+**98.40%** of the code matches the original (13,927 of 13,985 functions). **89.59%** is in finished units linked into the build.
 
 | Area | Size | Matched | |
 |---|---:|---:|---|
@@ -37,7 +37,7 @@ This repository contains no game assets or assembly. You need your own copy of t
 | Battle loop and camera | 375 KiB | 100.0 % | `████████████████████` |
 | Runtime, C library and MetroTRK | 79 KiB | 100.0 % | `████████████████████` |
 | gs engine | 470 KiB | 90.9 % | `██████████████████░░` |
-| Game sound | 46 KiB | 92.0 % | `██████████████████░░` |
+| Game sound | 46 KiB | 93.1 % | `███████████████████░` |
 | Game networking | 51 KiB | 99.5 % | `████████████████████` |
 | Revolution SDK | 627 KiB | 99.3 % | `████████████████████` |
 | Other Nintendo libraries (VF, DWC, NW4R, HOME menu) | 602 KiB | 98.5 % | `████████████████████` |

@@ -172,12 +172,20 @@ void Unk8004F4D4::fn_8004FB10() {
     }
 }
 
+// BUG: This returns nothing for NULL. It works, since the register of the result still has the NULL.
+static inline GSobject *getModel(Unk80036F88 *object) {
+    if (object) {
+        return object->_C04;
+    }
+}
+
 // TODO Removes the light from an object.
 void Unk8004F4D4::fn_8004FBB0(Unk80036F88 *object) {
     s32 index = fn_800500C4(object);
     if (index >= 0) {
-        if (_2c[index] && _2c[index]->_C04) {
-            _2c[index]->_C04->set_40(NULL);
+        GSobject *model = getModel(_2c[index]);
+        if (model) {
+            model->set_40(NULL);
         }
         _2c[index] = NULL;
     }

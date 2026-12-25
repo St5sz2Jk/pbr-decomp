@@ -869,14 +869,17 @@ void Unk80256850::fn_80256BC0(int frames) {
     mIndex = -1;
 }
 
+static inline bool isPlaying(int handle) {
+    return GSsound::fn_802544D0()->fn_80255808(handle);
+}
+
 // TODO Name: starts the next sound when the current one has ended. Returns false when no sound is left.
 bool Unk80256850::fn_80256C34() {
-    int handle;
     int next;
-    if (mIndex < 0 || (handle = mHandle) < 0) {
+    if (mIndex < 0 || mHandle < 0) {
         return false;
     }
-    if (GSsound::fn_802544D0()->fn_80255808(handle) == true) {
+    if (isPlaying(mHandle) == true) {
         return true;
     }
     if (mIndex >= mCount - 1) {
@@ -895,7 +898,7 @@ bool Unk80256850::fn_80256C34() {
     GSsound::fn_802544D0()->fn_80255560(mHandle, 0);
     next = mIndex + 1;
     if (next < mCount) {
-        if (_44[next] == 1 && _64 < _68 && next == _6c[_64]) {
+        if (_44[mIndex + 1] == 1 && _64 < _68 && next == _6c[_64]) {
             if (!GSsound::fn_802544D0()->fn_80255834(_ac[_64])) {
                 mHandle = -1;
                 mIndex = -1;
