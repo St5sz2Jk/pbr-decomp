@@ -7,6 +7,9 @@
 
 #include <revolution/types.h>
 
+// TODO Name: size of all copies
+extern u32 lbl_8063F520;
+
 // The file of an effect: the pointers in it are offsets from its start, until it is loaded.
 struct Unk80219E48Animations {
     /* 0x00 */ u8 _unk00[0x4];

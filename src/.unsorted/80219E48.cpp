@@ -18,6 +18,8 @@
 // the identity
 extern GSmtx lbl_804932B0;
 
+/* 0x8063F520 */ u32 lbl_8063F520;
+
 // TODO Name: sets the members
 void Unk80219E48::fn_80219E48() {
     clear();
@@ -520,7 +522,7 @@ void Unk80219E48::fn_8021AA88(f32 time, s32 user) {
             }
             layer = surface->_0->mLayers[j];
             if (data->_8 == 8 && j == 0) {
-                memcpy(&element->mTexMtx[j], &lbl_804932B0, sizeof(GSmtx));
+                memcpy(element->getTexMtx(j), &lbl_804932B0, sizeof(GSmtx));
             } else if (animation->mTexMoves[j] == 1) {
                 GSvec2 offset;
                 GSvec2 scale;
@@ -530,29 +532,29 @@ void Unk80219E48::fn_8021AA88(f32 time, s32 user) {
                 }
                 if (frame->_C[j]) {
                     if (!layer->_B) {
-                        GSmtx *mtx = &element->mTexMtx[j];
+                        GSmtx *mtx = element->getTexMtx(j);
                         setSwapXY(mtx);
                         applyTranslation(mtx, -offset.x, -offset.y);
                         applyScale(mtx, scale.x, scale.y);
                     } else {
-                        GSmtx *mtx = &element->mTexMtx[j];
+                        GSmtx *mtx = element->getTexMtx(j);
                         setSwapXY(mtx);
                         applyScale(mtx, scale.x, scale.y);
                         applyTranslation(mtx, -offset.x, -offset.y);
                     }
                 } else {
                     if (!layer->_B) {
-                        GSmtx *mtx = &element->mTexMtx[j];
+                        GSmtx *mtx = element->getTexMtx(j);
                         setTranslation(mtx, -offset.x, -offset.y);
                         applyScale(mtx, scale.x, scale.y);
                     } else {
-                        GSmtx *mtx = &element->mTexMtx[j];
+                        GSmtx *mtx = element->getTexMtx(j);
                         setScale(mtx, scale.x, scale.y);
                         applyTranslation(mtx, -offset.x, -offset.y);
                     }
                 }
             } else {
-                GSmtx *mtx = &element->mTexMtx[j];
+                GSmtx *mtx = element->getTexMtx(j);
                 setScale(mtx, layer->mRight - layer->mLeft, layer->mBottom - layer->mTop);
                 applyTranslation(mtx, layer->mLeft, layer->mTop);
             }
@@ -693,7 +695,7 @@ void Unk80219E48::fn_8021B534(s32 user, u32) {
         }
         surface->fn_802189A4(render, mTextures, data->_8 == 8 ? mScreen : NULL);
         for (u8 j = 0; j < texCoordCount; j++) {
-            render->configureTexCoordGen(j, GX_TG_MTX2x4, sources[j], &element->mTexMtx[j], GX_FALSE, NULL);
+            render->configureTexCoordGen(j, GX_TG_MTX2x4, sources[j], element->getTexMtx(j), GX_FALSE, NULL);
         }
         bool turns = isTurned(data);
         if (turns == TRUE) {

@@ -87,9 +87,6 @@ struct Unk80213694Data {
     }
 };
 
-// TODO Name: size of all copies
-extern u32 lbl_8063F520;
-
 // A surface.
 // size: 0x838
 class Unk80213694 {

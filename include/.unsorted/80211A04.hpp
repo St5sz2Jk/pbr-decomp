@@ -145,4 +145,8 @@ public:
                      const Unk80211A04Frame *frame,
                      const Unk80211A04Frame *next,
                      f32 t);
+
+    GSmtx *getTexMtx(s32 index) {
+        return &mTexMtx[index];
+    }
 };
