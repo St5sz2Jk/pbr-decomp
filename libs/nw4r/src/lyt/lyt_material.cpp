@@ -201,6 +201,15 @@ void InitTexSRT(TexSRT* pTexSrt, u32 num) {
 }
 
 /******************************************************************************
+ * Texture coordinate generators
+ ******************************************************************************/
+inline void InitTexCoordGen(TexCoordGen* pTexCoordGen, u32 begin, u32 end) {
+    for (u32 i = begin; i < end; i++) {
+        new (&pTexCoordGen[i]) TexCoordGen();
+    }
+}
+
+/******************************************************************************
  * GX memory offsets
  ******************************************************************************/
 u32 CalcOffsetTexSRTAry(const detail::BitGXNums& rNums) {
@@ -330,8 +339,13 @@ Material::Material(const res::Material* pRes, const ResBlockSet& rBlockSet) {
             pTexSrt[i].scale = pResTexSrt[i].scale;
         }
 
-        TexCoordGen* pTexCoordGen = GetTexCoordGenAry();
-        SetTexCoordGenNum(texCoordGenNum);
+        // Same as SetTexCoordGenNum
+        TexCoordGen* const pTexCoordGen = GetTexCoordGenAry();
+        if (texCoordGenNum > 0) {
+            InitTexCoordGen(pTexCoordGen, mGXMemNum.texCoordGen,
+                            texCoordGenNum);
+            mGXMemNum.texCoordGen = texCoordGenNum;
+        }
         for (int i = 0; i < mGXMemNum.texCoordGen; i++) {
             pTexCoordGen[i] = pResTexCoordGen[i];
         }
@@ -673,9 +687,7 @@ void Material::SetTexCoordGenNum(u8 num) {
     if (num > 0) {
         TexCoordGen* const pTexCoordGen = GetTexCoordGenAry();
 
-        for (u32 i = mGXMemNum.texCoordGen; i < num; i++) {
-            new (&pTexCoordGen[i]) TexCoordGen();
-        }
+        InitTexCoordGen(pTexCoordGen, mGXMemNum.texCoordGen, num);
 
         mGXMemNum.texCoordGen = num;
     }
