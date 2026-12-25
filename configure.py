@@ -1091,7 +1091,7 @@ config.libs = [
             Object(Matching, "gs/scene/GSjoint.cpp"),
             Object(Matching, "gs/scene/GSlensFlare.cpp"),
             Object(Matching, "gs/scene/GSlight.cpp"),
-            Object(NonMatching, "gs/scene/GSmaterial.cpp"),
+            Object(Matching, "gs/scene/GSmaterial.cpp"),
             Object(Matching, "gs/scene/GSmesh.cpp"),
             Object(Matching, "gs/scene/GSmodel.cpp"),
             Object(NonMatching, "gs/scene/GSnull.cpp"),

@@ -13,13 +13,13 @@
 #include "common.hpp"
 
 // TODO(samm) Proper imports
-extern GSmeshRenderSettings *sLastMeshRenderSettings;
-extern GSmaterialData *lbl_8063F3AC;
-extern u8 lbl_8063F3B0;
 extern GSmtx lbl_804932B0;
 
 /* 0x80491970 */ GSmtx lbl_80491970(GSvec(0.5f, -0.5f, 0.f), GSvec(0.5f, 0.5f, 1.f));
 /* 0x8063D768 */ Unk8063D768 lbl_8063D768 = {1};
+/* 0x8063F3A8 */ GSmeshRenderSettings *sLastMeshRenderSettings;
+/* 0x8063F3AC */ GSmaterialData *lbl_8063F3AC;
+/* 0x8063F3B0 */ u8 lbl_8063F3B0;
 
 GSmaterial::GSmaterial(GSmaterialData *matData, GSmeshRenderSettings *renderSettings)
     : GSanimationObject(matData->mKeyframes),
@@ -124,7 +124,20 @@ GSmaterial::~GSmaterial() {
     {  0.53125f, 0.5078125f},
 };
 
-// TODO role: copies the base texture and blends four spot patterns into it, per channel min or max
+// The channels of an RGB565 pixel, scaled to 8 bits.
+static inline u32 getR(u16 pixel) {
+    return (pixel >> 8) & 0xF8;
+}
+
+static inline u32 getG(u16 pixel) {
+    return (pixel >> 3) & 0xFC;
+}
+
+static inline u32 getB(u16 pixel) {
+    return (pixel & 0x1F) << 3;
+}
+
+// Returns the darker or the lighter of two channel values.
 static inline u32 blendChannel(u32 dst, u32 src, bool darken) {
     if (darken) {
         if (dst > src) {
@@ -136,42 +149,7 @@ static inline u32 blendChannel(u32 dst, u32 src, bool darken) {
     return dst;
 }
 
-static inline u16 blendPixel(u16 dstPixel, u16 srcPixel, const bool *darken) {
-    u32 r = (dstPixel >> 8) & 0xF8;
-    u32 srcR = (srcPixel >> 8) & 0xF8;
-    u32 g = (dstPixel >> 3) & 0xFC;
-    u32 srcG = (srcPixel >> 3) & 0xFC;
-    u32 srcB = (srcPixel & 0x1F) << 3;
-    u32 b = (dstPixel & 0x1F) << 3;
-
-    r = blendChannel(r, srcR, darken[0]);
-    g = blendChannel(g, srcG, darken[1]);
-    b = blendChannel(b, srcB, darken[2]);
-
-    return ((r << 8) & 0xF800) | ((g << 3) & 0x7E0) | ((b >> 3) & 0x1F);
-}
-
-static inline void drawSpot(u8 *texels,
-                            u8 *spotTexels,
-                            s16 width,
-                            s16 spotWidth,
-                            s16 startX,
-                            s16 endX,
-                            s16 startY,
-                            s16 endY,
-                            s16 dstStart,
-                            const bool *darken) {
-    for (s16 row = startY; row < endY; row++) {
-        u16 *src = (u16 *)spotTexels + (row * spotWidth + startX);
-        u16 *dst = (u16 *)texels + (dstStart + row * width);
-        for (s16 col = startX; col < endX; col++) {
-            *dst = blendPixel(*dst, *src, darken);
-            src++;
-            dst++;
-        }
-    }
-}
-
+// TODO role: copies the base texture and blends four spot patterns into it, per channel min or max
 void GSmaterial::fn_801E6F78(GStexture *baseTex, GStexture *spotTex, u32 spotOffsets, const bool *darken) {
     u8 *dstData = NULL;
     u8 *srcData = NULL;
@@ -183,6 +161,7 @@ void GSmaterial::fn_801E6F78(GStexture *baseTex, GStexture *spotTex, u32 spotOff
     s16 spotHeight;
     s16 col;
     s32 i;
+    s16 row;
     s16 dstStart;
     s16 startX;
     s16 startY;
@@ -190,12 +169,7 @@ void GSmaterial::fn_801E6F78(GStexture *baseTex, GStexture *spotTex, u32 spotOff
     s16 endY;
     f32 scaleX;
     f32 scaleY;
-    u32 r;
-    u32 g;
-    u32 b;
-    u32 srcR;
-    u32 srcG;
-    u32 srcB;
+
     if (!mOrigMatData->_50) {
         return;
     }
@@ -252,42 +226,24 @@ void GSmaterial::fn_801E6F78(GStexture *baseTex, GStexture *spotTex, u32 spotOff
                             startY = (y < 0) ? -y : 0;
                             endY = (y + spotHeight > height) ? height - y : spotHeight;
                             dstStart = y * width + (x + startX);
-                            for (s16 row = startY; row < endY; row++) {
+                            for (row = startY; row < endY; row++) {
                                 src = (u16 *)srcData + (row * spotWidth + startX);
                                 dst = (u16 *)dstData + (dstStart + row * width);
                                 for (col = startX; col < endX; col++) {
                                     u16 dstPixel = *dst;
                                     u16 srcPixel = *src;
-                                    srcR = (srcPixel >> 8) & 0xF8;
-                                    r = (dstPixel >> 8) & 0xF8;
-                                    srcG = (srcPixel >> 3) & 0xFC;
-                                    g = (dstPixel >> 3) & 0xFC;
-                                    srcB = (srcPixel & 0x1F) << 3;
-                                    b = (dstPixel & 0x1F) << 3;
-                                    if (darken[0]) {
-                                        if (r > srcR) {
-                                            r = srcR;
-                                        }
-                                    } else if (r < srcR) {
-                                        r = srcR;
-                                    }
-                                    if (darken[1]) {
-                                        if (g > srcG) {
-                                            g = srcG;
-                                        }
-                                    } else if (g < srcG) {
-                                        g = srcG;
-                                    }
-                                    if (darken[2]) {
-                                        if (b > srcB) {
-                                            b = srcB;
-                                        }
-                                    } else if (b < srcB) {
-                                        b = srcB;
-                                    }
+                                    u32 srcR = getR(srcPixel);
+                                    u32 srcG = getG(srcPixel);
+                                    u32 srcB = getB(srcPixel);
+                                    u32 r = getR(dstPixel);
+                                    u32 g = getG(dstPixel);
+                                    u32 b = getB(dstPixel);
+                                    r = blendChannel(r, srcR, darken[0]);
+                                    g = blendChannel(g, srcG, darken[1]);
+                                    b = blendChannel(b, srcB, darken[2]);
                                     *dst = ((r << 8) & 0xF800) | ((g << 3) & 0x7E0) | ((b >> 3) & 0x1F);
-                                    src++;
                                     dst++;
+                                    src++;
                                 }
                             }
                         }

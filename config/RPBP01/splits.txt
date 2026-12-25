@@ -1433,7 +1433,7 @@ src/gs/scene/GSmaterial.cpp:
 	.data       start:0x804235D0 end:0x80423650
 	.bss        start:0x80491970 end:0x804919B0
 	.sdata      start:0x8063D768 end:0x8063D778
-	.sbss       start:0x8063F3A0 end:0x8063F3A8
+	.sbss       start:0x8063F3A0 end:0x8063F3B8
 	.sdata2     start:0x80641D78 end:0x80641DC0
 
 src/gs/scene/GSmesh.cpp:
