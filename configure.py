@@ -1478,7 +1478,7 @@ config.libs = [
             Object(Matching, ".unsorted/8031C8E0.cpp"),
             Object(Matching, ".unsorted/8031CB2C.cpp"),
             Object(Matching, ".unsorted/8031CE5C.cpp"),
-            Object(NonMatching, ".unsorted/8031D4B0.cpp", extra_cflags=["-inline auto"]),
+            Object(Matching, ".unsorted/8031D4B0.cpp", extra_cflags=["-inline auto"]),
             Object(Matching, ".unsorted/8031EDEC.cpp"),
             Object(Matching, ".unsorted/8031F2E4.cpp", extra_cflags=["-inline auto"]),
             Object(Matching, ".unsorted/80320E98.cpp", extra_cflags=["-inline auto"]),

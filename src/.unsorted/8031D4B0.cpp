@@ -75,6 +75,20 @@ static inline void connectTo(u32 address, s32 idx) {
                 FALSE);
 }
 
+// Collects the addresses of the consoles and sorts them, so that they have the same order on all of them.
+static inline void sortAddresses(s32 count) {
+    s32 i;
+
+    for (i = 0; i < count; i++) {
+        lbl_80640300->_0C[i] = fn_8035D824(fn_8035E8B0(lbl_80640300->_00, i));
+    }
+    fn_8031E910(lbl_80640300->_0C, 0, count - 1);
+}
+
+static inline s32 getCount() {
+    return lbl_806402F8->_178;
+}
+
 // TODO Runs the LAN match: finds the consoles, connects them and tells them the addresses in the same order.
 void fn_8031D528() {
     s32 i;
@@ -142,13 +156,10 @@ void fn_8031D528() {
             break;
         case 1:
             found = fn_8035E8B8(lbl_80640300->_00);
-            count = lbl_806402F8->_178;
+            count = getCount();
             if (found >= count) {
                 lbl_80640300->_08 = FALSE;
-                for (i = 0; i < count; i++) {
-                    lbl_80640300->_0C[i] = fn_8035D824(fn_8035E8B0(lbl_80640300->_00, i));
-                }
-                fn_8031E910(lbl_80640300->_0C, 0, count - 1);
+                sortAddresses(count);
                 address = lbl_80640300->_0C[0];
                 if (address != lbl_806402F8->_170) {
                     lbl_806402F8->_000 = 5;
