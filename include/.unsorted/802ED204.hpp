@@ -2,6 +2,7 @@
 
 #include <cwchar>
 #include <private/ios/types.h>
+#include <revolution/ncd.h>
 #include <revolution/nhttp.h>
 #include <revolution/os.h>
 #include <revolution/soex.h>
@@ -933,7 +934,7 @@ enum {
 // State that NHTTPi_GetBgnEndInfoP returns.
 // size: 0x800
 struct Unk802FFED0 {
-    /* 0x000 */ u8 _unk0[0x7C4];
+    /* 0x000 */ NCDIpConfig mIpConfig;
     /* 0x7C4 */ NHTTPAlloc mAllocate;
     /* 0x7C8 */ NHTTPFree mFree;
     /* 0x7CC */ s32 _7CC;
@@ -953,7 +954,7 @@ struct Unk802F7E94 {
     /* 0x08 */ const char *mName;
     /* 0x0C */ const char *mValue;
     /* 0x10 */ s32 mValueSize;
-    /* 0x14 */ s32 _14;
+    /* 0x14 */ BOOL mIsBinary;
 };
 
 // Entry of the circular list of the requests that wait for the thread.
@@ -1063,7 +1064,8 @@ struct NHTTPRequest {
     /* 0x030 */ Unk802F7E94 *mHeaders;
     /* 0x034 */ Unk802F7E94 *mPostFields;
     /* 0x038 */ char mMultipartBound[20]; // starts with "--"
-    /* 0x04C */ u8 _unk4C[0x60];
+    /* 0x04C */ char mAuthorization[92];
+    /* 0x0A8 */ s32 mAuthorizationSize;
     /* 0x0AC */ s32 mSslId;
     /* 0x0B0 */ const char *mClientCert;
     /* 0x0B4 */ u32 mClientCertSize;
@@ -1112,6 +1114,7 @@ enum {
 enum {
     UNK802FEB18_POST_SEND   = 1,
     UNK802FEB18_BUFFER_FULL = 2,
+    UNK802FEB18_RECEIVED    = 3,
     UNK802FEB18_END         = 4,
 };
 
@@ -1183,8 +1186,20 @@ struct Unk802FE914 {
     /* 0x33C */ BOOL mIsChunked;
 };
 
+enum {
+    UNK802F844C_STACK_SIZE = 0x2000,
+};
+
+static const s32 HTTP_SIZE = sizeof("http://") - 1;
+static const s32 HTTPS_SIZE = sizeof("https://") - 1;
+
+static inline int toLower(char c) {
+    return (c >= 'A') & (c <= 'Z') ? c + ('a' - 'A') : c;
+}
+
 // The library is C code.
 extern "C" {
+extern const char NHTTPi_strMultipartBound[];
 void fn_802F7B34(Unk802FFED0 *arg0);
 void *NHTTPi_alloc(u32 size, int align);
 void NHTTPi_free(void *block);
@@ -1211,6 +1226,7 @@ BOOL NHTTPi_createCommThread(Unk802FFEE4 *arg0, OSPriority priority, u8 *stack);
 void NHTTPi_destroyCommThread(Unk802FFEE4 *arg0, Unk802FFED0 *arg1);
 void NHTTPi_idleCommThread(Unk802FFEE4 *arg0);
 void NHTTPi_kickCommThread(Unk802FFEE4 *arg0);
+void NHTTPi_CheckCurrentThread(Unk802FFEE4 *arg0, BOOL isOther);
 void *NHTTPi_CommThreadProc(void *arg);
 s32 NHTTPi_findNextLineHdrRecvBuf(const NHTTPResponse *response, s32 start, s32 end, s32 *colon, s32 *lineEndSize);
 s32 NHTTPi_skipSpaceHdrRecvBuf(const NHTTPResponse *response, s32 start, s32 end);
@@ -1299,6 +1315,7 @@ s32 NHTTPGetBodyAll(NHTTPResponse *response, char **buffer);
 s32 NHTTPGetResultCode(void *object);
 s32 NHTTPSetVerifyOption(void *object, u32 verifyOption);
 s32 fn_802FF514(void *object, const char *hostName, s32 port, const char *name, const char *password);
+s32 fn_802FF654(void *object);
 s32 fn_802FF798(void *object);
 s32 fn_802FF800(void *object);
 s32 NHTTPi_CommitConnectionList(Unk802FFEEC *lock, Unk802FEB18 *connection);

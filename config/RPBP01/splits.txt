@@ -3159,10 +3159,55 @@ src/.unsorted/802F519C.cpp:
 	.text       start:0x802F519C end:0x802F7B34
 
 src/.unsorted/802F7B34.cpp:
-	.text       start:0x802F7B34 end:0x802FFF1C
+	.text       start:0x802F7B34 end:0x802F7E94
+	.data       start:0x80445FF0 end:0x80446078
+
+src/.unsorted/802F7E94.cpp:
+	.text       start:0x802F7E94 end:0x802F83F4
+
+src/.unsorted/802F83F4.cpp:
+	.text       start:0x802F83F4 end:0x802F8618
+	.data       start:0x80446078 end:0x804460B8
+	.sdata      start:0x8063DED0 end:0x8063DED8
+
+src/.unsorted/802F8618.cpp:
+	.text       start:0x802F8618 end:0x802F8CB4
+
+src/.unsorted/802F8CB4.cpp:
+	.text       start:0x802F8CB4 end:0x802F9880
+	.rodata     start:0x803FE108 end:0x803FE120
+	.data       start:0x804460B8 end:0x804460C8
+	.sdata      start:0x8063DED8 end:0x8063DEE0
+
+src/.unsorted/802F9880.cpp:
+	.text       start:0x802F9880 end:0x802FA0DC
+
+src/.unsorted/802FA0DC.cpp:
+	.text       start:0x802FA0DC end:0x802FAA50
+	.rodata     start:0x803FE120 end:0x803FE148
+	.data       start:0x804460C8 end:0x80446110
+
+src/.unsorted/802FAA50.cpp:
+	.text       start:0x802FAA50 end:0x802FEB18
+	.rodata     start:0x803FE148 end:0x803FE220
+	.data       start:0x80446110 end:0x804461D8
+	.sdata      start:0x8063DEE0 end:0x8063DF38
+
+src/.unsorted/802FEB18.cpp:
+	.text       start:0x802FEB18 end:0x802FF858
+	.data       start:0x804461D8 end:0x80446240
+	.sdata      start:0x8063DF38 end:0x8063DF40
+
+src/.unsorted/802FF858.cpp:
+	.text       start:0x802FF858 end:0x802FFF1C
+	.bss        start:0x8057AAE0 end:0x8057B780
+	.sbss       start:0x80640228 end:0x80640230
 
 src/.unsorted/802FFF1C.cpp:
 	.text       start:0x802FFF1C end:0x80300FE4
+	.data       start:0x80446240 end:0x80446250
+	.bss        start:0x8057B780 end:0x8057E7A0
+	.sbss       start:0x80640230 end:0x80640238
 
 libs/RVL_SDK/src/nwc24/NWC24StdApi.c:
 	.text       start:0x80300FE4 end:0x80301B48

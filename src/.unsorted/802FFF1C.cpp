@@ -34,6 +34,13 @@ enum {
 
 #define MAX_IOS_VECS 4
 
+// Copies of the certificates for the driver.
+/* 0x8057B780 */ static OSMutex sMutex ALIGN32;
+/* 0x8057B7A0 */ static u8 sClientCert[4096] ALIGN32;
+/* 0x8057C7A0 */ static u8 sPrivateKey[4096] ALIGN32;
+/* 0x8057D7A0 */ static u8 sRootCA[4096] ALIGN32;
+/* 0x80640230 */ static BOOL sIsInitialized;
+
 // Imported from koopthekoopa/wii-ipl (CC0), libs/RevoEX/src/ssl/ssl_api.c; adapted to the older version in this game
 static inline SSLResult SSL_read(s32 fd, SSLId i_sslId, char *o_buf, u32 i_bufSize);
 static inline SSLResult SSL_write(s32 fd, SSLId i_sslId, const char *i_buf, u32 i_bufSize);
@@ -336,6 +343,61 @@ SSLResult SSLShutdown(SSLId i_sslId) {
     }
 }
 
+// Prepares the buffers of the certificates on the first call.
+static inline void initCertificates() {
+    BOOL enabled = OSDisableInterrupts();
+
+    if (!sIsInitialized) {
+        SSL_InitMutex(&sMutex);
+        memset(sClientCert, 0, sizeof(sClientCert));
+        memset(sPrivateKey, 0, sizeof(sPrivateKey));
+        memset(sRootCA, 0, sizeof(sRootCA));
+        sIsInitialized = TRUE;
+    }
+    OSRestoreInterrupts(enabled);
+}
+
+SSLResult SSLSetClientCert(SSLId i_sslId,
+                           const char *i_clientCertData,
+                           u32 i_clientCertSize,
+                           const char *i_privateKeyData,
+                           u32 i_privateKeySize) {
+    s32 fd = OPEN_SSL_IOS();
+
+    if (fd < 0) {
+        return SSL_RESULT_INVALID;
+    } else {
+        IOSIoVector vec[MAX_IOS_VECS] ALIGN32;
+        SSLResult result[SSL_MAX] ALIGN32;
+        SSLId ssl_id[SSL_MAX] ALIGN32;
+        s32 err;
+
+        initCertificates();
+        SSL_LockMutex(&sMutex);
+
+        memcpy(sClientCert, i_clientCertData, i_clientCertSize);
+        memcpy(sPrivateKey, i_privateKeyData, i_privateKeySize);
+
+        *result = SSL_RESULT_INVALID;
+        *ssl_id = i_sslId;
+
+        vec[0].base = (u8 *)result;
+        vec[0].length = sizeof(result);
+        vec[1].base = (u8 *)ssl_id;
+        vec[1].length = sizeof(ssl_id);
+        vec[2].base = sClientCert;
+        vec[2].length = i_clientCertSize;
+        vec[3].base = sPrivateKey;
+        vec[3].length = i_privateKeySize;
+
+        err = IOS_Ioctlv(fd, SSL_IOCTL_SET_CLIENT_CERT, 1, 3, vec);
+        SSL_UnlockMutex(&sMutex);
+        IOS_Close(fd);
+
+        return *result;
+    }
+}
+
 // TODO: not in wii-ipl, follows its SSLSetBuiltinClientCert. The HTTP library calls it for a connection that uses the
 // built-in client certificate.
 SSLResult fn_80300964(SSLId i_sslId) {
@@ -358,6 +420,40 @@ SSLResult fn_80300964(SSLId i_sslId) {
         vec[1].length = sizeof(ssl_id);
 
         err = IOS_Ioctlv(fd, SSL_IOCTL_8, 1, 1, vec);
+        IOS_Close(fd);
+
+        return *result;
+    }
+}
+
+SSLResult SSLSetRootCA(SSLId i_sslId, const char *i_rootCAData, u32 i_rootCASize) {
+    s32 fd = OPEN_SSL_IOS();
+
+    if (fd < 0) {
+        return SSL_RESULT_INVALID;
+    } else {
+        IOSIoVector vec[MAX_IOS_VECS] ALIGN32;
+        SSLResult result[SSL_MAX] ALIGN32;
+        SSLId ssl_id[SSL_MAX] ALIGN32;
+        s32 err;
+
+        initCertificates();
+        SSL_LockMutex(&sMutex);
+
+        memcpy(sRootCA, i_rootCAData, i_rootCASize);
+
+        *result = SSL_RESULT_INVALID;
+        *ssl_id = i_sslId;
+
+        vec[0].base = (u8 *)result;
+        vec[0].length = sizeof(result);
+        vec[1].base = (u8 *)ssl_id;
+        vec[1].length = sizeof(ssl_id);
+        vec[2].base = sRootCA;
+        vec[2].length = i_rootCASize;
+
+        err = IOS_Ioctlv(fd, SSL_IOCTL_SET_ROOT_CA, 1, 2, vec);
+        SSL_UnlockMutex(&sMutex);
         IOS_Close(fd);
 
         return *result;
