@@ -1,6 +1,5 @@
 #include ".unsorted/80220DC4.hpp"
 
-#include "gs/GScolor.hpp"
 #include "gs/GSmath.hpp"
 #include "gs/GSsceneData.hpp"
 
@@ -14,7 +13,6 @@
 #define GET_UBYTE(track, idx) (((u8 *)(track)->mValues)[idx])
 #define GET_FLOAT(track, idx) (((f32 *)(track)->mValues)[idx])
 #define GET_COLOR(track, idx) (((GScolor<u8> *)(track)->mValues)[idx])
-#define GET_COLOR_RGBA(track, idx) (((u32 *)(track)->mValues)[idx])
 #define GET_VEC2(track, idx) (((GSvec2 *)(track)->mValues)[idx])
 #define GET_SHORT(track, idx) (((s16 *)(track)->mValues)[idx])
 #define GET_USHORT(track, idx) (((u16 *)(track)->mValues)[idx])
@@ -27,7 +25,6 @@
 #define GET_VEC_CONTROL(track, idx) (((GSvec *)(track)->mControls)[idx])
 
 #define CACHED_COLOR(track) (*(GScolor<u8> *)&(track)->mCachedByte)
-#define CACHED_COLOR_RGBA(track) (*(u32 *)&(track)->mCachedByte)
 #define CACHED_VEC2(track) (*(GSvec2 *)(track)->mCachedFloats)
 #define CACHED_VEC(track) (*(GSvec *)(track)->mCachedFloats)
 #define CACHED_QUAT(track) (*(GSquat *)(track)->mCachedFloats)
@@ -651,11 +648,11 @@ u16 animSampleU16(f32 cursor, GSanimTrackData *track, u32 arg2) {
     }
 }
 
-// TODO: Samples a colour as 0xRRGGBBAA
-u32 fn_80223164(f32 cursor, GSanimTrackData *track, u32 arg2) {
+// TODO: Samples a colour
+GScolor<u8> fn_80223164(f32 cursor, GSanimTrackData *track, u32 arg2) {
     if (!track->mKeyframes) {
         if (track->mCachedTime == cursor) {
-            return CACHED_COLOR_RGBA(track);
+            return CACHED_COLOR(track);
         } else {
             int index = 0.5f + cursor * (s32)(u8)track->mCachedIndex;
             if (index <= 0) {
@@ -666,15 +663,15 @@ u32 fn_80223164(f32 cursor, GSanimTrackData *track, u32 arg2) {
                 CACHED_COLOR(track) = GET_COLOR(track, index);
             }
 
-            return CACHED_COLOR_RGBA(track);
+            return CACHED_COLOR(track);
         }
     } else {
         if (cursor <= 0.f && !track->mKeyframes[0].mInterpType) {
-            return GET_COLOR_RGBA(track, track->mKeyframes[0].mValueIdx);
+            return GET_COLOR(track, track->mKeyframes[0].mValueIdx);
         } else if (cursor >= track->mDuration) {
-            return GET_COLOR_RGBA(track, track->mKeyframes[track->mKeyframCount - 1].mValueIdx);
+            return GET_COLOR(track, track->mKeyframes[track->mKeyframCount - 1].mValueIdx);
         } else if (FLOAT_EQUAL(cursor, track->mCachedTime)) {
-            return CACHED_COLOR_RGBA(track);
+            return CACHED_COLOR(track);
         } else {
             if (track->mCachedIndex > 0 && cursor < track->mKeyframes[track->mCachedIndex].mTime) {
                 track->mCachedIndex = 0;
@@ -692,7 +689,7 @@ u32 fn_80223164(f32 cursor, GSanimTrackData *track, u32 arg2) {
 
             fn_802216D8(cursor, track, kf1, kf2, arg2);
             track->mCachedTime = cursor;
-            return CACHED_COLOR_RGBA(track);
+            return CACHED_COLOR(track);
         }
     }
 }

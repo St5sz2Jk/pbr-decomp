@@ -15,13 +15,6 @@ static inline GSquat mtxToQuat(const Mtx mtx) {
     return rotation;
 }
 
-// Velocity from moving from prev to cur over deltaTime
-static inline GSvec getVelocity(const GSvec &cur, const GSvec &prev, f32 deltaTime) {
-    GSvec diff;
-    VECSubtract(&cur, &prev, &diff);
-    return diff * (1.f / ensure_nonzero(deltaTime));
-}
-
 GSparticle::GSparticle(void *arg0)
     : GSnull(GS_NODE_PARTICLE),
       _104(0),
@@ -182,7 +175,7 @@ void GSparticle::update(f32 deltaTime) {
 
     if (_unkCondition2()) {
         if (!fn_801F3C7C() && deltaTime > EPSILON) {
-            _120 = getVelocity(trans, _114, deltaTime);
+            _120 = (trans - _114) / deltaTime;
             _114 = trans;
         }
 

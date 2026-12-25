@@ -5,16 +5,20 @@
 static GSquat sIdentity(0.0f, 0.0f, 0.0f, 1.0f);
 
 void GSmath::eulerToQuat(GSquat *quat, GSvec *euler) {
-    GSvec half;
-    PSVECScale(euler, &half, 0.5f);
+    f32 cosZ;
+    f32 sinZ;
+    f32 sinX;
+    f32 sinY;
+    f32 cosY;
+    f32 cosX;
+    GSvec half = *euler * 0.5f;
 
-    f32 cosX = cosf(half.x);
-    f32 cosY = cosf(half.y);
-    f32 cosZ = cosf(half.z);
-    f32 sinX = ::sin(half.x);
-    f32 sinY = sinf(half.y);
-    f32 sinZ = sinf(half.z);
-
+    cosX = cosf(half.x);
+    cosY = cosf(half.y);
+    cosZ = cosf(half.z);
+    sinX = sinf(half.x);
+    sinY = sinf(half.y);
+    sinZ = sinf(half.z);
     f32 cosYcosZ = cosY * cosZ;
     f32 sinYsinZ = sinY * sinZ;
     f32 cosYsinZ = cosY * sinZ;

@@ -421,14 +421,7 @@ void fn_801E13B8(GSchannelData *channelData, f32 cursor, GSvec2 *dst) {
 // TODO: Samples a channel into a colour
 void fn_801E1440(GSchannelData *channelData, f32 cursor, GScolor<u8> *dst) {
     switch (channelData->mComponent) {
-        case 0: {
-            u32 result = GSmath::fn_80223164(cursor, channelData->mKeyframes, 0);
-            GScolor<u8> color(result >> 24, result >> 16, result >> 8, result);
-            dst->r = color.r;
-            dst->g = color.g;
-            dst->b = color.b;
-            dst->a = color.a;
-        } break;
+        case 0: *dst = GSmath::fn_80223164(cursor, channelData->mKeyframes, 0); break;
         case 1: fn_801E1504(channelData, cursor, &dst->r); break;
         case 2: fn_801E1504(channelData, cursor, &dst->g); break;
         case 3: fn_801E1504(channelData, cursor, &dst->b); break;
