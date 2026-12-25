@@ -978,7 +978,7 @@ public:
     }
 
     void setTevKColorSel(u8 stage, GXTevKColorSel sel) {
-        mState->mCurr.mTevKColorSels[stage] = sel;
+        mState->mCurr.mTevKColorSels[stage] = (GXTevKColorSel)sel;
         mState->mTevKColorSelFlags |= (1 << stage);
         mState->_0 |= (1 << 4);
     }
