@@ -554,6 +554,7 @@ s32 fn_800E55D4() {
     return variant * 6 + lbl_8063CE34._28.fn_80395E38(record->_000._020._0);
 }
 
+// TODO Gives a text of the record index, or of the current one if index is 0xFF; see fn_800E5674.
 const u16 *fn_800E5630(u32 arg0, u32 arg1, u32 index) {
     u32 record;
     if (index == 0xFF) {

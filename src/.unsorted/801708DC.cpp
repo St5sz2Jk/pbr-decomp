@@ -11,157 +11,115 @@
 #include "gs/GSfsys.hpp"
 #include "gs/GSthread.hpp"
 
-#include <cstring>
+#include <string.h>
 
 #include "common.hpp"
 
-// A range of message numbers.
-struct Unk80170B98 {
-    /* 0x0 */ int _0; // First message
-    /* 0x4 */ int _4; // Number of messages
+#define ENTRY_NONE 0xFF
+#define ENTRIES_MAX 32
+#define TARGETS_MAX 4
+
+// Pairs: the first of the variants of a message, which have consecutive numbers, and how many there are
+/* 0x8041F9B0 */ static s32 lbl_8041F9B0[] = {
+    0,     0, 0x120, 2, 0x120, 2, 0x120, 2, 0xCB,  2, 0x4D0, 2, 0x43D, 2, 0x215, 3, 0x323, 1,
+    0x321, 2, 0x326, 1, 0x325, 1, 0x329, 1, 0x328, 1, 0x32C, 1, 0x32B, 1, 0x32D, 1, 0x3EC, 1,
+    0x434, 1, 0x21B, 3, 0x406, 3, 0x27B, 3, 0x38C, 3, 0x128, 3, 0x49,  3, 0x5F,  3, 0x19E, 3,
+    0x1A8, 3, 0x461, 7, 0x109, 3, 0x106, 3, 0x13A, 3, 0x137, 3, 0x152, 3, 0x171, 3, 0x177, 3,
+    0x4E9, 3, 0x40F, 3, 0x424, 3, 0x472, 3, 0x2F,  3, 0x1DB, 3, 0x1B7, 3, 0x2CD, 3, -1,    0,
 };
 
-// TODO Name; ended by a negative number, see fn_80174D88
-/* 0x8041F9B0 */ static int lbl_8041F9B0[] = {
-    0,    0, 288,  2, 288,  2, 288,  2, 203,  2, 1232, 2, 1085, 2, 533, 3, 803,  1, 801, 2, 806, 1, 805, 1,
-    809,  1, 808,  1, 812,  1, 811,  1, 813,  1, 1004, 1, 1076, 1, 539, 3, 1030, 3, 635, 3, 908, 3, 296, 3,
-    73,   3, 95,   3, 414,  3, 424,  3, 1121, 7, 265,  3, 262,  3, 314, 3, 311,  3, 338, 3, 369, 3, 375, 3,
-    1257, 3, 1039, 3, 1060, 3, 1138, 3, 47,   3, 475,  3, 439,  3, 717, 3, -1,   0,
+// size: 0x8
+struct Unk8041FB18 {
+    /* 0x0 */ s32 firstId;
+    /* 0x4 */ s32 count;
 };
 
-// TODO Name; ended by 0, see fn_80170B98
-/* 0x8041FB18 */ static Unk80170B98 lbl_8041FB18[] = {
-    { 594, 3},
-    { 302, 3},
-    { 114, 3},
-    { 117, 3},
-    { 165, 7},
-    { 150, 3},
-    { 153, 3},
-    { 332, 3},
-    { 335, 3},
-    {1251, 3},
-    {  12, 3},
-    { 796, 1},
-    {1065, 2},
-    {1079, 3},
-    { 429, 3},
-    { 603, 3},
-    {1005, 1},
-    {1006, 1},
-    { 574, 3},
-    {  15, 3},
-    {  18, 3},
-    {  21, 3},
-    {  24, 3},
-    {  27, 3},
-    { 268, 3},
-    {1093, 3},
-    { 449, 3},
-    { 391, 7},
-    { 481, 3},
-    { 635, 3},
-    { 305, 3},
-    {1144, 3},
-    {1238, 3},
-    { 650, 3},
-    { 448, 1},
-    { 299, 3},
-    { 354, 3},
-    {1051, 3},
-    { 994, 3},
-    {1054, 3},
-    { 600, 3},
-    {   0, 0},
+/* 0x8041FB18 */ static Unk8041FB18 lbl_8041FB18[] = {
+    {0x252, 3},
+    {0x12E, 3},
+    { 0x72, 3},
+    { 0x75, 3},
+    { 0xA5, 7},
+    { 0x96, 3},
+    { 0x99, 3},
+    {0x14C, 3},
+    {0x14F, 3},
+    {0x4E3, 3},
+    {  0xC, 3},
+    {0x31C, 1},
+    {0x429, 2},
+    {0x437, 3},
+    {0x1AD, 3},
+    {0x25B, 3},
+    {0x3ED, 1},
+    {0x3EE, 1},
+    {0x23E, 3},
+    {  0xF, 3},
+    { 0x12, 3},
+    { 0x15, 3},
+    { 0x18, 3},
+    { 0x1B, 3},
+    {0x10C, 3},
+    {0x445, 3},
+    {0x1C1, 3},
+    {0x187, 7},
+    {0x1E1, 3},
+    {0x27B, 3},
+    {0x131, 3},
+    {0x478, 3},
+    {0x4D6, 3},
+    {0x28A, 3},
+    {0x1C0, 1},
+    {0x12B, 3},
+    {0x162, 3},
+    {0x41B, 3},
+    {0x3E2, 3},
+    {0x41E, 3},
+    {0x258, 3},
+    {  0x0, 0},
 };
 
-// TODO Name; ended by 0, see fn_80170BF0
-/* 0x8041FC68 */ static Unk80170B98 lbl_8041FC68[] = {
-    { 750, 3},
-    { 753, 3},
-    { 762, 3},
-    { 765, 3},
-    {1093, 3},
-    { 449, 3},
-    {   0, 0},
+/* 0x8041FC68 */ static Unk8041FB18 lbl_8041FC68[] = {
+    {0x2EE, 3},
+    {0x2F1, 3},
+    {0x2FA, 3},
+    {0x2FD, 3},
+    {0x445, 3},
+    {0x1C1, 3},
+    {  0x0, 0},
 };
 
-// TODO Name; pairs of a key and a value, see fn_80174DDC
-/* 0x8041FCA0 */ static int lbl_8041FCA0[] = {
-    1,  40, 6,  33, 10, 22, 12, 44, 30, 27, 31, 26, 32, 23, 33, 30,
-    34, 30, 35, 30, 36, 30, 37, 30, 38, 30, 39, 30, 40, 19, 0,  0,
+// Pairs: the effect of a command 0xE, in ascending order, and the value that fn_80174DDC returns for it
+/* 0x8041FCA0 */ static u32 lbl_8041FCA0[] = {
+    0x1,  0x28, 0x6,  0x21, 0xA,  0x16, 0xC,  0x2C, 0x1E, 0x1B, 0x1F, 0x1A, 0x20, 0x17, 0x21, 0x1E,
+    0x22, 0x1E, 0x23, 0x1E, 0x24, 0x1E, 0x25, 0x1E, 0x26, 0x1E, 0x27, 0x1E, 0x28, 0x13, 0x0,  0x0,
 };
 
-// TODO Name; pairs of a key and a value, see fn_80174E30
-/* 0x8041FD20 */ static int lbl_8041FD20[] = {
-    1,  110, 2,  111, 3,  112, 4,  113, 5,  114, 6,  115, 8,  116, 10, 117, 12, 118, 14, 119, 17, 121,
-    18, 122, 29, 124, 31, 125, 32, 126, 34, 127, 35, 128, 36, 129, 37, 130, 38, 131, 39, 132, 0,  0,
+// Pairs: a value of fn_80174E74 and what fn_80174E30 returns for it
+/* 0x8041FD20 */ static u32 lbl_8041FD20[] = {
+    0x1,  0x6E, 0x2,  0x6F, 0x3,  0x70, 0x4,  0x71, 0x5,  0x72, 0x6,  0x73, 0x8,  0x74, 0xA,
+    0x75, 0xC,  0x76, 0xE,  0x77, 0x11, 0x79, 0x12, 0x7A, 0x1D, 0x7C, 0x1F, 0x7D, 0x20, 0x7E,
+    0x22, 0x7F, 0x23, 0x80, 0x24, 0x81, 0x25, 0x82, 0x26, 0x83, 0x27, 0x84, 0x0,  0x0,
 };
 
-// Sizes of the commands
-/* 0x8041FDD0 */ static u16 lbl_8041FDD0[] = {0, 4, 4, 4, 4, 4, 4, 8, 8, 8, 8, 4, 8, 8,
-                                              8, 4, 8, 8, 8, 4, 4, 4, 4, 4, 4, 4, 4, 0};
-
-// Commands of the battle log (the numbers that fn_8016FA4C gets)
-
-// Commands 10 and 11: a message
-struct Unk80170D68 {
-    /* 0x0 */ u8 _0; // Command
-    /* 0x1 */ u8 _1; // Battler
-    /* 0x2 */ u16 _2;
-    /* 0x4 */ s32 _4; // Message number
+// The size of each command
+/* 0x8041FDD0 */ static u16 lbl_8041FDD0[] = {
+    0, 4, 4, 4, 4, 4, 4, 8, 8, 8, 8, 4, 8, 8, 8, 4, 8, 8, 8, 4, 4, 4, 4, 4, 4, 4, 4,
 };
 
-// Command 14: an animation, or a status change
-struct Unk80170C38 {
-    /* 0x0 */ u8 _0; // Command
-    /* 0x1 */ u8 _1; // Battler
-    /* 0x2 */ u8 _2; // Kind
-    /* 0x3 */ u8 _3;
-    /* 0x4 */ u16 _4;
-};
-
-// Commands 17 and 18: a loss or a gain of HP
-struct Unk80170CC4 {
-    /* 0x0 */ u8 _0;  // Command
-    /* 0x1 */ u8 _1;  // Battler
-    /* 0x2 */ u16 _2; // HP before the change
-    /* 0x4 */ u16 _4; // Maximum HP
-    /* 0x6 */ u16 _6; // Amount
-};
-
-s32 fn_801709B4(Unk80170EE8 *arg0, Unk8000EC58 *arg1, BOOL arg2);
-BOOL fn_80171194(Unk80035CB0Sub *arg0, Unk80170EE8 *arg1);
-void fn_80171A98(Unk80035CB0Sub *arg0, Unk80170EE8 *arg1);
-BOOL fn_801727B0(Unk8002267C *arg0, Unk80035CB0Sub *arg1, Unk80170EE8 *arg2);
-void fn_80173ACC(Unk80035CB0Sub *arg0, Unk80170EE8 *arg1);
-void fn_80173E24(Unk80035CB0Sub *arg0, Unk80170EE8 *arg1);
-u8 fn_801740E0(Unk80035CB0Sub *arg0, Unk80170EE8 *arg1, u8 arg2);
-void fn_80174530(Unk80035CB0Sub *arg0, Unk80170EE8 *arg1);
-u8 fn_80174640(Unk80035CB0Sub *arg0, Unk80170EE8 *arg1, u8 arg2, s32 *arg3);
-u8 fn_80174688(Unk80035CB0Sub *arg0, Unk80170EE8 *arg1, u8 arg2, s32 *arg3);
-u8 fn_801747A8(Unk80035CB0Sub *arg0, Unk80170EE8 *arg1, u8 arg2, s32 *arg3);
-s32 fn_80174D88(s32 arg0);
-u32 fn_80174DDC(u32 arg0);
-u16 fn_80174E30(u32 arg0);
-u32 fn_80174E74(const u8 *arg0);
-s32 fn_80174EF0(Unk80035CB0Sub *arg0, Unk80170EE8 *arg1, s32 arg2);
-s32 fn_80175194(Unk80035CB0Sub *arg0, Unk80170EE8 *arg1);
-u8 fn_80175D54(Unk80035CB0Sub *arg0, Unk80170EE8 *arg1, u8 arg2);
-BOOL fn_80176050(Unk80035CB0Sub *arg0, Unk80170EE8 *arg1);
-void fn_8017620C(Unk80035CB0Sub *arg0, Unk80170EE8 *arg1);
-
-// TODO Name: whether the move charges in its first turn
-BOOL fn_801708DC(u16 move) {
+// TODO Name: whether a move has one of the effects that take two turns
+BOOL fn_801708DC(u32 move) {
     u16 effect = MoveTable_LoadParam(move, MOVEATTRIBUTE_EFFECT);
-    if (effect == 39 || effect == 75 || effect == 145 || effect == 151 || effect == BATTLE_EFFECT_FLY ||
-        effect == 255 || effect == 256 || effect == 263 || effect == 272) {
+    if (effect == BATTLE_EFFECT_CHARGE_TURN_HIGH_CRIT || effect == BATTLE_EFFECT_CHARGE_TURN_HIGH_CRIT_FLINCH ||
+        effect == BATTLE_EFFECT_CHARGE_TURN_DEF_UP || effect == BATTLE_EFFECT_SKIP_CHARGE_TURN_IN_SUN ||
+        effect == BATTLE_EFFECT_FLY || effect == BATTLE_EFFECT_DIVE || effect == BATTLE_EFFECT_DIG ||
+        effect == BATTLE_EFFECT_BOUNCE || effect == BATTLE_EFFECT_SHADOW_FORCE) {
         return TRUE;
     }
     return FALSE;
 }
 
-// TODO Name: whether the move drains HP
+// TODO Name: whether a move heals the attacker with the HP that it takes
 BOOL fn_80170958(u32 move) {
     if (move == MOVE_DREAM_EATER || move == MOVE_ABSORB || move == MOVE_MEGA_DRAIN || move == MOVE_LEECH_LIFE ||
         move == MOVE_GIGA_DRAIN || move == MOVE_DRAIN_PUNCH) {
@@ -170,75 +128,76 @@ BOOL fn_80170958(u32 move) {
     return FALSE;
 }
 
-// TODO Name: returns the command after the given one
-const u8 *fn_80170998(const u8 *command) {
+// TODO Name: the command after this one
+u8 *fn_80170998(u8 *command) {
     return command + lbl_8041FDD0[*command];
 }
 
-// TODO Name: adds an entry to the table, linked to the previous one when arg2 is set. Returns its index.
-s32 fn_801709B4(Unk80170EE8 *arg0, Unk8000EC58 *arg1, BOOL arg2) {
-    if (arg0->_04 == NULL) {
-        arg0->_04 = new Unk8000EC58[32];
-        memset(arg0->_04, 0, sizeof(Unk8000EC58) * 32);
-        arg0->_1E = 0;
+// TODO Name: adds an entry to those of the state and returns its index. With arg2, _01 of the entry before it links to
+// it.
+s32 fn_801709B4(Unk80170EE8 *state, Unk8000EC58 *entry, BOOL arg2) {
+    if (state->_04 == NULL) {
+        state->_04 = new Unk8000EC58[ENTRIES_MAX];
+        memset(state->_04, 0, ENTRIES_MAX * sizeof(Unk8000EC58));
+        state->_1E = 0;
     }
     if (arg2) {
-        arg0->_04[arg0->_1E - 1]._01 = arg0->_1E;
+        state->_04[state->_1E - 1]._01 = state->_1E;
     }
-    Unk8000EC58 *entry = &arg0->_04[arg0->_1E];
-    *entry = *arg1;
-    entry->_01 = 0xFF;
-    return arg0->_1E++;
+    Unk8000EC58 *dest = &state->_04[state->_1E];
+    *dest = *entry;
+    dest->_01 = ENTRY_NONE;
+    return state->_1E++;
 }
 
-// TODO Name: adds an entry to the list that starts at the entry arg2 (0xFF for none). Returns the start of the list.
-u8 fn_80170AC0(Unk80170EE8 *arg0, Unk8000EC58 *arg1, u8 arg2) {
-    if (arg2 == 0xFF) {
-        arg2 = fn_801709B4(arg0, arg1, FALSE);
+// TODO Name: adds an entry to the list that starts at index, or starts one when index is 0xFF. Returns the index of the
+// first entry of the list.
+u8 fn_80170AC0(Unk80170EE8 *state, Unk8000EC58 *entry, u8 index) {
+    if (index == ENTRY_NONE) {
+        index = fn_801709B4(state, entry, FALSE);
     } else {
-        fn_801709B4(arg0, arg1, TRUE);
+        fn_801709B4(state, entry, TRUE);
     }
-    return arg2;
+    return index;
 }
 
-// TODO Name: returns the next command of the kind arg2
-u8 *fn_80170B0C(u8 *command, Unk80170EE8 *arg1, u32 arg2, BOOL advance) {
-    s32 size;
+// TODO Name: the next command of a type. With arg3, the state moves to it.
+u8 *fn_80170B0C(u8 *command, Unk80170EE8 *state, u32 type, BOOL arg3) {
     while (TRUE) {
-        if (*command == arg2) {
+        if (*command == type) {
             return command;
         }
-        size = lbl_8041FDD0[*command];
+        u16 size = lbl_8041FDD0[*command];
         command += size;
-        if (advance) {
-            arg1->_0C += size;
+        if (arg3) {
+            state->_0C += size;
         }
     }
 }
 
-// TODO Name: returns how many commands there are before the next one of the kind arg2, or 0 when there is none
-s32 fn_80170B48(const u8 *command, Unk80170EE8 *arg1, u32 arg2) {
-    const u8 *end = arg1->_00 + arg1->_08 - 1;
+// TODO Name: the number of commands before the next one of a type, 0 when there is none
+s32 fn_80170B48(u8 *command, const Unk80170EE8 *state, u32 type) {
+    u8 *end = state->_00 + state->_08 - 1;
     s32 count = 0;
     do {
-        if (*command == arg2) {
+        if (*command == type) {
             return count;
         }
-        command += lbl_8041FDD0[*command];
         count++;
+        command += lbl_8041FDD0[*command];
     } while (command < end);
     return 0;
 }
 
-// TODO Name: whether the message arg0 is in the range of lbl_8041FB18 that starts at arg1
-BOOL fn_80170B98(s32 arg0, s32 arg1) {
-    const Unk80170B98 *range = lbl_8041FB18;
+// TODO Name: whether a message is one of the variants of the message firstId
+BOOL fn_80170B98(s32 messageId, s32 firstId) {
+    const Unk8041FB18 *range = lbl_8041FB18;
     while (TRUE) {
-        if (range->_0 == 0) {
+        if (range->firstId == 0) {
             return FALSE;
         }
-        if (range->_0 == arg1) {
-            if (arg0 >= arg1 && arg0 < arg1 + range->_4) {
+        if (range->firstId == firstId) {
+            if (messageId >= firstId && messageId < firstId + range->count) {
                 return TRUE;
             }
             return FALSE;
@@ -247,1119 +206,1181 @@ BOOL fn_80170B98(s32 arg0, s32 arg1) {
     }
 }
 
-// TODO Name: whether the message is in a range of lbl_8041FC68
-BOOL fn_80170BF0(s32 arg0) {
-    const Unk80170B98 *range = lbl_8041FC68;
+// TODO Name: whether a message is one of those that can follow a change of a stat (see case 0xE of fn_801727B0). The
+// original also accepts the message after the last variant.
+BOOL fn_80170BF0(s32 messageId) {
+    const Unk8041FB18 *range = lbl_8041FC68;
     while (TRUE) {
-        if (range->_0 == 0) {
+        if (range->firstId == 0) {
             return FALSE;
         }
-        if (arg0 >= range->_0 && arg0 <= range->_0 + range->_4) {
+        if (messageId >= range->firstId && messageId <= range->firstId + range->count) {
             return TRUE;
         }
         range++;
     }
 }
 
-// TODO Name: returns the kind of the animation, which depends on the status
+// TODO Name: what _04 of an entry becomes for a command 0xE
 u8 fn_80170C38(const u8 *command) {
-    const Unk80170C38 *data = (const Unk80170C38 *)command;
-    switch (data->_4) {
+    const Unk8063F1E8_0E *data = (const Unk8063F1E8_0E *)command;
+    switch (data->_04) {
         case 1:
-        case 4:  return data->_2 == 12 ? 102 : 106;
+        case 4: return data->effect == 0xC ? 0x66 : 0x6A;
         case 2:
         case 5:
-        case 7:  return data->_2 == 12 ? 103 : 107;
-        case 3:  return data->_2 == 12 ? 104 : 108;
-        case 6:  return data->_2 == 12 ? 105 : 109;
-        default: return data->_2;
+        case 7: return data->effect == 0xC ? 0x67 : 0x6B;
+        case 3: return data->effect == 0xC ? 0x68 : 0x6C;
+        case 6: return data->effect == 0xC ? 0x69 : 0x6D;
+        case 0: break;
     }
+    return data->effect;
 }
 
-// TODO Name: reads a gain of HP. Returns the next command, as the functions below.
-u8 *fn_80170CC4(u8 *command, Unk8000EC58 *arg1, Unk80170EE8 *arg2) {
-    const Unk80170CC4 *data = (const Unk80170CC4 *)command;
-    arg1->_00 = data->_1;
-    u16 hp = data->_2;
-    arg1->_14 = hp;
-    u16 maxHp = data->_4;
-    arg1->_18 = maxHp;
-    hp += data->_6;
-    arg1->_16 = hp;
-    if (hp > maxHp) {
-        arg1->_16 = maxHp;
+// TODO Name: reads a command 0x12, that raises the HP of a battler, into an entry. Returns the next command.
+u8 *fn_80170CC4(u8 *command, Unk8000EC58 *entry, Unk80170EE8 *state) {
+    const Unk8063F1E8_11 *data = (const Unk8063F1E8_11 *)command;
+    entry->_00 = data->battler;
+    entry->_14 = data->curHP;
+    entry->_18 = data->maxHP;
+    entry->_16 = entry->_14 + data->damage;
+    if (entry->_16 > entry->_18) {
+        entry->_16 = entry->_18;
     }
-    arg1->_02 = 3;
-    arg2->_0C += sizeof(*data);
+    entry->_02 = 3;
+    state->_0C += sizeof(*data);
     return command + sizeof(*data);
 }
 
-// TODO Name: reads a loss of HP
-u8 *fn_80170D14(u8 *command, Unk8000EC58 *arg1, Unk80170EE8 *arg2) {
-    const Unk80170CC4 *data = (const Unk80170CC4 *)command;
-    arg1->_00 = data->_1;
-    u16 hp = data->_2;
-    arg1->_14 = hp;
-    arg1->_18 = data->_4;
-    if (hp < data->_6) {
-        arg1->_16 = 0;
+// TODO Name: reads a command 0x11, that lowers the HP of a battler, into an entry. Returns the next command.
+u8 *fn_80170D14(u8 *command, Unk8000EC58 *entry, Unk80170EE8 *state) {
+    const Unk8063F1E8_11 *data = (const Unk8063F1E8_11 *)command;
+    entry->_00 = data->battler;
+    entry->_14 = data->curHP;
+    entry->_18 = data->maxHP;
+    if (entry->_14 < data->damage) {
+        entry->_16 = 0;
     } else {
-        arg1->_16 = hp - data->_6;
+        entry->_16 = entry->_14 - data->damage;
     }
-    arg1->_02 = 3;
-    arg2->_0C += sizeof(*data);
+    entry->_02 = 3;
+    state->_0C += sizeof(*data);
     return command + sizeof(*data);
 }
 
-// TODO Name: reads a message into the first or the second one of the entry
-u8 *fn_80170D68(u8 *command, Unk8000EC58 *arg1, Unk80170EE8 *arg2, BOOL second, BOOL setBattler) {
-    const Unk80170D68 *data = (const Unk80170D68 *)command;
-    if (setBattler) {
-        arg1->_00 = data->_1;
+// TODO Name: reads a command 0xA, a message, into an entry: as its second message with arg3, with its battler with
+// arg4. Returns the next command.
+u8 *fn_80170D68(u8 *command, Unk8000EC58 *entry, Unk80170EE8 *state, BOOL arg3, BOOL arg4) {
+    const Unk8063F1E8_07 *data = (const Unk8063F1E8_07 *)command;
+    if (arg4) {
+        entry->_00 = data->battler;
     }
-    if (second) {
-        arg1->_08 = data->_2;
-        arg1->_0c[1] = data->_4;
+    if (arg3) {
+        entry->_08 = data->textOffset;
+        entry->_0c[1] = data->messageId;
     } else {
-        arg1->_06 = data->_2;
-        arg1->_0c[0] = data->_4;
+        entry->_06 = data->textOffset;
+        entry->_0c[0] = data->messageId;
     }
-    arg2->_0C += sizeof(*data);
+    state->_0C += sizeof(*data);
     return command + sizeof(*data);
 }
 
-// TODO Name: reads a command 15 and the message after it
-u8 *fn_80170DB8(u8 *command, Unk8000EC58 *arg1, Unk80170EE8 *arg2) {
-    arg1->_00 = command[1];
-    arg1->_04 = 100;
-    arg2->_0C += 4;
-    command += 4;
-    const Unk80170D68 *data = (const Unk80170D68 *)command;
-    arg1->_06 = data->_2;
-    arg1->_0c[0] = data->_4;
-    arg2->_0C += sizeof(*data);
-    return command + sizeof(*data);
+// TODO Name: reads a command 0xF and the message after it into an entry. Returns the next command.
+u8 *fn_80170DB8(u8 *command, Unk8000EC58 *entry, Unk80170EE8 *state) {
+    const Unk8063F1E8 *data = (const Unk8063F1E8 *)command;
+    entry->_00 = data->battler;
+    entry->_04 = 0x64;
+    command += sizeof(*data);
+    state->_0C += sizeof(*data);
+
+    const Unk8063F1E8_07 *message = (const Unk8063F1E8_07 *)command;
+    entry->_06 = message->textOffset;
+    entry->_0c[0] = message->messageId;
+    command += sizeof(*message);
+    state->_0C += sizeof(*message);
+    return command;
 }
 
-// TODO Name: reads a loss of HP of a target of the move
-u8 *fn_80170DF8(u8 *command, Unk8002267C *arg1, Unk80170EE8 *arg2, s32 type) {
-    const Unk80170CC4 *data = (const Unk80170CC4 *)command;
-    u16 hp = data->_2;
-    arg1->_02 = hp;
-    arg1->_06 = data->_4;
-    if (hp < data->_6) {
-        arg1->_04 = 0;
+// TODO Name: reads a command 0x11 into a target. When type is 0, it is the type of the move. Returns the next command.
+u8 *fn_80170DF8(u8 *command, Unk8002267C *target, Unk80170EE8 *state, u8 type) {
+    const Unk8063F1E8_11 *data = (const Unk8063F1E8_11 *)command;
+    target->_02 = data->curHP;
+    target->_06 = data->maxHP;
+    if (target->_02 < data->damage) {
+        target->_04 = 0;
     } else {
-        arg1->_04 = hp - data->_6;
+        target->_04 = target->_02 - data->damage;
     }
     if (type != 0) {
-        arg1->_01 = type;
+        target->_01 = type;
     } else {
-        arg1->_01 = MoveTable_LoadParam(arg2->_18, MOVEATTRIBUTE_TYPE);
+        target->_01 = MoveTable_LoadParam(state->_18, MOVEATTRIBUTE_TYPE);
     }
-    arg2->_0C += sizeof(*data);
+    state->_0C += sizeof(*data);
     return command + sizeof(*data);
 }
 
-// TODO Name: reads a gain of HP of a target of the move
-u8 *fn_80170E98(u8 *command, Unk8002267C *arg1, Unk80170EE8 *arg2) {
-    const Unk80170CC4 *data = (const Unk80170CC4 *)command;
-    arg1->_00 = data->_1;
-    u16 hp = data->_2;
-    arg1->_02 = hp;
-    u16 maxHp = data->_4;
-    arg1->_06 = maxHp;
-    hp += data->_6;
-    arg1->_04 = hp;
-    if (hp > maxHp) {
-        arg1->_04 = maxHp;
+// TODO Name: reads a command 0x12 into a target. Returns the next command.
+u8 *fn_80170E98(u8 *command, Unk8002267C *target, Unk80170EE8 *state) {
+    const Unk8063F1E8_11 *data = (const Unk8063F1E8_11 *)command;
+    target->_00 = data->battler;
+    target->_02 = data->curHP;
+    target->_06 = data->maxHP;
+    target->_04 = target->_02 + data->damage;
+    if (target->_04 > target->_06) {
+        target->_04 = target->_06;
     }
-    arg1->_01 = 0x20;
-    arg2->_0C += sizeof(*data);
+    target->_01 = 0x20;
+    state->_0C += sizeof(*data);
     return command + sizeof(*data);
 }
 
-static inline void setEntry(Unk80035CB0 *battle, s32 index, const Unk8000EC58 *entry) {
-    if (index >= 0 && index < 32) {
-        memcpy(&battle->_4e0[index], entry, sizeof(*entry));
-    }
-}
-
-// TODO Name: reads the commands up to the next thing to show, and copies it to the battle
-int fn_80170EE8(Unk80170EE8 *arg0, Unk80035CB0 *battle) {
+// TODO Name: reads the commands of the next action into battle. Always returns 0.
+int fn_80170EE8(Unk80170EE8 *state, Unk80035CB0 *battle) {
     Unk80035CB0Sub action;
     memset(&action, 0, sizeof(action));
-    action._24 = 0xFF;
-    action._26 = 0xFF;
-    action._27 = 0xFF;
-    for (s32 i = 0; i < 4; i++) {
-        action._2c[i]._00 = 0xFF;
-        action._2c[i]._0B = 0xFF;
-        action._2c[i]._36 = 0xFF;
+    action._24 = ENTRY_NONE;
+    action._26 = ENTRY_NONE;
+    action._27 = ENTRY_NONE;
+    for (s32 i = 0; i < TARGETS_MAX; i++) {
+        action._2c[i]._00 = BATTLER_NONE;
+        action._2c[i]._0B = ENTRY_NONE;
+        action._2c[i]._36 = ENTRY_NONE;
         for (s32 j = 0; j < 4; j++) {
-            action._2c[i]._18[j] = 0xFF;
+            action._2c[i]._18[j] = ENTRY_NONE;
         }
     }
-    arg0->_10 = 0;
-    arg0->_21 = 0;
-    if (arg0->_14 & 0x10000) {
-        arg0->_14 &= ~0x10000;
-        if (fn_80175194(&action, arg0) != 0) {
-            arg0->_10 |= 0x2;
+    state->_10 = 0;
+    state->_21 = 0;
+
+    if (state->_14 & 0x10000) {
+        state->_14 &= ~0x10000;
+        if (fn_80175194(&action, state) != 0) {
+            state->_10 |= 0x2;
             action._02 = 0x1001;
             action._24 = 0;
-        } else if (arg0->_14 & 0x10000) {
+        } else if (state->_14 & 0x10000) {
             return 0;
         }
     }
-    if (arg0->_14 & 0x8000) {
-        fn_80176050(&action, arg0);
-        arg0->_14 &= ~0x8000;
+    if (state->_14 & 0x8000) {
+        fn_80176050(&action, state);
+        state->_14 &= ~0x8000;
     }
-    if (arg0->_14 & 0x40000) {
+    if (state->_14 & 0x40000) {
         action._04 |= 0x8;
-        if (!fn_80176050(&action, arg0)) {
-            arg0->_14 &= ~0x40000;
+        if (!fn_80176050(&action, state)) {
+            state->_14 &= ~0x40000;
         }
     }
-    if (!(arg0->_14 & 0x1)) {
-        action._24 = fn_801740E0(&action, arg0, action._24);
-        if (action._24 != 0xFF) {
-            arg0->_10 |= 0x2;
+    if (!(state->_14 & 0x1)) {
+        action._24 = fn_801740E0(&action, state, action._24);
+        if (action._24 != ENTRY_NONE) {
+            state->_10 |= 0x2;
             action._02 = 0x1000;
         }
     }
-    if (!(arg0->_10 & 0x2) && fn_80171194(&action, arg0)) {
-        fn_80035E50(battle, arg0->_1B - 1);
+    if (!(state->_10 & 0x2)) {
+        if (fn_80171194(&action, state)) {
+            fn_80035E50(battle, state->_1B - 1);
+        }
     }
-    if (arg0->_10 & 0x2) {
-        if (arg0->_1E != 0) {
-            action._25 = arg0->_1E;
+    if (state->_10 & 0x2) {
+        if (state->_1E != 0) {
+            action._25 = state->_1E;
         }
         memcpy(&battle->_860, &action, sizeof(action));
-        if (arg0->_1E != 0) {
-            const Unk8000EC58 *entries = arg0->_04;
-            for (int i = 0; i < arg0->_1E; i++, entries++) {
-                setEntry(battle, i, entries);
+        if (state->_1E != 0) {
+            Unk8000EC58 *entry = state->_04;
+            for (s32 i = 0; i < state->_1E; i++, entry++) {
+                if (i >= 0 && i < ENTRIES_MAX) {
+                    memcpy(&battle->_4e0[i], entry, sizeof(*entry));
+                }
             }
-            delete arg0->_04;
-            arg0->_04 = NULL;
-            arg0->_1E = 0;
+            delete state->_04;
+            state->_04 = NULL;
+            state->_1E = 0;
         }
-        arg0->_1C = 0;
-        arg0->_1D = 0;
+        state->_1C = 0;
+        state->_1D = 0;
     }
     return 0;
 }
 
-// TODO Name: reads the commands up to the end of an action. Returns TRUE when a turn starts.
-BOOL fn_80171194(Unk80035CB0Sub *arg0, Unk80170EE8 *arg1) {
+// TODO Name: reads the commands of the next action, up to the one that ends it. Returns whether a turn started.
+BOOL fn_80171194(Unk80035CB0Sub *action, Unk80170EE8 *state) {
     BOOL done = FALSE;
-    BOOL result = FALSE;
-    u8 *command = arg1->_00 + arg1->_0C;
+    BOOL turnStarted = FALSE;
+    u8 *command = state->_00 + state->_0C;
     while (!done) {
-        if (arg1->_08 == arg1->_0C) {
+        if (state->_08 == state->_0C) {
             break;
         }
         switch (*command) {
-            case 1:
-                arg1->_1B = command[1] + 1;
-                arg1->_14 |= 0x1;
-                arg1->_10 |= 0x1;
-                result = TRUE;
-                arg1->_0C += 4;
-                fn_80174530(arg0, arg1);
-                if (arg0->_26 != 0xFF) {
-                    arg1->_10 |= 0x2;
+            case 1: {
+                const Unk8063F1E8 *data = (const Unk8063F1E8 *)command;
+                state->_1B = data->battler + 1;
+                state->_14 |= 0x1;
+                turnStarted = TRUE;
+                state->_10 |= 0x1;
+                state->_0C += sizeof(*data);
+                fn_80174530(action, state);
+                if (action->_26 != ENTRY_NONE) {
                     done = TRUE;
+                    state->_10 |= 0x2;
                 }
-                command = arg1->_00 + arg1->_0C;
+                command = state->_00 + state->_0C;
                 break;
-            case 3:
-                arg1->_14 |= 0x2;
-                arg1->_1C = arg0->_05 = command[1];
-                arg1->_1D = 0xFF;
-                command += 4;
-                arg1->_0C += 4;
+            }
+            case 3: {
+                const Unk8063F1E8 *data = (const Unk8063F1E8 *)command;
+                state->_14 |= 0x2;
+                state->_1C = action->_05 = data->battler;
+                state->_1D = BATTLER_NONE;
+                command += sizeof(*data);
+                state->_0C += sizeof(*data);
                 break;
-            case 10: {
-                s32 move = fn_80170B48(command, arg1, 5);
-                s32 turnEnd = fn_80170B48(command, arg1, 4);
-                if ((move != 0 && turnEnd == 0) || (move != 0 && move < turnEnd)) {
-                    fn_80173E24(arg0, arg1);
-                    command = arg1->_00 + arg1->_0C;
+            }
+            case 0xA: {
+                s32 move = fn_80170B48(command, state, 5);
+                s32 end = fn_80170B48(command, state, 4);
+                if ((move != 0 && end == 0) || (move != 0 && move < end)) {
+                    fn_80173E24(action, state);
+                    command = state->_00 + state->_0C;
                 } else {
-                    fn_80173ACC(arg0, arg1);
-                    command = arg1->_00 + arg1->_0C;
-                    arg1->_10 |= 0x2;
-                    arg0->_02 = 0x1002;
-                    arg1->_14 |= 0x200;
-                    arg0->_06 = 3;
+                    fn_80173ACC(action, state);
+                    command = state->_00 + state->_0C;
+                    state->_10 |= 0x2;
+                    action->_02 = 0x1002;
+                    state->_14 |= 0x200;
+                    action->_06 = 3;
                 }
                 break;
             }
             case 5: {
-                arg1->_14 |= 0x4;
-                u16 move = ((Unk80170D68 *)command)->_2;
-                arg0->_02 = move;
-                arg1->_18 = move;
-                if (MoveTable_LoadParam(move, MOVEATTRIBUTE_CLASS) == 2) {
-                    arg1->_14 |= 0x80;
+                const Unk8063F1E8_05 *data = (const Unk8063F1E8_05 *)command;
+                state->_14 |= 0x4;
+                state->_18 = action->_02 = data->move;
+                if (MoveTable_LoadParam(state->_18, MOVEATTRIBUTE_CLASS) == CLASS_STATUS) {
+                    state->_14 |= 0x80;
                 }
-                arg1->_0C += 4;
-                fn_80171A98(arg0, arg1);
-                if (arg1->_14 & 0x4000) {
-                    arg1->_14 &= ~0x4000;
+                state->_0C += sizeof(*data);
+                fn_80171A98(action, state);
+                if (state->_14 & 0x4000) {
+                    state->_14 &= ~0x4000;
                     done = TRUE;
                 }
-                if (arg1->_14 & 0x20000) {
-                    arg1->_14 &= ~0x20000;
+                if (state->_14 & 0x20000) {
+                    state->_14 &= ~0x20000;
                     done = TRUE;
                 }
-                if (!(arg1->_14 & 0x400) && (arg1->_14 & 0x200)) {
-                    arg0->_02 = 0x1002;
-                    arg0->_06 = 2;
+                if (!(state->_14 & 0x400) && (state->_14 & 0x200)) {
+                    action->_02 = 0x1002;
+                    action->_06 = 2;
                 }
-                command = arg1->_00 + arg1->_0C;
+                command = state->_00 + state->_0C;
                 break;
             }
-            case 25: {
-                arg1->_14 |= 0x4;
-                arg1->_14 &= ~0x400;
-                arg1->_14 &= ~0x80;
-                arg1->_1C = arg0->_05 = command[1];
-                u16 move = ((Unk80170D68 *)command)->_2;
-                arg0->_02 = move;
-                arg1->_18 = move;
-                if (MoveTable_LoadParam(move, MOVEATTRIBUTE_CLASS) == 2) {
-                    arg1->_14 |= 0x80;
+            case 0x19: {
+                const Unk8063F1E8_05 *data = (const Unk8063F1E8_05 *)command;
+                state->_14 |= 0x4;
+                state->_14 &= ~0x400;
+                state->_14 &= ~0x80;
+                state->_1C = action->_05 = data->battler;
+                state->_18 = action->_02 = data->move;
+                if (MoveTable_LoadParam(state->_18, MOVEATTRIBUTE_CLASS) == CLASS_STATUS) {
+                    state->_14 |= 0x80;
                 }
-                arg1->_0C += 4;
-                fn_80171A98(arg0, arg1);
-                if (arg1->_14 & 0x4000) {
-                    arg1->_14 &= ~0x4000;
+                state->_0C += sizeof(*data);
+                fn_80171A98(action, state);
+                if (state->_14 & 0x4000) {
+                    state->_14 &= ~0x4000;
                     done = TRUE;
                 }
-                if (arg1->_14 & 0x20000) {
-                    arg1->_14 &= ~0x20000;
+                if (state->_14 & 0x20000) {
+                    state->_14 &= ~0x20000;
                     done = TRUE;
                 }
-                if (!(arg1->_14 & 0x400) && (arg1->_14 & 0x200)) {
-                    arg0->_02 = 0x1002;
-                    arg0->_06 = 2;
+                if (!(state->_14 & 0x400) && (state->_14 & 0x200)) {
+                    action->_02 = 0x1002;
+                    action->_06 = 2;
                 }
-                command = arg1->_00 + arg1->_0C;
+                command = state->_00 + state->_0C;
                 break;
             }
             case 6:
-                if (arg1->_14 & 0x4) {
-                    arg1->_10 |= 0x2;
+                if (state->_14 & 0x4) {
+                    state->_10 |= 0x2;
                 }
-                command += 4;
-                arg1->_0C += 4;
+                command += sizeof(Unk8063F1E8);
+                state->_0C += sizeof(Unk8063F1E8);
                 break;
-            case 24:
-                arg1->_10 |= 0x80;
-                arg1->_22 = command[1];
-                arg1->_0C += 4;
-                arg0->_24 = fn_80175D54(arg0, arg1, arg0->_24);
-                command = arg1->_00 + arg1->_0C;
-                if (arg1->_14 & 0x2) {
-                    arg0->_24 = fn_801740E0(arg0, arg1, arg0->_24);
-                    command = arg1->_00 + arg1->_0C;
-                    if (arg0->_24 != 0xFF) {
-                        arg1->_10 |= 0x2;
-                        arg0->_02 = 0x1000;
+            case 0x18: {
+                const Unk8063F1E8 *data = (const Unk8063F1E8 *)command;
+                state->_10 |= 0x80;
+                state->_22 = data->battler;
+                state->_0C += sizeof(*data);
+                action->_24 = fn_80175D54(action, state, action->_24);
+                command = state->_00 + state->_0C;
+                if (state->_14 & 0x2) {
+                    action->_24 = fn_801740E0(action, state, action->_24);
+                    command = state->_00 + state->_0C;
+                    if (action->_24 != ENTRY_NONE) {
+                        state->_10 |= 0x2;
+                        action->_02 = 0x1000;
                     }
-                } else if (arg1->_14 & 0x4000) {
-                    arg0->_24 = fn_80175D54(arg0, arg1, arg0->_24);
-                    command = arg1->_00 + arg1->_0C;
-                    if (arg0->_24 != 0xFF) {
-                        arg1->_10 |= 0x2;
-                        arg0->_02 = 0x1001;
+                } else if (state->_14 & 0x4000) {
+                    action->_24 = fn_80175D54(action, state, action->_24);
+                    command = state->_00 + state->_0C;
+                    if (action->_24 != ENTRY_NONE) {
+                        state->_10 |= 0x2;
+                        action->_02 = 0x1001;
                     }
                 }
                 break;
-            case 21:
-                arg1->_0C += 4;
-                if (fn_80175194(arg0, arg1) != 0) {
-                    arg1->_10 |= 0x2;
-                    arg0->_02 = 0x1001;
-                    arg0->_24 = 0;
+            }
+            case 0x15:
+                state->_0C += sizeof(Unk8063F1E8);
+                if (fn_80175194(action, state) != 0) {
+                    state->_10 |= 0x2;
+                    action->_02 = 0x1001;
+                    action->_24 = 0;
                 }
-                if (arg1->_14 & 0x10000) {
+                if (state->_14 & 0x10000) {
                     done = TRUE;
                 }
-                command = arg1->_00 + arg1->_0C;
+                command = state->_00 + state->_0C;
                 break;
-            case 7:
-                if (command[8] == 10 && fn_80170B98(((Unk80170D68 *)(command + 8))->_4, 574)) {
-                    arg0->_07 = 2;
-                    arg0->_08 = ((Unk80170D68 *)command)->_2;
-                    arg0->_05 = command[1];
-                    command += 8;
-                    arg1->_0C += 8;
-                    arg0->_2c[0]._00 = arg0->_05;
-                    arg0->_2c[0]._1C = ((Unk80170D68 *)command)->_2;
-                    arg0->_2c[0]._20 = ((Unk80170D68 *)command)->_4;
-                    arg0->_2c[0]._34 |= 0x1;
-                    command += 8;
-                    arg1->_0C += 8;
-                } else if (command[8] == 12 && command[16] == 10 && ((Unk80170D68 *)(command + 16))->_4 == 580) {
-                    arg0->_2c[0]._37 |= 0x1;
-                    arg0->_2c[0]._37 |= command[1] << 1;
-                    arg0->_07 = 2;
-                    arg0->_08 = ((Unk80170D68 *)command)->_2;
-                    command += 8;
-                    arg1->_0C += 8;
+            case 7: {
+                const Unk8063F1E8_07 *data = (const Unk8063F1E8_07 *)command;
+                const Unk8063F1E8_07 *message = data + 1;
+                if (command[sizeof(*data)] == 0xA && fn_80170B98(message->messageId, 0x23E)) {
+                    action->_07 = 2;
+                    action->_08 = data->textOffset;
+                    action->_05 = data->battler;
+                    state->_0C += sizeof(*data);
+                    action->_2c[0]._00 = action->_05;
+                    action->_2c[0]._1C = message->textOffset;
+                    action->_2c[0]._20 = message->messageId;
+                    action->_2c[0]._34 |= 0x1;
+                    command += sizeof(*data) + sizeof(*message);
+                    state->_0C += sizeof(*message);
+                } else if (command[sizeof(*data)] == 0xC && command[sizeof(*data) + sizeof(Unk8063F1E8_0C)] == 0xA &&
+                           message[1].messageId == 0x244) {
+                    action->_2c[0]._37 |= 0x1;
+                    action->_2c[0]._37 |= data->battler << 1;
+                    action->_07 = 2;
+                    action->_08 = data->textOffset;
+                    command += sizeof(*data);
+                    state->_0C += sizeof(*data);
                     while (TRUE) {
-                        if (((Unk80170D68 *)(command + 8))->_4 != 580) {
+                        if (((const Unk8063F1E8_07 *)(command + sizeof(Unk8063F1E8_0C)))->messageId != 0x244) {
                             break;
                         }
                         Unk8000EC58 entry;
-                        arg1->_0C += 8;
+                        state->_0C += sizeof(Unk8063F1E8_0C);
                         memset(&entry, 0, sizeof(entry));
-                        entry._00 = command[9];
+                        entry._00 = ((const Unk8063F1E8_07 *)(command + sizeof(Unk8063F1E8_0C)))->battler;
                         entry._02 = 2;
                         entry._04 = 0;
-                        command = fn_80170D68(command + 8, &entry, arg1, FALSE, TRUE);
-                        arg0->_2c[0]._36 = fn_80170AC0(arg1, &entry, arg0->_2c[0]._36);
-                        arg0->_05 = entry._00;
+                        command = fn_80170D68(command + sizeof(Unk8063F1E8_0C), &entry, state, FALSE, TRUE);
+                        action->_2c[0]._36 = fn_80170AC0(state, &entry, action->_2c[0]._36);
+                        action->_05 = entry._00;
                     }
                 } else {
-                    s32 sendOut = fn_80170B48(command, arg1, 24);
-                    s32 turnEnd = fn_80170B48(command, arg1, 4);
-                    if ((sendOut != 0 && turnEnd == 0) || (sendOut != 0 && sendOut < turnEnd)) {
-                        arg0->_04 |= 0x2;
-                        if (fn_80176050(arg0, arg1)) {
-                            arg1->_14 |= 0x8000;
+                    s32 sentOut = fn_80170B48(command, state, 0x18);
+                    s32 end = fn_80170B48(command, state, 4);
+                    if ((sentOut != 0 && end == 0) || (sentOut != 0 && sentOut < end)) {
+                        action->_04 |= 0x2;
+                        if (fn_80176050(action, state)) {
+                            state->_14 |= 0x8000;
                         }
                         done = TRUE;
                     } else {
                         Unk8000EC58 entry;
-                        arg0->_07 = 2;
-                        arg0->_08 = ((Unk80170D68 *)command)->_2;
-                        arg0->_05 = command[1];
-                        arg1->_0C += 8;
+                        action->_07 = 2;
+                        action->_08 = data->textOffset;
+                        action->_05 = data->battler;
+                        state->_0C += sizeof(*data);
                         memset(&entry, 0, sizeof(entry));
-                        entry._00 = arg0->_05;
+                        entry._00 = action->_05;
                         entry._02 = 2;
                         entry._04 = 0;
-                        command = fn_80170D68(command + 8, &entry, arg1, FALSE, FALSE);
-                        arg0->_24 = fn_80170AC0(arg1, &entry, arg0->_24);
-                        arg1->_10 |= 0x2;
-                        arg0->_02 = 0x1002;
-                        arg0->_06 = 2;
+                        command = fn_80170D68(command + sizeof(*data), &entry, state, FALSE, FALSE);
+                        action->_24 = fn_80170AC0(state, &entry, action->_24);
+                        state->_10 |= 0x2;
+                        action->_02 = 0x1002;
+                        action->_06 = 2;
                     }
                 }
                 break;
-            case 14:
-                switch (command[2]) {
-                    case 10: {
+            }
+            case 0xE: {
+                const Unk8063F1E8_0E *data = (const Unk8063F1E8_0E *)command;
+                switch (data->effect) {
+                    case 0xA: {
                         Unk8000EC58 entry;
                         memset(&entry, 0, sizeof(entry));
-                        switch (((Unk80170C38 *)command)->_4) {
-                            case 51:
-                                entry._00 = arg0->_05;
+                        switch (data->_04) {
+                            case 0x33:
+                                entry._00 = action->_05;
                                 entry._02 = 2;
-                                entry._04 = 149;
-                                arg0->_26 = fn_80170AC0(arg1, &entry, arg0->_26);
-                                command += 8;
-                                arg1->_0C += 8;
+                                entry._04 = 0x95;
+                                action->_26 = fn_80170AC0(state, &entry, action->_26);
+                                command += sizeof(*data);
+                                state->_0C += sizeof(*data);
                                 break;
-                            case 44:
-                                entry._00 = arg0->_05;
+                            case 0x2C:
+                                entry._00 = action->_05;
                                 entry._02 = 2;
-                                entry._04 = 10;
-                                arg1->_0C += 8;
-                                command = fn_80170D68(command + 8, &entry, arg1, FALSE, FALSE);
-                                arg0->_26 = fn_80170AC0(arg1, &entry, arg0->_26);
+                                entry._04 = 0xA;
+                                state->_0C += sizeof(*data);
+                                command = fn_80170D68(command + sizeof(*data), &entry, state, FALSE, FALSE);
+                                action->_26 = fn_80170AC0(state, &entry, action->_26);
                                 break;
                             default:
-                                arg0->_24 = fn_801747A8(arg0, arg1, arg0->_24, NULL);
-                                command = arg1->_00 + arg1->_0C;
+                                action->_24 = fn_801747A8(action, state, action->_24, NULL);
+                                command = state->_00 + state->_0C;
                                 break;
                         }
                         break;
                     }
-                    case 12: {
+                    case 0xC: {
                         Unk8000EC58 entry;
                         memset(&entry, 0, sizeof(entry));
                         entry._04 = fn_80170C38(command);
-                        entry._00 = arg0->_05;
+                        entry._00 = action->_05;
                         entry._02 = 2;
-                        command += 8;
-                        arg1->_0C += 8;
-                        if (*command == 10) {
-                            command = fn_80170D68(command, &entry, arg1, FALSE, FALSE);
+                        command += sizeof(*data);
+                        state->_0C += sizeof(*data);
+                        if (*command == 0xA) {
+                            command = fn_80170D68(command, &entry, state, FALSE, FALSE);
                         }
-                        arg0->_24 = fn_80170AC0(arg1, &entry, arg0->_24);
+                        action->_24 = fn_80170AC0(state, &entry, action->_24);
                         break;
                     }
-                    case 11:
+                    case 0xB:
                     default:
-                        arg0->_24 = fn_801740E0(arg0, arg1, arg0->_24);
-                        command = arg1->_00 + arg1->_0C;
+                        action->_24 = fn_801740E0(action, state, action->_24);
+                        command = state->_00 + state->_0C;
                         break;
                 }
                 break;
+            }
             case 4:
-                arg1->_0C += 4;
-                command += 4;
+                command += sizeof(Unk8063F1E8);
+                state->_0C += sizeof(Unk8063F1E8);
                 done = TRUE;
-                arg1->_14 &= ~0x3EBE;
-                if (*command == 21) {
-                    arg1->_10 |= 0x40;
+                state->_14 &= ~0x3EBE;
+                if (*command == 0x15) {
+                    state->_10 |= 0x40;
                 }
                 break;
             case 2:
                 done = TRUE;
-                arg1->_14 &= ~0x1;
-                arg1->_14 &= ~0x4000;
-                arg1->_0C += 4;
-                command += 4;
-                arg1->_10 |= 0x10;
+                state->_14 &= ~0x1;
+                state->_14 &= ~0x4000;
+                command += sizeof(Unk8063F1E8);
+                state->_0C += sizeof(Unk8063F1E8);
+                state->_10 |= 0x10;
                 break;
-            case 23:
+            case 0x17:
+                state->_10 |= 0x22;
+                command += sizeof(Unk8063F1E8);
+                state->_0C += sizeof(Unk8063F1E8);
                 done = TRUE;
-                arg1->_10 |= 0x22;
-                arg1->_0C += 4;
-                command += 4;
                 break;
         }
     }
-    return result;
+    return turnStarted;
 }
 
-// TODO Name: reads a move
-void fn_80171A98(Unk80035CB0Sub *arg0, Unk80170EE8 *arg1) {
+// TODO Name: reads the commands that follow the use of a move, up to the end of what the move does
+void fn_80171A98(Unk80035CB0Sub *action, Unk80170EE8 *state) {
+    u8 *command = state->_00 + state->_0C;
     Unk8000EC58 entry;
-    u8 *command = arg1->_00 + arg1->_0C;
     memset(&entry, 0, sizeof(entry));
-    if (fn_801708DC(arg0->_02) && *command == 12 && command[8] == 10) {
-        arg1->_14 |= 0x400;
-        command += 8;
-        arg1->_0C += 8;
-        arg0->_0A = ((Unk80170D68 *)command)->_2;
-        arg0->_10 = ((Unk80170D68 *)command)->_4;
-        command += 8;
-        arg1->_0C += 8;
-        if (*command == 14 && command[2] == 12) {
+
+    if (fn_801708DC(action->_02) && *command == 0xC && command[sizeof(Unk8063F1E8_0C)] == 0xA) {
+        state->_14 |= 0x400;
+        state->_0C += sizeof(Unk8063F1E8_0C);
+        command += sizeof(Unk8063F1E8_0C);
+        const Unk8063F1E8_07 *message = (const Unk8063F1E8_07 *)command;
+        action->_0A = message->textOffset;
+        action->_10 = message->messageId;
+        command += sizeof(*message);
+        state->_0C += sizeof(*message);
+        if (*command == 0xE && ((const Unk8063F1E8_0E *)command)->effect == 0xC) {
             entry._02 = 2;
             entry._04 = fn_80170C38(command);
-            entry._00 = command[1];
-            arg1->_0C += 8;
-            command = fn_80170D68(command + 8, &entry, arg1, FALSE, FALSE);
-            arg0->_27 = fn_80170AC0(arg1, &entry, arg0->_27);
+            entry._00 = ((const Unk8063F1E8_0E *)command)->battler;
+            state->_0C += sizeof(Unk8063F1E8_0E);
+            command = fn_80170D68(command + sizeof(Unk8063F1E8_0E), &entry, state, FALSE, FALSE);
+            action->_27 = fn_80170AC0(state, &entry, action->_27);
             memset(&entry, 0, sizeof(entry));
         }
         if (*command == 6) {
-            arg0->_04 = 1;
+            action->_04 = 0x1;
             return;
         }
-        if (*command == 14) {
-            if (command[2] == 10) {
-                if (((Unk80170C38 *)command)->_4 == 98) {
-                    entry._04 = 10;
-                    arg1->_0C += 8;
-                    command = fn_80170D68(command + 8, &entry, arg1, FALSE, FALSE);
-                    entry._00 = arg0->_05;
-                    arg0->_27 = fn_80170AC0(arg1, &entry, arg0->_27);
+        if (*command == 0xE) {
+            const Unk8063F1E8_0E *data = (const Unk8063F1E8_0E *)command;
+            if (data->effect == 0xA) {
+                if (data->_04 == 0x62) {
+                    entry._04 = 0xA;
+                    state->_0C += sizeof(*data);
+                    command = fn_80170D68(command + sizeof(*data), &entry, state, FALSE, FALSE);
+                    entry._00 = action->_05;
+                    action->_27 = fn_80170AC0(state, &entry, action->_27);
                     memset(&entry, 0, sizeof(entry));
-                    arg0->_04 = 2;
+                    action->_04 = 0x2;
                 } else {
-                    command += 8;
-                    arg1->_0C += 8;
+                    command += sizeof(*data);
+                    state->_0C += sizeof(*data);
                 }
             } else {
-                command += 8;
-                arg1->_0C += 8;
+                command += sizeof(*data);
+                state->_0C += sizeof(*data);
             }
         }
     }
+
     BOOL done = FALSE;
     while (!done) {
         switch (*command) {
-            case 20:
-                arg1->_14 |= 0x200;
-                arg0->_2c[arg1->_21]._00 = arg1->_20 = command[1];
-                arg0->_2c[arg1->_21]._01 = 48;
-                command += 4;
-                arg1->_0C += 4;
+            case 0x14: {
+                const Unk8063F1E8 *data = (const Unk8063F1E8 *)command;
+                state->_14 |= 0x200;
+                action->_2c[state->_21]._00 = state->_20 = data->battler;
+                action->_2c[state->_21]._01 = 0x30;
+                command += sizeof(*data);
+                state->_0C += sizeof(*data);
                 break;
-            case 7:
-                arg0->_07 = 2;
-                arg0->_08 = ((Unk80170D68 *)command)->_2;
-                command += 8;
-                arg1->_0C += 8;
+            }
+            case 7: {
+                const Unk8063F1E8_07 *data = (const Unk8063F1E8_07 *)command;
+                action->_07 = 2;
+                action->_08 = data->textOffset;
+                command += sizeof(*data);
+                state->_0C += sizeof(*data);
                 break;
-            case 12: {
-                Unk8002267C *target;
-                arg1->_14 |= 0x400;
-                if (arg0->_02 == 0x1002) {
-                    arg0->_02 = arg1->_18;
-                    arg0->_06 = 0;
+            }
+            case 0xC: {
+                const Unk8063F1E8_0C *data = (const Unk8063F1E8_0C *)command;
+                state->_14 |= 0x400;
+                if (action->_02 == 0x1002) {
+                    action->_02 = state->_18;
+                    action->_06 = 0;
                 }
-                switch (((Unk80170D68 *)command)->_2) {
+                switch (data->target) {
                     case 0x300:
-                        arg1->_0C += 8;
-                        fn_801727B0(&arg0->_2c[0], arg0, arg1);
-                        if (arg1->_14 & 0x20000) {
+                        state->_0C += sizeof(*data);
+                        fn_801727B0(&action->_2c[0], action, state);
+                        if (state->_14 & 0x20000) {
                             done = TRUE;
-                            arg1->_10 |= 0x2;
+                            state->_10 |= 0x2;
                         }
-                        command = arg1->_00 + arg1->_0C;
+                        command = state->_00 + state->_0C;
                         break;
                     case 0x100:
                     case 0x200:
-                        if (arg1->_14 & 0x80) {
-                            arg1->_0C += 8;
-                            int index = arg1->_21;
-                            arg1->_14 |= 0x10;
+                        if (state->_14 & 0x80) {
+                            state->_0C += sizeof(*data);
+                            state->_14 |= 0x10;
+                            s32 i = state->_21;
+                            Unk8002267C *target;
                             do {
-                                target = &arg0->_2c[index++];
-                                target->_01 = 48;
-                            } while (!fn_801727B0(target, arg0, arg1));
-                            command = arg1->_00 + arg1->_0C;
-                            arg1->_14 &= ~0x10;
+                                target = &action->_2c[i++];
+                                target->_01 = 0x30;
+                            } while (fn_801727B0(target, action, state) == 0);
+                            command = state->_00 + state->_0C;
+                            state->_14 &= ~0x10;
                         } else {
-                            arg1->_0C += 8;
-                            int index = arg1->_21;
-                            arg1->_14 |= 0x10;
-                            do {
-                                target = &arg0->_2c[index++];
-                            } while (!fn_801727B0(target, arg0, arg1));
-                            command = arg1->_00 + arg1->_0C;
-                            arg1->_14 &= ~0x10;
+                            state->_0C += sizeof(*data);
+                            state->_14 |= 0x10;
+                            s32 i = state->_21;
+                            while (fn_801727B0(&action->_2c[i++], action, state) == 0) {}
+                            command = state->_00 + state->_0C;
+                            state->_14 &= ~0x10;
                         }
                         break;
                     default:
-                        if (command[1] != 0) {
-                            arg0->_2c[0]._00 = ((Unk80170D68 *)command)->_2;
-                            target = &arg0->_2c[0];
-                            arg1->_0C += 8;
-                            arg1->_14 |= 0x2000;
-                            while (!fn_801727B0(target, arg0, arg1)) {
-                                if (!(arg1->_14 & 0x8)) {
-                                    arg1->_14 |= 0x8;
-                                    arg1->_14 &= ~0x2000;
+                        if (data->_01 != 0) {
+                            Unk8002267C *target = &action->_2c[0];
+                            target->_00 = data->target;
+                            state->_0C += sizeof(*data);
+                            state->_14 |= 0x2000;
+                            while (fn_801727B0(target, action, state) == 0) {
+                                if (!(state->_14 & 0x8)) {
+                                    state->_14 |= 0x8;
+                                    state->_14 &= ~0x2000;
                                 }
                                 target->_08++;
                             }
-                            arg1->_14 &= ~0x8;
-                            command = arg1->_00 + arg1->_0C;
+                            state->_14 &= ~0x8;
+                            command = state->_00 + state->_0C;
                         } else {
-                            target = &arg0->_2c[0];
-                            target->_00 = ((Unk80170D68 *)command)->_2;
-                            arg1->_0C += 8;
-                            if (arg1->_14 & 0x80) {
-                                target->_01 = 48;
+                            Unk8002267C *target = &action->_2c[0];
+                            target->_00 = data->target;
+                            state->_0C += sizeof(*data);
+                            if (state->_14 & 0x80) {
+                                target->_01 = 0x30;
                             }
-                            if (arg1->_18 == MOVE_BRICK_BREAK) {
-                                target->_34 = command[5];
+                            if (state->_18 == MOVE_BRICK_BREAK) {
+                                target->_34 = data->_05;
                             }
-                            fn_801727B0(target, arg0, arg1);
-                            if (arg1->_14 & 0x40) {
-                                fn_801727B0(&arg0->_2c[1], arg0, arg1);
+                            fn_801727B0(target, action, state);
+                            if (state->_14 & 0x40) {
+                                fn_801727B0(&action->_2c[1], action, state);
                             }
-                            if (arg1->_14 & 0x24000) {
+                            if (state->_14 & (0x4000 | 0x20000)) {
                                 done = TRUE;
-                                arg1->_10 |= 0x2;
+                                state->_10 |= 0x2;
                             }
-                            command = arg1->_00 + arg1->_0C;
+                            command = state->_00 + state->_0C;
                         }
                         break;
                 }
                 break;
             }
-            case 10:
-                if (arg1->_14 & 0x200) {
-                    s32 message = ((Unk80170D68 *)command)->_4;
-                    if (fn_80170B98(message, 268)) {
-                        command = fn_80170D68(command, &entry, arg1, FALSE, FALSE);
-                        fn_80170D14(command, &entry, arg1);
-                        entry._04 = 136;
+            case 0xA: {
+                const Unk8063F1E8_07 *data = (const Unk8063F1E8_07 *)command;
+                if (state->_14 & 0x200) {
+                    s32 messageId = data->messageId;
+                    if (fn_80170B98(messageId, 0x10C)) {
+                        command = fn_80170D68(command, &entry, state, FALSE, FALSE);
+                        command = fn_80170D14(command, &entry, state);
+                        entry._04 = 0x88;
                         entry._02 = 1;
-                        arg0->_24 = fn_80170AC0(arg1, &entry, arg0->_24);
+                        action->_24 = fn_80170AC0(state, &entry, action->_24);
                         memset(&entry, 0, sizeof(entry));
-                        fn_80174640(arg0, arg1, 0, NULL);
-                        command = arg1->_00 + arg1->_0C;
-                        if (*command == 15) {
-                            command = fn_80170DB8(command, &entry, arg1);
-                            arg0->_24 = fn_80170AC0(arg1, &entry, arg0->_24);
+                        fn_80174640(action, state, 0, NULL);
+                        command = state->_00 + state->_0C;
+                        if (*command == 0xF) {
+                            command = fn_80170DB8(command, &entry, state);
+                            action->_24 = fn_80170AC0(state, &entry, action->_24);
                             memset(&entry, 0, sizeof(entry));
                         }
-                    } else if (fn_80170B98(message, 448)) {
-                        arg0->_0A = ((Unk80170D68 *)command)->_2;
-                        arg0->_10 = ((Unk80170D68 *)command)->_4;
-                        command += 8;
-                        arg1->_0C += 8;
-                    } else if (fn_80170B98(message, 994)) {
-                        Unk8000EC58 text;
-                        memset(&text, 0, sizeof(text));
-                        text._00 = arg0->_05;
-                        text._02 = 2;
-                        text._04 = 0;
-                        command = fn_80170D68(command, &text, arg1, FALSE, FALSE);
-                        arg0->_24 = fn_80170AC0(arg1, &text, arg0->_24);
-                    } else if (fn_80170B98(message, 600)) {
-                        arg0->_18 = ((Unk80170D68 *)command)->_2;
-                        arg0->_1C = message;
-                        command += 8;
-                        arg1->_0C += 8;
+                    } else if (fn_80170B98(messageId, 0x1C0)) {
+                        action->_0A = data->textOffset;
+                        action->_10 = data->messageId;
+                        command += sizeof(*data);
+                        state->_0C += sizeof(*data);
+                    } else if (fn_80170B98(messageId, 0x3E2)) {
+                        Unk8000EC58 messageEntry;
+                        memset(&messageEntry, 0, sizeof(messageEntry));
+                        messageEntry._00 = action->_05;
+                        messageEntry._02 = 2;
+                        messageEntry._04 = 0;
+                        command = fn_80170D68(command, &messageEntry, state, FALSE, FALSE);
+                        action->_24 = fn_80170AC0(state, &messageEntry, action->_24);
+                    } else if (fn_80170B98(messageId, 0x258)) {
+                        action->_18 = data->textOffset;
+                        action->_1C = messageId;
+                        command += sizeof(*data);
+                        state->_0C += sizeof(*data);
                     } else {
-                        if (fn_80170B98(message, 12) || fn_80170B98(message, 796)) {
-                            arg0->_18 = ((Unk80170D68 *)command)->_2;
-                            arg0->_1C = message;
+                        if (fn_80170B98(messageId, 0xC) || fn_80170B98(messageId, 0x31C)) {
+                            action->_18 = data->textOffset;
+                            action->_1C = messageId;
                         } else {
-                            if (arg0->_2c[arg1->_21]._00 == 0xFF) {
-                                arg0->_2c[arg1->_21]._00 = command[1];
+                            if (action->_2c[state->_21]._00 == BATTLER_NONE) {
+                                action->_2c[state->_21]._00 = data->battler;
                             }
-                            if (arg0->_2c[arg1->_21]._1C == 0) {
-                                arg0->_2c[arg1->_21]._1C = ((Unk80170D68 *)command)->_2;
-                                arg0->_2c[arg1->_21]._20 = message;
-                            } else if (arg0->_2c[arg1->_21]._1E == 0) {
-                                arg0->_2c[arg1->_21]._1E = ((Unk80170D68 *)command)->_2;
-                                arg0->_2c[arg1->_21]._24 = message;
+                            if (action->_2c[state->_21]._1C == 0) {
+                                action->_2c[state->_21]._1C = data->textOffset;
+                                action->_2c[state->_21]._20 = messageId;
+                            } else if (action->_2c[state->_21]._1E == 0) {
+                                action->_2c[state->_21]._1E = data->textOffset;
+                                action->_2c[state->_21]._24 = messageId;
                             } else {
-                                command = fn_80170D68(command, &entry, arg1, FALSE, FALSE);
+                                command = fn_80170D68(command, &entry, state, FALSE, FALSE);
                                 entry._02 = 2;
-                                entry._00 = arg0->_2c[arg1->_21]._00;
-                                arg0->_2c[arg1->_21]._0B = fn_80170AC0(arg1, &entry, arg0->_2c[arg1->_21]._0B);
+                                entry._00 = action->_2c[state->_21]._00;
+                                action->_2c[state->_21]._0B = fn_80170AC0(state, &entry, action->_2c[state->_21]._0B);
                                 break;
                             }
                         }
-                        command += 8;
-                        arg1->_0C += 8;
+                        command += sizeof(*data);
+                        state->_0C += sizeof(*data);
                     }
-                } else if (arg1->_18 == MOVE_BEAT_UP) {
-                    fn_8017620C(arg0, arg1);
-                    arg1->_10 |= 0x2;
-                    command = arg1->_00 + arg1->_0C;
-                } else if ((arg1->_18 == MOVE_SLEEP_TALK || arg1->_18 == MOVE_SNORE) &&
-                           fn_80170B98(((Unk80170D68 *)command)->_4, 299)) {
-                    command = fn_80170D68(command, &entry, arg1, FALSE, FALSE);
-                    entry._02 = 2;
-                    entry._04 = 1;
-                    entry._00 = command[1];
-                    arg0->_26 = fn_80170AC0(arg1, &entry, arg0->_26);
-                    command += 8;
-                    arg1->_0C += 8;
                 } else {
-                    s32 hit = fn_80170B48(command, arg1, 12);
-                    s32 turnEnd = fn_80170B48(command, arg1, 4);
-                    s32 next;
-                    if (hit != 0 && hit < turnEnd && ((next = fn_80170B48(command, arg1, 26)) == 0 || next > hit)) {
-                        if (arg0->_0A == 0) {
-                            arg0->_0A = ((Unk80170D68 *)command)->_2;
-                            arg0->_10 = ((Unk80170D68 *)command)->_4;
-                        } else if (arg0->_0C == 0) {
-                            arg0->_0C = ((Unk80170D68 *)command)->_2;
-                            arg0->_14 = ((Unk80170D68 *)command)->_4;
-                        }
-                        command += 8;
-                        arg1->_0C += 8;
-                    } else {
-                        arg1->_14 |= 0x200;
-                        if (arg1->_1C == command[1] && !(arg0->_2c[arg1->_21]._34 & 0x1)) {
-                            arg0->_18 = ((Unk80170D68 *)command)->_2;
-                            arg0->_1C = ((Unk80170D68 *)command)->_4;
-                        } else if (fn_80170B98(((Unk80170D68 *)command)->_4, 1144) ||
-                                   fn_80170B98(((Unk80170D68 *)command)->_4, 448)) {
-                            arg0->_0A = ((Unk80170D68 *)command)->_2;
-                            arg0->_10 = ((Unk80170D68 *)command)->_2;
-                        } else {
-                            arg0->_2c[arg1->_21]._00 = command[1];
-                            arg0->_2c[arg1->_21]._01 = 48;
-                            if (arg0->_2c[arg1->_21]._1C == 0) {
-                                arg0->_2c[arg1->_21]._1C = ((Unk80170D68 *)command)->_2;
-                                arg0->_2c[arg1->_21]._20 = ((Unk80170D68 *)command)->_4;
-                            } else if (arg0->_2c[arg1->_21]._1E == 0) {
-                                arg0->_2c[arg1->_21]._1E = ((Unk80170D68 *)command)->_2;
-                                arg0->_2c[arg1->_21]._24 = ((Unk80170D68 *)command)->_4;
-                            }
-                        }
-                        command += 8;
-                        arg1->_0C += 8;
+                    if (state->_18 == MOVE_BEAT_UP) {
+                        fn_8017620C(action, state);
+                        state->_10 |= 0x2;
+                        command = state->_00 + state->_0C;
+                        break;
                     }
+                    if ((state->_18 == MOVE_SLEEP_TALK || state->_18 == MOVE_SNORE) &&
+                        fn_80170B98(data->messageId, 0x12B)) {
+                        command = fn_80170D68(command, &entry, state, FALSE, FALSE);
+                        entry._02 = 2;
+                        entry._04 = 1;
+                        entry._00 = ((const Unk8063F1E8_07 *)command)->battler;
+                        action->_26 = fn_80170AC0(state, &entry, action->_26);
+                        command += sizeof(Unk8063F1E8_07);
+                        state->_0C += sizeof(Unk8063F1E8_07);
+                        break;
+                    }
+                    s32 use = fn_80170B48(command, state, 0xC);
+                    s32 end = fn_80170B48(command, state, 4);
+                    if (use != 0 && use < end) {
+                        s32 next = fn_80170B48(command, state, 0x1A);
+                        if (next == 0 || next > use) {
+                            if (action->_0A == 0) {
+                                action->_0A = data->textOffset;
+                                action->_10 = data->messageId;
+                            } else if (action->_0C == 0) {
+                                action->_0C = data->textOffset;
+                                action->_14 = data->messageId;
+                            }
+                            command += sizeof(*data);
+                            state->_0C += sizeof(*data);
+                            break;
+                        }
+                    }
+                    state->_14 |= 0x200;
+                    if (state->_1C == data->battler && !(action->_2c[state->_21]._34 & 0x1)) {
+                        action->_18 = data->textOffset;
+                        action->_1C = data->messageId;
+                    } else if (fn_80170B98(data->messageId, 0x478) || fn_80170B98(data->messageId, 0x1C0)) {
+                        action->_0A = data->textOffset;
+                        // The original stores the offset of the text here, not the number of the message
+                        action->_10 = data->textOffset;
+                    } else {
+                        action->_2c[state->_21]._00 = data->battler;
+                        action->_2c[state->_21]._01 = 0x30;
+                        if (action->_2c[state->_21]._1C == 0) {
+                            action->_2c[state->_21]._1C = data->textOffset;
+                            action->_2c[state->_21]._20 = data->messageId;
+                        } else if (action->_2c[state->_21]._1E == 0) {
+                            action->_2c[state->_21]._1E = data->textOffset;
+                            action->_2c[state->_21]._24 = data->messageId;
+                        }
+                    }
+                    command += sizeof(*data);
+                    state->_0C += sizeof(*data);
                 }
                 break;
-            case 14:
-                switch (command[2]) {
-                    case 25:
-                        entry._04 = command[2];
-                        arg1->_0C += 8;
-                        command = fn_80170D14(command + 8, &entry, arg1);
-                        command = fn_80170D68(command, &entry, arg1, FALSE, FALSE);
-                        arg0->_24 = fn_80170AC0(arg1, &entry, arg0->_24);
+            }
+            case 0xE: {
+                const Unk8063F1E8_0E *data = (const Unk8063F1E8_0E *)command;
+                switch (data->effect) {
+                    case 0x19:
+                        entry._04 = data->effect;
+                        state->_0C += sizeof(*data);
+                        command = fn_80170D14(command + sizeof(*data), &entry, state);
+                        command = fn_80170D68(command, &entry, state, FALSE, FALSE);
+                        action->_24 = fn_80170AC0(state, &entry, action->_24);
                         memset(&entry, 0, sizeof(entry));
                         break;
-                    case 12:
-                        entry._00 = command[1];
-                        entry._04 = 104;
+                    case 0xC:
+                        entry._00 = data->battler;
+                        entry._04 = 0x68;
                         entry._02 = 2;
-                        arg1->_0C += 8;
-                        command = fn_80170D68(command + 8, &entry, arg1, FALSE, FALSE);
-                        arg0->_2c[arg1->_21]._0B = fn_80170AC0(arg1, &entry, arg0->_2c[arg1->_21]._0B);
-                        arg0->_2c[arg1->_21]._01 = 48;
+                        state->_0C += sizeof(*data);
+                        command = fn_80170D68(command + sizeof(*data), &entry, state, FALSE, FALSE);
+                        action->_2c[state->_21]._0B = fn_80170AC0(state, &entry, action->_2c[state->_21]._0B);
+                        action->_2c[state->_21]._01 = 0x30;
                         memset(&entry, 0, sizeof(entry));
-                        arg0->_02 = 0x1002;
-                        arg0->_06 = 2;
+                        action->_02 = 0x1002;
+                        action->_06 = 2;
                         break;
-                    case 10:
-                        arg0->_24 = fn_801747A8(arg0, arg1, arg0->_24, NULL);
-                        command = arg1->_00 + arg1->_0C;
+                    case 0xA:
+                        action->_24 = fn_801747A8(action, state, action->_24, NULL);
+                        command = state->_00 + state->_0C;
                         break;
                     default:
-                        arg0->_24 = fn_801740E0(arg0, arg1, arg0->_24);
-                        command = arg1->_00 + arg1->_0C;
+                        action->_24 = fn_801740E0(action, state, action->_24);
+                        command = state->_00 + state->_0C;
                         break;
                 }
                 break;
-            case 25:
+            }
+            case 0x19:
                 done = TRUE;
-                arg1->_14 |= 0x20000;
-                arg1->_10 |= 0x2;
+                state->_14 |= 0x20000;
+                state->_10 |= 0x2;
                 break;
-            case 18:
-                if (fn_80170B98(((Unk80170D68 *)(command + 8))->_4, 635)) {
-                    command = fn_80170CC4(command, &entry, arg1);
-                    entry._04 = 14;
-                    command = fn_80170D68(command, &entry, arg1, FALSE, FALSE);
-                    arg0->_2c[arg1->_21]._0B = fn_80170AC0(arg1, &entry, arg0->_2c[arg1->_21]._0B);
-                    arg0->_2c[arg1->_21]._01 = 48;
+            case 0x12:
+                if (fn_80170B98(((const Unk8063F1E8_07 *)(command + sizeof(Unk8063F1E8_11)))->messageId, 0x27B)) {
+                    command = fn_80170CC4(command, &entry, state);
+                    entry._04 = 0xE;
+                    command = fn_80170D68(command, &entry, state, FALSE, FALSE);
+                    action->_2c[state->_21]._0B = fn_80170AC0(state, &entry, action->_2c[state->_21]._0B);
+                    action->_2c[state->_21]._01 = 0x30;
                     memset(&entry, 0, sizeof(entry));
-                    arg0->_02 = 0x1002;
-                    arg0->_06 = 2;
+                    action->_02 = 0x1002;
+                    action->_06 = 2;
                 } else {
-                    command += 8;
-                    arg1->_0C += 8;
+                    command += sizeof(Unk8063F1E8_11);
+                    state->_0C += sizeof(Unk8063F1E8_11);
                 }
                 break;
-            case 15:
-                command = fn_80170DB8(command, &entry, arg1);
-                arg0->_24 = fn_80170AC0(arg1, &entry, arg0->_24);
+            case 0xF:
+                command = fn_80170DB8(command, &entry, state);
+                action->_24 = fn_80170AC0(state, &entry, action->_24);
                 memset(&entry, 0, sizeof(entry));
                 break;
-            case 26:
-                command += 4;
-                arg1->_21++;
-                arg1->_0C += 4;
+            case 0x1A:
+                state->_21++;
+                command += sizeof(Unk8063F1E8);
+                state->_0C += sizeof(Unk8063F1E8);
                 break;
             case 6: done = TRUE; break;
-            case 23:
+            case 0x17:
+                command += sizeof(Unk8063F1E8);
+                state->_10 |= 0x22;
                 done = TRUE;
-                command += 4;
-                arg1->_10 |= 0x22;
                 break;
         }
     }
 }
 
-// Adds an entry to the list of the current hit, or to the one of all hits
-static inline void addTargetEntry(Unk8002267C *target, Unk80170EE8 *reader, Unk8000EC58 *entry) {
-    if ((reader->_14 & 0x2008) && !(reader->_14 & 0x1000)) {
-        target->_18[target->_08] = fn_80170AC0(reader, entry, target->_18[target->_08]);
-    } else {
-        target->_0B = fn_80170AC0(reader, entry, target->_0B);
-    }
-}
-
-// TODO Name: reads what a move does to a target. Returns FALSE when another target or hit follows.
-BOOL fn_801727B0(Unk8002267C *arg0, Unk80035CB0Sub *arg1, Unk80170EE8 *arg2) {
-    Unk8000EC58 entry;
+// TODO Name: reads the commands about one target of the action. Returns 0 at the end of what the action does to this
+// target, 1 at the end of the action.
+s32 fn_801727B0(Unk8002267C *target, Unk80035CB0Sub *action, Unk80170EE8 *state) {
+    u8 *command = state->_00 + state->_0C;
     s32 done = 0;
-    BOOL hasTarget = FALSE;
-    u8 *command = arg2->_00 + arg2->_0C;
+    BOOL battlerRead = FALSE;
+    Unk8000EC58 entry;
     while (done == 0) {
-        if (arg2->_0C == arg2->_08 && (arg2->_18 == MOVE_BATON_PASS || arg2->_18 == MOVE_HEALING_WISH ||
-                                       arg2->_18 == MOVE_U_TURN || arg2->_18 == MOVE_LUNAR_DANCE)) {
-            arg2->_14 |= 0x4000;
-            if (arg2->_18 == MOVE_U_TURN) {
-                arg1->_04 = 1;
+        if (state->_0C == state->_08 && (state->_18 == MOVE_BATON_PASS || state->_18 == MOVE_HEALING_WISH ||
+                                         state->_18 == MOVE_U_TURN || state->_18 == MOVE_LUNAR_DANCE)) {
+            state->_14 |= 0x4000;
+            if (state->_18 == MOVE_U_TURN) {
+                action->_04 = 0x1;
             }
-            return FALSE;
+            return 0;
         }
         switch (*command) {
-            case 24:
-                if (arg2->_18 == MOVE_U_TURN) {
-                    arg1->_04 = 1;
+            case 0x18:
+                if (state->_18 == MOVE_U_TURN) {
+                    action->_04 = 0x1;
                 }
                 done = 1;
-                arg2->_14 |= 0x4000;
+                state->_14 |= 0x4000;
                 break;
-            case 25:
+            case 0x19:
                 done = 1;
-                arg2->_14 |= 0x20000;
+                state->_14 |= 0x20000;
                 break;
             case 7:
-                if (arg2->_18 == MOVE_U_TURN) {
+                if (state->_18 == MOVE_U_TURN) {
                     done = 1;
-                    arg2->_14 |= 0x44000;
+                    state->_14 |= 0x4000 | 0x40000;
                 } else {
-                    command += 8;
-                    arg2->_0C += 8;
+                    command += sizeof(Unk8063F1E8_07);
+                    state->_0C += sizeof(Unk8063F1E8_07);
                 }
                 break;
-            case 20:
-                hasTarget = TRUE;
-                if (arg0->_00 == 0xFF) {
-                    arg0->_00 = command[1];
-                    arg0->_01 = 48;
-                    command += 4;
-                    arg2->_0C += 4;
-                    if (*command == 10) {
-                        s32 message = ((Unk80170D68 *)command)->_4;
-                        if (fn_80170B98(message, 18) || fn_80170B98(message, 21) || fn_80170B98(message, 24) ||
-                            fn_80170B98(message, 27) || fn_80170B98(message, 15)) {
-                            arg0->_1C = ((Unk80170D68 *)command)->_2;
-                            arg0->_20 = message;
-                            command += 8;
-                            arg2->_0C += 8;
+            case 0x14: {
+                const Unk8063F1E8 *data = (const Unk8063F1E8 *)command;
+                battlerRead = TRUE;
+                if (target->_00 == BATTLER_NONE) {
+                    target->_00 = data->battler;
+                    target->_01 = 0x30;
+                    command += sizeof(*data);
+                    state->_0C += sizeof(*data);
+                    if (*command == 0xA) {
+                        const Unk8063F1E8_07 *message = (const Unk8063F1E8_07 *)command;
+                        s32 messageId = message->messageId;
+                        if (fn_80170B98(messageId, 0x12) || fn_80170B98(messageId, 0x15) ||
+                            fn_80170B98(messageId, 0x18) || fn_80170B98(messageId, 0x1B) ||
+                            fn_80170B98(messageId, 0xF)) {
+                            target->_1C = message->textOffset;
+                            target->_20 = messageId;
+                            command += sizeof(*message);
+                            state->_0C += sizeof(*message);
                         }
                     }
-                } else if (arg0->_00 != command[1]) {
+                } else if (target->_00 != data->battler) {
                     done = 1;
-                } else if (arg1->_02 == MOVE_BRICK_BREAK || arg1->_02 == MOVE_DEFOG) {
-                    arg0->_01 = 48;
-                    command += 4;
-                    arg2->_0C += 4;
-                    if (*command == 10) {
+                } else if (action->_02 == MOVE_BRICK_BREAK || action->_02 == MOVE_DEFOG) {
+                    target->_01 = 0x30;
+                    command += sizeof(*data);
+                    state->_0C += sizeof(*data);
+                    if (*command == 0xA) {
                         memset(&entry, 0, sizeof(entry));
-                        entry._00 = arg0->_00;
-                        command = fn_80170D68(command, &entry, arg2, FALSE, FALSE);
-                        arg0->_0B = fn_80170AC0(arg2, &entry, arg0->_0B);
+                        entry._00 = target->_00;
+                        command = fn_80170D68(command, &entry, state, FALSE, FALSE);
+                        target->_0B = fn_80170AC0(state, &entry, target->_0B);
                     }
-                } else if (arg0->_34 & 0x1) {
-                    arg0->_01 = 48;
-                    command += 4;
-                    arg2->_0C += 4;
-                    arg0->_1E = ((Unk80170D68 *)command)->_2;
-                    arg0->_24 = ((Unk80170D68 *)command)->_4;
-                    command += 8;
-                    arg2->_0C += 8;
+                } else if (target->_34 & 0x1) {
+                    target->_01 = 0x30;
+                    command += sizeof(*data);
+                    state->_0C += sizeof(*data);
+                    const Unk8063F1E8_07 *message = (const Unk8063F1E8_07 *)command;
+                    target->_1E = message->textOffset;
+                    target->_24 = message->messageId;
+                    command += sizeof(*message);
+                    state->_0C += sizeof(*message);
                 } else {
-                    command += 4;
-                    arg2->_0C += 4;
+                    command += sizeof(*data);
+                    state->_0C += sizeof(*data);
                 }
                 break;
-            case 17:
-                if (arg2->_14 & 0x8) {
-                    if (arg0->_00 != command[1]) {
+            }
+            case 0x11: {
+                const Unk8063F1E8_11 *data = (const Unk8063F1E8_11 *)command;
+                if (state->_14 & 0x8) {
+                    if (target->_00 != data->battler) {
                         memset(&entry, 0, sizeof(entry));
-                        command = fn_80170D14(command, &entry, arg2);
-                        entry._04 = 136;
-                        if (*command == 10) {
-                            command = fn_80170D68(command, &entry, arg2, FALSE, FALSE);
+                        command = fn_80170D14(command, &entry, state);
+                        entry._04 = 0x88;
+                        if (*command == 0xA) {
+                            command = fn_80170D68(command, &entry, state, FALSE, FALSE);
                         }
-                        if (arg2->_14 & 0x1000) {
-                            arg0->_0B = fn_80170AC0(arg2, &entry, arg0->_0B);
+                        if (state->_14 & 0x1000) {
+                            target->_0B = fn_80170AC0(state, &entry, target->_0B);
                         } else {
-                            arg0->_18[arg0->_08] = fn_80170AC0(arg2, &entry, arg0->_18[arg0->_08]);
+                            target->_18[target->_08] = fn_80170AC0(state, &entry, target->_18[target->_08]);
                         }
                     } else {
-                        const Unk80170CC4 *data = (const Unk80170CC4 *)command;
-                        arg0->_0C[arg0->_08 - 1] = data->_2 < data->_6 ? 0 : (u16)(data->_2 - data->_6);
-                        u16 *previous = arg0->_08 > 1 ? &arg0->_0C[arg0->_08 - 2] : &arg0->_04;
-                        if (*previous == 0) {
-                            *previous = data->_2;
-                            arg0->_06 = data->_4;
+                        u16 hp;
+                        if (data->curHP < data->damage) {
+                            hp = 0;
+                        } else {
+                            hp = data->curHP - data->damage;
                         }
-                        command += 8;
-                        arg2->_14 |= 0x800;
-                        arg2->_0C += 8;
+                        target->_0C[target->_08 - 1] = hp;
+                        u16 *previousHP = target->_08 > 1 ? &target->_0C[target->_08 - 2] : &target->_04;
+                        if (*previousHP == 0) {
+                            *previousHP = data->curHP;
+                            target->_06 = data->maxHP;
+                        }
+                        state->_14 |= 0x800;
+                        command += sizeof(*data);
+                        state->_0C += sizeof(*data);
                     }
-                } else if (arg1->_02 == MOVE_PAIN_SPLIT) {
-                    arg0->_00 = command[1];
-                    command = fn_80170DF8(command, arg0, arg2, 0);
-                    arg2->_14 |= 0x800;
-                    if (arg2->_14 & 0x40) {
-                        arg2->_14 &= ~0x40;
+                } else if (action->_02 == MOVE_PAIN_SPLIT) {
+                    target->_00 = data->battler;
+                    command = fn_80170DF8(command, target, state, 0);
+                    state->_14 |= 0x800;
+                    if (state->_14 & 0x40) {
+                        state->_14 &= ~0x40;
                     } else {
-                        arg2->_14 |= 0x40;
-                        if (*command == 17 || *command == 18) {
+                        state->_14 |= 0x40;
+                        if (*command == 0x11 || *command == 0x12) {
                             done = 1;
                         }
                     }
                 } else {
-                    if (arg0->_00 == 0xFF) {
-                        arg0->_00 = command[1];
+                    if (target->_00 == BATTLER_NONE) {
+                        target->_00 = data->battler;
                     }
-                    if (arg0->_00 == command[1] && !(arg2->_14 & 0x800)) {
-                        command = fn_80170DF8(command, arg0, arg2, 0);
-                        arg2->_14 |= 0x800;
-                    } else if (arg2->_1C == command[1]) {
+                    if (target->_00 == data->battler && !(state->_14 & 0x800)) {
+                        command = fn_80170DF8(command, target, state, 0);
+                        state->_14 |= 0x800;
+                    } else if (state->_1C == data->battler) {
                         memset(&entry, 0, sizeof(entry));
-                        entry._04 = 136;
-                        command = fn_80170D14(command, &entry, arg2);
-                        command = fn_80170D68(command, &entry, arg2, FALSE, FALSE);
-                        addTargetEntry(arg0, arg2, &entry);
-                    } else if (arg2->_14 & 0x10) {
+                        entry._04 = 0x88;
+                        command = fn_80170D14(command, &entry, state);
+                        command = fn_80170D68(command, &entry, state, FALSE, FALSE);
+                        if ((state->_14 & 0x2008) && !(state->_14 & 0x1000)) {
+                            target->_18[target->_08] = fn_80170AC0(state, &entry, target->_18[target->_08]);
+                        } else {
+                            target->_0B = fn_80170AC0(state, &entry, target->_0B);
+                        }
+                    } else if (state->_14 & 0x10) {
                         done = 1;
                     } else {
                         memset(&entry, 0, sizeof(entry));
-                        entry._04 = 136;
-                        command = fn_80170D14(command, &entry, arg2);
-                        arg0->_0B = fn_80170AC0(arg2, &entry, arg0->_0B);
+                        entry._04 = 0x88;
+                        command = fn_80170D14(command, &entry, state);
+                        target->_0B = fn_80170AC0(state, &entry, target->_0B);
                     }
                 }
                 break;
-            case 18:
-                if (arg2->_14 & 0x80) {
-                    command = fn_80170E98(command, arg0, arg2);
-                    if (arg1->_02 == MOVE_PAIN_SPLIT) {
-                        if (arg2->_14 & 0x40) {
-                            arg2->_14 &= ~0x40;
+            }
+            case 0x12:
+                if (state->_14 & 0x80) {
+                    command = fn_80170E98(command, target, state);
+                    if (action->_02 == MOVE_PAIN_SPLIT) {
+                        if (state->_14 & 0x40) {
+                            state->_14 &= ~0x40;
                         } else {
-                            arg2->_14 |= 0x40;
-                            if (*command == 17 || *command == 18) {
+                            state->_14 |= 0x40;
+                            if (*command == 0x11 || *command == 0x12) {
                                 done = 1;
                             }
                             break;
                         }
                     }
                     memset(&entry, 0, sizeof(entry));
-                    entry._00 = arg0->_00;
-                    command = fn_80170D68(command, &entry, arg2, FALSE, FALSE);
-                    arg0->_0B = fn_80170AC0(arg2, &entry, arg0->_0B);
+                    entry._00 = target->_00;
+                    command = fn_80170D68(command, &entry, state, FALSE, FALSE);
+                    target->_0B = fn_80170AC0(state, &entry, target->_0B);
                 } else {
                     memset(&entry, 0, sizeof(entry));
-                    command = fn_80170CC4(command, &entry, arg2);
-                    entry._04 = 14;
-                    command = fn_80170D68(command, &entry, arg2, FALSE, FALSE);
-                    addTargetEntry(arg0, arg2, &entry);
+                    command = fn_80170CC4(command, &entry, state);
+                    entry._04 = 0xE;
+                    command = fn_80170D68(command, &entry, state, FALSE, FALSE);
+                    if ((state->_14 & 0x2008) && !(state->_14 & 0x1000)) {
+                        target->_18[target->_08] = fn_80170AC0(state, &entry, target->_18[target->_08]);
+                    } else {
+                        target->_0B = fn_80170AC0(state, &entry, target->_0B);
+                    }
                 }
                 break;
-            case 10: {
-                s32 message = ((Unk80170D68 *)command)->_4;
-                u8 kind = 0;
-                if (message == 780) {
-                    kind = 1;
-                } else if (message == 779) {
-                    kind = 3;
-                } else if (message == 774) {
-                    kind = 2;
-                } else if (message == 775) {
-                    kind = 4;
+            case 0xA: {
+                const Unk8063F1E8_07 *data = (const Unk8063F1E8_07 *)command;
+                s32 messageId = data->messageId;
+                u8 effectiveness = 0;
+                if (messageId == 0x30C) {
+                    effectiveness = 1;
+                } else if (messageId == 0x30B) {
+                    effectiveness = 3;
+                } else if (messageId == 0x306) {
+                    effectiveness = 2;
+                } else if (messageId == 0x307) {
+                    effectiveness = 4;
                 }
-                if (kind != 0) {
-                    if (kind == 2 && (arg2->_14 & 0x2008) && !(arg2->_14 & 0x1000)) {
-                        arg0->_14[arg0->_08] = kind;
-                    } else if (arg0->_09 == 0) {
-                        arg0->_09 = kind;
+                if (effectiveness != 0) {
+                    if (effectiveness == 2 && (state->_14 & 0x2008) && !(state->_14 & 0x1000)) {
+                        target->_14[target->_08] = effectiveness;
+                    } else if (target->_09 == 0) {
+                        target->_09 = effectiveness;
                     } else {
-                        arg0->_0A = kind;
+                        target->_0A = effectiveness;
                     }
-                    command += 8;
-                    arg2->_0C += 8;
-                } else if (fn_80170B98(message, 481)) {
+                    command += sizeof(*data);
+                    state->_0C += sizeof(*data);
+                } else if (fn_80170B98(messageId, 0x1E1)) {
                     done = 1;
-                } else if (message == 799 || message == 807 || message == 810) {
+                } else if (messageId == 0x31F || messageId == 0x327 || messageId == 0x32A) {
                     memset(&entry, 0, sizeof(entry));
-                    command = fn_80170D68(command, &entry, arg2, FALSE, FALSE);
-                    entry._00 = 0xFF;
-                    arg0->_0B = fn_80170AC0(arg2, &entry, arg0->_0B);
-                } else if (fn_80170B98(message, 354) || fn_80170B98(message, 1051)) {
+                    command = fn_80170D68(command, &entry, state, FALSE, FALSE);
+                    entry._00 = BATTLER_NONE;
+                    target->_0B = fn_80170AC0(state, &entry, target->_0B);
+                } else if (fn_80170B98(messageId, 0x162) || fn_80170B98(messageId, 0x41B)) {
                     memset(&entry, 0, sizeof(entry));
-                    if (arg0->_00 == 0xFF) {
-                        arg0->_00 = command[1];
+                    if (target->_00 == BATTLER_NONE) {
+                        target->_00 = data->battler;
                     }
-                    command = fn_80170D68(command, &entry, arg2, FALSE, TRUE);
-                    addTargetEntry(arg0, arg2, &entry);
-                } else if (fn_80170B98(message, 574)) {
-                    if (arg0->_34 & 0x1) {
+                    command = fn_80170D68(command, &entry, state, FALSE, TRUE);
+                    if ((state->_14 & 0x2008) && !(state->_14 & 0x1000)) {
+                        target->_18[target->_08] = fn_80170AC0(state, &entry, target->_18[target->_08]);
+                    } else {
+                        target->_0B = fn_80170AC0(state, &entry, target->_0B);
+                    }
+                } else if (fn_80170B98(messageId, 0x23E)) {
+                    if (target->_34 & 0x1) {
                         done = 1;
                     } else {
-                        Unk8000EC58 text;
-                        memset(&text, 0, sizeof(text));
-                        text._00 = arg1->_05;
-                        text._02 = 2;
-                        text._04 = 0;
-                        command = fn_80170D68(command, &text, arg2, FALSE, FALSE);
-                        arg0->_0B = fn_80170AC0(arg2, &text, arg0->_0B);
+                        Unk8000EC58 messageEntry;
+                        memset(&messageEntry, 0, sizeof(messageEntry));
+                        messageEntry._00 = action->_05;
+                        messageEntry._02 = 2;
+                        messageEntry._04 = 0;
+                        command = fn_80170D68(command, &messageEntry, state, FALSE, FALSE);
+                        target->_0B = fn_80170AC0(state, &messageEntry, target->_0B);
                     }
-                } else if (fn_80170B98(message, 114) || fn_80170B98(message, 302)) {
+                } else if (fn_80170B98(messageId, 0x72) || fn_80170B98(messageId, 0x12E)) {
                     memset(&entry, 0, sizeof(entry));
-                    command = fn_80170D68(command, &entry, arg2, FALSE, FALSE);
-                    entry._00 = arg0->_00;
-                    if (fn_80170B98(message, 114)) {
-                        entry._04 = 139;
+                    command = fn_80170D68(command, &entry, state, FALSE, FALSE);
+                    entry._00 = target->_00;
+                    if (fn_80170B98(messageId, 0x72)) {
+                        entry._04 = 0x8B;
                     } else {
-                        entry._04 = 138;
+                        entry._04 = 0x8A;
                     }
-                    addTargetEntry(arg0, arg2, &entry);
-                } else if (fn_80170B98(message, 391)) {
+                    if ((state->_14 & 0x2008) && !(state->_14 & 0x1000)) {
+                        target->_18[target->_08] = fn_80170AC0(state, &entry, target->_18[target->_08]);
+                    } else {
+                        target->_0B = fn_80170AC0(state, &entry, target->_0B);
+                    }
+                } else if (fn_80170B98(messageId, 0x187)) {
                     memset(&entry, 0, sizeof(entry));
-                    command = fn_80170D68(command, &entry, arg2, FALSE, FALSE);
-                    command = fn_80170D14(command, &entry, arg2);
-                    entry._04 = 136;
-                    arg0->_0B = fn_80170AC0(arg2, &entry, arg0->_0B);
-                } else if (fn_80170958(arg1->_02) && fn_80170B98(message, 1054)) {
+                    command = fn_80170D68(command, &entry, state, FALSE, FALSE);
+                    command = fn_80170D14(command, &entry, state);
+                    entry._04 = 0x88;
+                    target->_0B = fn_80170AC0(state, &entry, target->_0B);
+                } else if (fn_80170958(action->_02) && fn_80170B98(messageId, 0x41E)) {
                     memset(&entry, 0, sizeof(entry));
-                    entry._00 = arg1->_05;
+                    entry._00 = action->_05;
                     entry._02 = 2;
                     entry._04 = 0;
-                    command = fn_80170D68(command, &entry, arg2, FALSE, FALSE);
-                    addTargetEntry(arg0, arg2, &entry);
+                    command = fn_80170D68(command, &entry, state, FALSE, FALSE);
+                    if ((state->_14 & 0x2008) && !(state->_14 & 0x1000)) {
+                        target->_18[target->_08] = fn_80170AC0(state, &entry, target->_18[target->_08]);
+                    } else {
+                        target->_0B = fn_80170AC0(state, &entry, target->_0B);
+                    }
                 } else {
                     memset(&entry, 0, sizeof(entry));
                     entry._02 = 3;
                     entry._04 = 0;
-                    command = fn_80170D68(command, &entry, arg2, FALSE, TRUE);
-                    addTargetEntry(arg0, arg2, &entry);
+                    command = fn_80170D68(command, &entry, state, FALSE, TRUE);
+                    if ((state->_14 & 0x2008) && !(state->_14 & 0x1000)) {
+                        target->_18[target->_08] = fn_80170AC0(state, &entry, target->_18[target->_08]);
+                    } else {
+                        target->_0B = fn_80170AC0(state, &entry, target->_0B);
+                    }
                 }
                 break;
             }
-            case 26:
+            case 0x1A:
                 done = 1;
-                command += 4;
-                arg2->_0C += 4;
+                command += sizeof(Unk8063F1E8);
+                state->_0C += sizeof(Unk8063F1E8);
                 break;
-            case 14:
-                if ((arg2->_14 & 0x10) && (arg2->_14 & 0x80) && arg0->_00 == 0xFF) {
-                    arg0->_00 = command[1];
+            case 0xE: {
+                const Unk8063F1E8_0E *data = (const Unk8063F1E8_0E *)command;
+                if ((state->_14 & 0x10) && (state->_14 & 0x80) && target->_00 == BATTLER_NONE) {
+                    target->_00 = data->battler;
                 }
-                switch (command[2]) {
-                    case 10:
-                        if (!(arg2->_14 & 0x800) && !(arg2->_14 & 0x80) && (!(arg2->_14 & 0x10) || !hasTarget)) {
-                            arg0->_36 = fn_801747A8(arg1, arg2, arg0->_36, NULL);
-                        } else if ((arg2->_14 & 0x2008) && !(arg2->_14 & 0x1000)) {
-                            arg0->_18[arg0->_08] = fn_801747A8(arg1, arg2, arg0->_18[arg0->_08], NULL);
+                switch (data->effect) {
+                    case 0xA:
+                        if (!(state->_14 & 0x800) && !(state->_14 & 0x80) && (!(state->_14 & 0x10) || !battlerRead)) {
+                            target->_36 = fn_801747A8(action, state, target->_36, NULL);
+                        } else if ((state->_14 & 0x2008) && !(state->_14 & 0x1000)) {
+                            target->_18[target->_08] = fn_801747A8(action, state, target->_18[target->_08], NULL);
                         } else {
-                            arg0->_0B = fn_801747A8(arg1, arg2, arg0->_0B, NULL);
+                            target->_0B = fn_801747A8(action, state, target->_0B, NULL);
                         }
-                        command = arg2->_00 + arg2->_0C;
+                        command = state->_00 + state->_0C;
                         break;
-                    case 12:
-                    case 13: {
+                    case 0xC:
+                    case 0xD: {
                         memset(&entry, 0, sizeof(entry));
-                        entry._00 = command[1];
+                        entry._00 = data->battler;
                         entry._04 = fn_80170C38(command);
                         entry._02 = 2;
-                        arg2->_0C += 8;
-                        s32 message = ((Unk80170D68 *)(command + 8))->_4;
-                        if (fn_80170B98(message, 449) || fn_80170B98(message, 1093)) {
-                            entry._04 = 102;
+                        command += sizeof(*data);
+                        state->_0C += sizeof(*data);
+                        s32 messageId = ((const Unk8063F1E8_07 *)command)->messageId;
+                        if (fn_80170B98(messageId, 0x1C1) || fn_80170B98(messageId, 0x445)) {
+                            entry._04 = 0x66;
                         }
-                        command = fn_80170D68(command + 8, &entry, arg2, FALSE, FALSE);
-                        addTargetEntry(arg0, arg2, &entry);
-                        while (*command == 10) {
-                            if (!fn_80170BF0(((Unk80170D68 *)command)->_4)) {
+                        command = fn_80170D68(command, &entry, state, FALSE, FALSE);
+                        if ((state->_14 & 0x2008) && !(state->_14 & 0x1000)) {
+                            target->_18[target->_08] = fn_80170AC0(state, &entry, target->_18[target->_08]);
+                        } else {
+                            target->_0B = fn_80170AC0(state, &entry, target->_0B);
+                        }
+                        while (*command == 0xA) {
+                            if (!fn_80170BF0(((const Unk8063F1E8_07 *)command)->messageId)) {
                                 break;
                             }
                             entry._04 = 0;
-                            command = fn_80170D68(command, &entry, arg2, FALSE, FALSE);
-                            addTargetEntry(arg0, arg2, &entry);
+                            command = fn_80170D68(command, &entry, state, FALSE, FALSE);
+                            if ((state->_14 & 0x2008) && !(state->_14 & 0x1000)) {
+                                target->_18[target->_08] = fn_80170AC0(state, &entry, target->_18[target->_08]);
+                            } else {
+                                target->_0B = fn_80170AC0(state, &entry, target->_0B);
+                            }
                         }
                         break;
                     }
-                    case 29:
-                        if ((arg2->_14 & 0x2008) && !(arg2->_14 & 0x1000)) {
-                            arg0->_18[arg0->_08] = fn_80174688(arg1, arg2, arg0->_18[arg0->_08], NULL);
+                    case 0x1D:
+                        if ((state->_14 & 0x2008) && !(state->_14 & 0x1000)) {
+                            target->_18[target->_08] = fn_80174688(action, state, target->_18[target->_08], NULL);
                         } else {
-                            arg0->_0B = fn_80174688(arg1, arg2, arg0->_0B, NULL);
+                            target->_0B = fn_80174688(action, state, target->_0B, NULL);
                         }
-                        command = arg2->_00 + arg2->_0C;
+                        command = state->_00 + state->_0C;
                         break;
                     case 1:
                     case 2:
@@ -1369,236 +1390,256 @@ BOOL fn_801727B0(Unk8002267C *arg0, Unk80035CB0Sub *arg1, Unk80170EE8 *arg2) {
                     case 6:
                     case 7:
                         memset(&entry, 0, sizeof(entry));
-                        entry._04 = command[2];
-                        entry._00 = command[1];
+                        entry._04 = data->effect;
+                        entry._00 = data->battler;
                         entry._02 = 2;
-                        arg2->_0C += 8;
-                        command = fn_80170D68(command + 8, &entry, arg2, FALSE, FALSE);
-                        addTargetEntry(arg0, arg2, &entry);
-                        break;
-                    case 26:
-                        memset(&entry, 0, sizeof(entry));
-                        entry._04 = 26;
-                        entry._00 = command[1];
-                        entry._02 = 2;
-                        arg2->_0C += 16;
-                        command = fn_80170D68(command + 16, &entry, arg2, FALSE, FALSE);
-                        addTargetEntry(arg0, arg2, &entry);
-                        break;
-                    case 14:
-                        command += 8;
-                        arg2->_0C += 8;
-                        break;
-                    case 18:
-                    case 19:
-                    case 20:
-                    case 21:
-                    case 22:
-                        memset(&entry, 0, sizeof(entry));
-                        entry._04 = command[2];
-                        entry._00 = 0xFF;
-                        command += 8;
-                        arg2->_0C += 8;
-                        if (*command == 10) {
-                            command = fn_80170D68(command, &entry, arg2, FALSE, FALSE);
+                        state->_0C += sizeof(*data);
+                        command = fn_80170D68(command + sizeof(*data), &entry, state, FALSE, FALSE);
+                        if ((state->_14 & 0x2008) && !(state->_14 & 0x1000)) {
+                            target->_18[target->_08] = fn_80170AC0(state, &entry, target->_18[target->_08]);
+                        } else {
+                            target->_0B = fn_80170AC0(state, &entry, target->_0B);
                         }
-                        arg0->_0B = fn_80170AC0(arg2, &entry, arg0->_0B);
                         break;
-                    case 15:
-                    case 16:
-                        command += 8;
-                        arg2->_0C += 8;
+                    case 0x1A:
+                        memset(&entry, 0, sizeof(entry));
+                        entry._04 = 0x1A;
+                        entry._00 = data->battler;
+                        entry._02 = 2;
+                        // Skips the command after this one too
+                        state->_0C += 2 * sizeof(*data);
+                        command = fn_80170D68(command + 2 * sizeof(*data), &entry, state, FALSE, FALSE);
+                        if ((state->_14 & 0x2008) && !(state->_14 & 0x1000)) {
+                            target->_18[target->_08] = fn_80170AC0(state, &entry, target->_18[target->_08]);
+                        } else {
+                            target->_0B = fn_80170AC0(state, &entry, target->_0B);
+                        }
+                        break;
+                    case 0xE:
+                        command += sizeof(*data);
+                        state->_0C += sizeof(*data);
+                        break;
+                    case 0x12:
+                    case 0x13:
+                    case 0x14:
+                    case 0x15:
+                    case 0x16:
+                        memset(&entry, 0, sizeof(entry));
+                        entry._04 = data->effect;
+                        entry._00 = BATTLER_NONE;
+                        command += sizeof(*data);
+                        state->_0C += sizeof(*data);
+                        if (*command == 0xA) {
+                            command = fn_80170D68(command, &entry, state, FALSE, FALSE);
+                        }
+                        target->_0B = fn_80170AC0(state, &entry, target->_0B);
+                        break;
+                    case 0xF:
+                    case 0x10:
+                        command += sizeof(*data);
+                        state->_0C += sizeof(*data);
                         break;
                     default:
-                        command += 8;
-                        arg2->_0C += 8;
+                        command += sizeof(*data);
+                        state->_0C += sizeof(*data);
                         break;
                 }
                 break;
-            case 22:
+            }
+            case 0x16: {
+                const Unk8063F1E8_16 *data = (const Unk8063F1E8_16 *)command;
                 memset(&entry, 0, sizeof(entry));
-                entry._04 = 142;
-                entry._00 = command[1];
+                entry._04 = 0x8E;
+                entry._00 = data->battler;
                 entry._02 = 2;
-                entry._03 = command[2];
-                arg2->_0C += 4;
-                command = fn_80170D68(command + 4, &entry, arg2, FALSE, FALSE);
-                addTargetEntry(arg0, arg2, &entry);
-                break;
-            case 15:
-                memset(&entry, 0, sizeof(entry));
-                entry._00 = command[1];
-                entry._04 = 100;
-                entry._02 = 2;
-                command += 4;
-                arg2->_0C += 4;
-                entry._06 = ((Unk80170D68 *)command)->_2;
-                entry._0c[0] = ((Unk80170D68 *)command)->_4;
-                command += 8;
-                arg2->_0C += 8;
-                arg0->_0B = fn_80170AC0(arg2, &entry, arg0->_0B);
-                break;
-            case 12:
-                if (command[1] != 0) {
-                    if (command[1] == 1) {
-                        arg2->_14 |= 0x1000;
-                    }
-                    done = 1;
-                    command += 8;
-                    arg2->_0C += 8;
-                } else if ((arg0->_34 & 0x1) || arg1->_02 == MOVE_U_TURN || (arg2->_14 & 0x40000)) {
-                    command += 8;
-                    arg2->_0C += 8;
-                } else if (arg2->_18 == MOVE_THIEF || arg2->_18 == MOVE_COVET) {
-                    arg2->_0C += 8;
-                    memset(&entry, 0, sizeof(entry));
-                    command = fn_80170D68(command + 8, &entry, arg2, FALSE, FALSE);
-                    entry._00 = arg1->_05;
-                    entry._02 = 0;
-                    entry._04 = 10;
-                    arg0->_0B = fn_80170AC0(arg2, &entry, arg0->_0B);
+                entry._03 = data->form;
+                state->_0C += sizeof(*data);
+                command = fn_80170D68(command + sizeof(*data), &entry, state, FALSE, FALSE);
+                if ((state->_14 & 0x2008) && !(state->_14 & 0x1000)) {
+                    target->_18[target->_08] = fn_80170AC0(state, &entry, target->_18[target->_08]);
                 } else {
-                    command += 8;
-                    arg2->_0C += 8;
+                    target->_0B = fn_80170AC0(state, &entry, target->_0B);
                 }
                 break;
-            case 6:
-                arg2->_10 |= 0x2;
-                done = 2;
+            }
+            case 0xF: {
+                memset(&entry, 0, sizeof(entry));
+                entry._00 = ((const Unk8063F1E8 *)command)->battler;
+                entry._04 = 0x64;
+                entry._02 = 2;
+                command += sizeof(Unk8063F1E8);
+                state->_0C += sizeof(Unk8063F1E8);
+                const Unk8063F1E8_07 *message = (const Unk8063F1E8_07 *)command;
+                entry._06 = message->textOffset;
+                entry._0c[0] = message->messageId;
+                command += sizeof(*message);
+                state->_0C += sizeof(*message);
+                target->_0B = fn_80170AC0(state, &entry, target->_0B);
                 break;
-            case 23:
-                arg2->_10 |= 0x20;
+            }
+            case 0xC: {
+                const Unk8063F1E8_0C *data = (const Unk8063F1E8_0C *)command;
+                if (data->_01 != 0) {
+                    if (data->_01 == 1) {
+                        state->_14 |= 0x1000;
+                    }
+                    done = 1;
+                    command += sizeof(*data);
+                    state->_0C += sizeof(*data);
+                } else if ((target->_34 & 0x1) || action->_02 == MOVE_U_TURN || (state->_14 & 0x40000)) {
+                    command += sizeof(*data);
+                    state->_0C += sizeof(*data);
+                } else if (state->_18 == MOVE_THIEF || state->_18 == MOVE_COVET) {
+                    state->_0C += sizeof(*data);
+                    memset(&entry, 0, sizeof(entry));
+                    command = fn_80170D68(command + sizeof(*data), &entry, state, FALSE, FALSE);
+                    entry._00 = action->_05;
+                    entry._02 = 0;
+                    entry._04 = 0xA;
+                    target->_0B = fn_80170AC0(state, &entry, target->_0B);
+                } else {
+                    command += sizeof(*data);
+                    state->_0C += sizeof(*data);
+                }
+                break;
+            }
+            case 6:
                 done = 2;
+                state->_10 |= 0x2;
+                break;
+            case 0x17:
+                done = 2;
+                state->_10 |= 0x20;
                 break;
         }
     }
-    arg2->_14 &= ~0x800;
+    state->_14 &= ~0x800;
     return done - 1;
 }
 
-// TODO Name: reads messages and animations of the end of a turn
-void fn_80173ACC(Unk80035CB0Sub *arg0, Unk80170EE8 *arg1) {
+// TODO Name: reads the messages about an attacker that does not use its move
+void fn_80173ACC(Unk80035CB0Sub *action, Unk80170EE8 *state) {
+    u8 *command = state->_00 + state->_0C;
     BOOL done = FALSE;
-    u8 *command = arg1->_00 + arg1->_0C;
     while (!done) {
         Unk8000EC58 entry;
         memset(&entry, 0, sizeof(entry));
         entry._02 = 2;
-        entry._00 = arg1->_1C;
+        entry._00 = state->_1C;
         entry._04 = 0;
-        if (*command == 4 || *command != 10) {
+        if (*command == 4 || *command != 0xA) {
             break;
         }
-        s32 message = ((Unk80170D68 *)command)->_4;
-        command = fn_80170D68(command, &entry, arg1, FALSE, FALSE);
-        if (*command == 14) {
-            u8 kind = ((Unk80170C38 *)command)->_2;
-            switch (kind) {
+        s32 messageId = ((const Unk8063F1E8_07 *)command)->messageId;
+        command = fn_80170D68(command, &entry, state, FALSE, FALSE);
+        if (*command == 0xE) {
+            const Unk8063F1E8_0E *data = (const Unk8063F1E8_0E *)command;
+            switch (data->effect) {
                 case 7:
                     entry._04 = 7;
-                    command += 8;
-                    arg1->_0C += 8;
-                    arg0->_24 = fn_80170AC0(arg1, &entry, arg0->_24);
-                    if (*command == 10 && ((Unk80170D68 *)command)->_4 == 172) {
-                        entry._00 = arg1->_1C;
+                    command += sizeof(*data);
+                    state->_0C += sizeof(*data);
+                    action->_24 = fn_80170AC0(state, &entry, action->_24);
+                    if (*command == 0xA && ((const Unk8063F1E8_07 *)command)->messageId == 0xAC) {
+                        entry._00 = state->_1C;
                         entry._04 = 0;
-                        command = fn_80170D68(command, &entry, arg1, FALSE, FALSE);
-                        arg0->_24 = fn_80170AC0(arg1, &entry, arg0->_24);
+                        command = fn_80170D68(command, &entry, state, FALSE, FALSE);
+                        action->_24 = fn_80170AC0(state, &entry, action->_24);
                         done = TRUE;
                     }
                     break;
                 case 6:
                     entry._04 = 6;
-                    command += 8;
-                    arg1->_0C += 8;
-                    arg0->_24 = fn_80170AC0(arg1, &entry, arg0->_24);
-                    if (*command == 10 && ((Unk80170D68 *)command)->_4 == 797) {
-                        command = fn_80170D68(command, &entry, arg1, FALSE, FALSE);
-                        command = fn_80170D14(command, &entry, arg1);
-                        entry._04 = 136;
+                    command += sizeof(*data);
+                    state->_0C += sizeof(*data);
+                    action->_24 = fn_80170AC0(state, &entry, action->_24);
+                    if (*command == 0xA && ((const Unk8063F1E8_07 *)command)->messageId == 0x31D) {
+                        command = fn_80170D68(command, &entry, state, FALSE, FALSE);
+                        command = fn_80170D14(command, &entry, state);
+                        entry._04 = 0x88;
                         entry._02 = 3;
-                        arg0->_24 = fn_80170AC0(arg1, &entry, arg0->_24);
-                        fn_80174640(arg0, arg1, 0, NULL);
-                        command = arg1->_00 + arg1->_0C;
-                        if (*command == 15) {
-                            command = fn_80170DB8(command, &entry, arg1);
-                            arg0->_24 = fn_80170AC0(arg1, &entry, arg0->_24);
+                        action->_24 = fn_80170AC0(state, &entry, action->_24);
+                        fn_80174640(action, state, 0, NULL);
+                        command = state->_00 + state->_0C;
+                        if (*command == 0xF) {
+                            command = fn_80170DB8(command, &entry, state);
+                            action->_24 = fn_80170AC0(state, &entry, action->_24);
                         }
                         done = TRUE;
                     }
                     break;
-                case 12:
-                    arg0->_24 = fn_80170AC0(arg1, &entry, arg0->_24);
+                case 0xC:
+                    action->_24 = fn_80170AC0(state, &entry, action->_24);
                     done = TRUE;
                     break;
                 default:
-                    entry._04 = kind;
-                    command += 8;
-                    arg1->_0C += 8;
-                    arg0->_24 = fn_80170AC0(arg1, &entry, arg0->_24);
+                    entry._04 = data->effect;
+                    command += sizeof(*data);
+                    state->_0C += sizeof(*data);
+                    action->_24 = fn_80170AC0(state, &entry, action->_24);
                     break;
             }
         } else {
-            if (fn_80170B98(message, 302) || fn_80170B98(message, 305)) {
-                entry._04 = 138;
-            } else if (fn_80170B98(message, 114)) {
-                entry._04 = 139;
+            if (fn_80170B98(messageId, 0x12E) || fn_80170B98(messageId, 0x131)) {
+                entry._04 = 0x8A;
+            } else if (fn_80170B98(messageId, 0x72)) {
+                entry._04 = 0x8B;
             }
-            arg0->_24 = fn_80170AC0(arg1, &entry, arg0->_24);
+            action->_24 = fn_80170AC0(state, &entry, action->_24);
         }
-        if (message == 832 || message == 360 || message == 181 || message == 609 || message == 613 || message == 616 ||
-            message == 1001 || message == 1057 || message == 130 || message == 172 || message == 111) {
+        if (messageId == 0x340 || messageId == 0x168 || messageId == 0xB5 || messageId == 0x261 || messageId == 0x265 ||
+            messageId == 0x268 || messageId == 0x3E9 || messageId == 0x421 || messageId == 0x82 || messageId == 0xAC ||
+            messageId == 0x6F) {
             done = TRUE;
         }
     }
 }
 
-// TODO Name: reads the messages before a move
-void fn_80173E24(Unk80035CB0Sub *arg0, Unk80170EE8 *arg1) {
+// TODO Name: reads the messages about an attacker before it uses its move
+void fn_80173E24(Unk80035CB0Sub *action, Unk80170EE8 *state) {
     u8 *command;
-    s32 message;
-    s32 kind;
     do {
         Unk8000EC58 entry;
         memset(&entry, 0, sizeof(entry));
         entry._02 = 2;
-        command = arg1->_00 + arg1->_0C;
-        message = ((Unk80170D68 *)command)->_4;
-        command = fn_80170D68(command, &entry, arg1, FALSE, FALSE);
-        entry._00 = arg1->_1C;
-        if (fn_80170B98(message, 302)) {
+        command = state->_00 + state->_0C;
+        s32 messageId = ((const Unk8063F1E8_07 *)command)->messageId;
+        command = fn_80170D68(command, &entry, state, FALSE, FALSE);
+        entry._00 = state->_1C;
+        s32 kind; // The original does not set it for the other messages
+        if (fn_80170B98(messageId, 0x12E)) {
             kind = 1;
-        } else if (fn_80170B98(message, 114)) {
+        } else if (fn_80170B98(messageId, 0x72)) {
             kind = 2;
-        } else if (fn_80170B98(message, 117)) {
+        } else if (fn_80170B98(messageId, 0x75)) {
             kind = 3;
-        } else if (fn_80170B98(message, 165)) {
+        } else if (fn_80170B98(messageId, 0xA5)) {
             kind = 4;
-        } else if (fn_80170B98(message, 150)) {
+        } else if (fn_80170B98(messageId, 0x96)) {
             kind = 5;
-        } else if (fn_80170B98(message, 153)) {
+        } else if (fn_80170B98(messageId, 0x99)) {
             kind = 6;
-        } else if (fn_80170B98(message, 332)) {
+        } else if (fn_80170B98(messageId, 0x14C)) {
             kind = 7;
-        } else if (fn_80170B98(message, 335)) {
+        } else if (fn_80170B98(messageId, 0x14F)) {
             kind = 8;
-        } else if (fn_80170B98(message, 305)) {
+        } else if (fn_80170B98(messageId, 0x131)) {
             kind = 9;
         }
         switch (kind) {
             case 1:
-            case 9: entry._04 = 138; break;
+            case 9: entry._04 = 0x8A; break;
             case 2:
-            case 3: entry._04 = 139; break;
+            case 3: entry._04 = 0x8B; break;
             case 4:
                 entry._04 = 7;
-                command += 8;
-                arg1->_0C += 8;
+                command += sizeof(Unk8063F1E8_0E);
+                state->_0C += sizeof(Unk8063F1E8_0E);
                 break;
             case 5:
                 entry._04 = 6;
-                command += 8;
-                arg1->_0C += 8;
+                command += sizeof(Unk8063F1E8_0E);
+                state->_0C += sizeof(Unk8063F1E8_0E);
                 break;
             case 6:
             case 7:
@@ -1606,1072 +1647,1139 @@ void fn_80173E24(Unk80035CB0Sub *arg0, Unk80170EE8 *arg1) {
                 if (kind == 6) {
                     entry._04 = 0;
                 } else {
-                    entry._04 = 148;
+                    entry._04 = 0x94;
                 }
                 if (kind == 7) {
-                    arg0->_04 = 1;
+                    action->_04 = 0x1;
                 }
                 if (kind == 8) {
-                    if (*command == 10) {
-                        arg0->_18 = ((Unk80170D68 *)command)->_2;
-                        arg0->_1C = message;
-                        command += 8;
-                        arg1->_0C += 8;
-                        arg0->_04 = 3;
+                    if (*command == 0xA) {
+                        action->_18 = ((const Unk8063F1E8_07 *)command)->textOffset;
+                        action->_1C = messageId;
+                        command += sizeof(Unk8063F1E8_07);
+                        state->_0C += sizeof(Unk8063F1E8_07);
+                        action->_04 = 0x3;
                         entry._04 = 0;
-                        arg0->_02 = 0x1002;
-                        arg1->_14 |= 0x200;
+                        action->_02 = 0x1002;
+                        state->_14 |= 0x200;
                     } else {
-                        arg0->_04 = 2;
+                        action->_04 = 0x2;
                     }
                 }
                 break;
         }
-        if (arg0->_26 == 0xFF) {
-            arg0->_26 = fn_801709B4(arg1, &entry, FALSE);
+        if (action->_26 == ENTRY_NONE) {
+            action->_26 = fn_801709B4(state, &entry, FALSE);
         } else {
-            fn_801709B4(arg1, &entry, TRUE);
+            fn_801709B4(state, &entry, TRUE);
         }
-    } while (*command == 10);
+    } while (*command == 0xA);
 }
 
-// TODO Name: reads messages and animations into the list that starts at the entry arg2. Returns the start of the list.
-u8 fn_801740E0(Unk80035CB0Sub *arg0, Unk80170EE8 *arg1, u8 arg2) {
+// TODO Name: adds the effects and messages of the next commands to the list that starts at index. Returns the index of
+// the first entry of the list.
+u8 fn_801740E0(Unk80035CB0Sub *action, Unk80170EE8 *state, u8 index) {
+    // Whether the entry already has an effect, whose message comes next
+    s32 effectRead = 0;
+    s32 done = 0;
     Unk8000EC58 entry;
-    BOOL hasAnimation = FALSE;
-    s32 state = 0;
     memset(&entry, 0, sizeof(entry));
     entry._02 = 2;
-    u8 *command = arg1->_00 + arg1->_0C;
-    if (*command == 10) {
-        s32 message = ((Unk80170D68 *)command)->_4;
-        if (fn_80170B98(message, 1006) || fn_80170B98(message, 1005)) {
-            BOOL done = FALSE;
-            entry._04 = 153;
-            while (!done) {
+    u8 *command = state->_00 + state->_0C;
+    if (*command == 0xA) {
+        s32 messageId = ((const Unk8063F1E8_07 *)command)->messageId;
+        if (fn_80170B98(messageId, 0x3EE) || fn_80170B98(messageId, 0x3ED)) {
+            BOOL entryRead = FALSE;
+            entry._04 = 0x99;
+            while (!entryRead) {
                 switch (*command) {
-                    case 10:
+                    case 0xA: {
+                        const Unk8063F1E8_07 *data = (const Unk8063F1E8_07 *)command;
                         if (entry._06 == 0) {
-                            entry._06 = ((Unk80170D68 *)command)->_2;
-                            entry._0c[0] = ((Unk80170D68 *)command)->_4;
+                            entry._06 = data->textOffset;
+                            entry._0c[0] = data->messageId;
                         } else if (entry._08 == 0) {
-                            entry._08 = ((Unk80170D68 *)command)->_2;
-                            entry._0c[1] = ((Unk80170D68 *)command)->_4;
-                            entry._00 = arg1->_22;
-                            done = TRUE;
+                            entry._08 = data->textOffset;
+                            entry._0c[1] = data->messageId;
+                            entry._00 = state->_22;
+                            entryRead = TRUE;
                         }
-                        command += 8;
-                        arg1->_0C += 8;
+                        command += sizeof(*data);
+                        state->_0C += sizeof(*data);
                         break;
-                    case 14:
-                        command += 8;
-                        arg1->_0C += 8;
+                    }
+                    case 0xE:
+                        command += sizeof(Unk8063F1E8_0E);
+                        state->_0C += sizeof(Unk8063F1E8_0E);
                         break;
-                    case 18: command = fn_80170CC4(command, &entry, arg1); break;
+                    case 0x12: command = fn_80170CC4(command, &entry, state); break;
                 }
             }
-            arg2 = fn_80170AC0(arg1, &entry, arg2);
+            index = fn_80170AC0(state, &entry, index);
             memset(&entry, 0, sizeof(entry));
             entry._02 = 2;
         }
     }
-    while (state == 0) {
-        if (arg1->_08 == arg1->_0C) {
+    while (done == 0) {
+        if (state->_08 == state->_0C) {
             break;
         }
         switch (*command) {
-            case 10:
-                if (hasAnimation == TRUE) {
-                    command = fn_80170D68(command, &entry, arg1, FALSE, FALSE);
-                    hasAnimation = FALSE;
+            case 0xA:
+                if (effectRead == 1) {
+                    command = fn_80170D68(command, &entry, state, FALSE, FALSE);
+                    effectRead = 0;
                 } else {
-                    if (fn_80170B98(((Unk80170D68 *)command)->_4, 1238)) {
-                        entry._04 = 152;
+                    if (fn_80170B98(((const Unk8063F1E8_07 *)command)->messageId, 0x4D6)) {
+                        entry._04 = 0x98;
                     } else {
                         entry._04 = 0;
                     }
-                    command = fn_80170D68(command, &entry, arg1, FALSE, TRUE);
+                    command = fn_80170D68(command, &entry, state, FALSE, TRUE);
                 }
-                state = 1;
+                done = 1;
                 break;
-            case 14: {
-                u8 kind = ((Unk80170C38 *)command)->_2;
-                hasAnimation = TRUE;
-                if (kind >= 18 && kind <= 22) {
-                    entry._04 = kind;
-                    entry._00 = 0xFF;
-                    command += 8;
-                    arg1->_0C += 8;
-                } else if (kind == 29) {
-                    arg2 = fn_80174688(arg0, arg1, arg2, NULL);
-                    command = arg1->_00 + arg1->_0C;
-                    hasAnimation = FALSE;
-                } else if (kind == 10) {
-                    arg2 = fn_801747A8(arg0, arg1, arg2, NULL);
-                    command = arg1->_00 + arg1->_0C;
-                    hasAnimation = FALSE;
-                } else if (kind == 12 || kind == 13) {
+            case 0xE: {
+                const Unk8063F1E8_0E *data = (const Unk8063F1E8_0E *)command;
+                u8 effect = data->effect;
+                effectRead = 1;
+                if (effect >= 0x12 && effect <= 0x16) {
+                    entry._04 = effect;
+                    entry._00 = BATTLER_NONE;
+                    command += sizeof(*data);
+                    state->_0C += sizeof(*data);
+                } else if (effect == 0x1D) {
+                    index = fn_80174688(action, state, index, NULL);
+                    command = state->_00 + state->_0C;
+                    effectRead = 0;
+                } else if (effect == 0xA) {
+                    index = fn_801747A8(action, state, index, NULL);
+                    command = state->_00 + state->_0C;
+                    effectRead = 0;
+                } else if (effect == 0xC || effect == 0xD) {
                     entry._04 = fn_80170C38(command);
-                    entry._00 = command[1];
-                    command += 8;
-                    arg1->_0C += 8;
-                } else if (kind == 15 || kind == 16) {
-                    command += 8;
-                    arg1->_0C += 8;
-                    hasAnimation = FALSE;
-                } else if (kind == 5 || kind == 6) {
+                    entry._00 = data->battler;
+                    command += sizeof(*data);
+                    state->_0C += sizeof(*data);
+                } else if (effect == 0xF || effect == 0x10) {
+                    effectRead = 0;
+                    command += sizeof(*data);
+                    state->_0C += sizeof(*data);
+                } else if (effect == 5 || effect == 6) {
                     memset(&entry, 0, sizeof(entry));
-                    entry._04 = kind;
-                    entry._00 = command[1];
+                    entry._04 = effect;
+                    entry._00 = data->battler;
                     entry._02 = 2;
-                    command += 8;
-                    arg1->_0C += 8;
+                    command += sizeof(*data);
+                    state->_0C += sizeof(*data);
                 } else {
-                    command += 8;
-                    arg1->_0C += 8;
-                    hasAnimation = FALSE;
+                    effectRead = 0;
+                    command += sizeof(*data);
+                    state->_0C += sizeof(*data);
                 }
                 break;
             }
-            case 22:
-                entry._04 = 142;
-                hasAnimation = TRUE;
-                entry._00 = command[1];
+            case 0x16: {
+                const Unk8063F1E8_16 *data = (const Unk8063F1E8_16 *)command;
+                effectRead = 1;
+                entry._04 = 0x8E;
+                entry._00 = data->battler;
                 entry._02 = 2;
-                entry._03 = command[2];
-                command += 4;
-                arg1->_0C += 4;
+                entry._03 = data->form;
+                command += sizeof(*data);
+                state->_0C += sizeof(*data);
                 break;
-            case 1: state = 2; break;
+            }
+            case 1: done = 2; break;
             case 4:
-                if (arg1->_14 & 0x2) {
-                    state = 2;
+                if (state->_14 & 0x2) {
+                    done = 2;
                 }
                 break;
             case 6:
-                if (arg1->_14 & 0x4) {
-                    state = 2;
+                if (state->_14 & 0x4) {
+                    done = 2;
                 }
                 break;
-            case 23: state = 2; break;
-            default: state = 2; break;
+            case 0x17: done = 2; break;
+            default:   done = 2; break;
         }
-        if (state == 1) {
-            arg2 = fn_80170AC0(arg1, &entry, arg2);
+        if (done == 1) {
+            index = fn_80170AC0(state, &entry, index);
             memset(&entry, 0, sizeof(entry));
             entry._02 = 2;
-            state = 0;
+            done = 0;
         }
     }
-    return arg2;
+    return index;
 }
 
-// TODO Name: reads the animations 264 and their messages
-void fn_80174530(Unk80035CB0Sub *arg0, Unk80170EE8 *arg1) {
+// TODO Name: reads the commands 0x10 of Focus Punch at the start of a turn. The original does not move past a command
+// 0x10 of another move.
+void fn_80174530(Unk80035CB0Sub *action, Unk80170EE8 *state) {
+    s32 done = 0;
     Unk8000EC58 entry;
-    s32 state = 0;
     memset(&entry, 0, sizeof(entry));
     entry._02 = 2;
-    u8 *command = arg1->_00 + arg1->_0C;
-    while (state == 0) {
+    u8 *command = state->_00 + state->_0C;
+    while (done == 0) {
         switch (*command) {
-            case 16:
-                if (((Unk80170C38 *)command)->_4 == 264) {
-                    entry._04 = 143;
-                    entry._00 = command[1];
+            case 0x10: {
+                const Unk8063F1E8_10 *data = (const Unk8063F1E8_10 *)command;
+                if (data->move == MOVE_FOCUS_PUNCH) {
+                    entry._04 = 0x8F;
+                    entry._00 = data->attacker;
                     entry._02 = 2;
-                    arg1->_0C += 8;
-                    command = fn_80170D68(command + 8, &entry, arg1, FALSE, FALSE);
-                    if (arg0->_26 == 0xFF) {
-                        arg0->_26 = fn_801709B4(arg1, &entry, FALSE);
+                    state->_0C += sizeof(*data);
+                    command = fn_80170D68(command + sizeof(*data), &entry, state, FALSE, FALSE);
+                    if (action->_26 == ENTRY_NONE) {
+                        action->_26 = fn_801709B4(state, &entry, FALSE);
                     } else {
-                        fn_801709B4(arg1, &entry, TRUE);
+                        fn_801709B4(state, &entry, TRUE);
                     }
                 }
                 break;
-            case 3:  state = 2; break;
-            default: state = 2; break;
+            }
+            case 3:  done = 2; break;
+            default: done = 2; break;
         }
     }
 }
 
-// TODO Name: reads a status change if it is the next command
-u8 fn_80174640(Unk80035CB0Sub *arg0, Unk80170EE8 *arg1, u8 arg2, s32 *count) {
-    const u8 *command = arg1->_00 + arg1->_0C;
-    if (*command == 14 && command[2] == 10) {
-        arg2 = fn_801747A8(arg0, arg1, arg2, count);
+// TODO Name: calls fn_801747A8 when the next command is the effect 0xA
+u8 fn_80174640(Unk80035CB0Sub *action, Unk80170EE8 *state, u8 index, s32 *count) {
+    u8 *command = state->_00 + state->_0C;
+    if (*command == 0xE && ((const Unk8063F1E8_0E *)command)->effect == 0xA) {
+        index = fn_801747A8(action, state, index, count);
     }
-    return arg2;
+    return index;
 }
 
-// TODO Name: reads an animation 29 and its message. Adds to the number of entries at arg3.
-u8 fn_80174688(Unk80035CB0Sub *arg0, Unk80170EE8 *arg1, u8 arg2, s32 *count) {
+// TODO Name: adds the effect 0x1D and its message to the list that starts at index
+u8 fn_80174688(Unk80035CB0Sub *action, Unk80170EE8 *state, u8 index, s32 *count) {
+    u8 *command = state->_00 + state->_0C;
     Unk8000EC58 entry;
-    u8 *command = arg1->_00 + arg1->_0C;
     memset(&entry, 0, sizeof(entry));
     entry._02 = 2;
-    switch (((Unk80170C38 *)command)->_4) {
-        case 5:  entry._04 = 138; break;
-        case 8:  entry._04 = 139; break;
-        default: entry._04 = 137; break;
+    const Unk8063F1E8_0E *data = (const Unk8063F1E8_0E *)command;
+    switch (data->_04) {
+        case 5:  entry._04 = 0x8A; break;
+        case 8:  entry._04 = 0x8B; break;
+        default: entry._04 = 0x89; break;
     }
-    entry._00 = command[1];
-    arg1->_0C += 8;
-    fn_80170D68(command + 8, &entry, arg1, FALSE, FALSE);
-    if (arg2 == 0xFF) {
-        arg2 = fn_801709B4(arg1, &entry, FALSE);
+    entry._00 = data->battler;
+    state->_0C += sizeof(*data);
+    fn_80170D68(command + sizeof(*data), &entry, state, FALSE, FALSE);
+    if (index == ENTRY_NONE) {
+        index = fn_801709B4(state, &entry, FALSE);
     } else {
-        fn_801709B4(arg1, &entry, TRUE);
+        fn_801709B4(state, &entry, TRUE);
     }
     if (count != NULL) {
         *count += *count + 1;
     }
-    return arg2;
+    return index;
 }
 
-#define ADD_ENTRY()                                                                                                    \
-    if (arg2 == 0xFF) {                                                                                                \
-        arg2 = fn_801709B4(arg1, &entry, FALSE);                                                                       \
-    } else {                                                                                                           \
-        fn_801709B4(arg1, &entry, TRUE);                                                                               \
-    }                                                                                                                  \
-    if (count != NULL) {                                                                                               \
-        *count += *count + 1;                                                                                          \
-    }                                                                                                                  \
-    memset(&entry, 0, sizeof(entry))
-
-// TODO Name: reads a status change and the commands that belong to it. Adds to the number of entries at arg3.
-u8 fn_801747A8(Unk80035CB0Sub *arg0, Unk80170EE8 *arg1, u8 arg2, s32 *count) {
+// TODO Name: adds the effect 0xA and its message to the list that starts at index. Returns the index of the first entry
+// of the list.
+u8 fn_801747A8(Unk80035CB0Sub *action, Unk80170EE8 *state, u8 index, s32 *count) {
+    u8 *command = state->_00 + state->_0C;
     Unk8000EC58 entry;
-    u16 status;
-    u8 *command = arg1->_00 + arg1->_0C;
     memset(&entry, 0, sizeof(entry));
     entry._02 = 2;
-    entry._04 = 10;
-    entry._00 = command[1];
-    status = ((Unk80170C38 *)command)->_4;
-    arg1->_0C += 8;
-    switch (status) {
-        case 1:
-        case 12:
-        case 42:
-            command = fn_80170CC4(command + 8, &entry, arg1);
-            entry._04 = 14;
-            fn_80170D68(command, &entry, arg1, FALSE, FALSE);
+    entry._04 = 0xA;
+    const Unk8063F1E8_0E *data = (const Unk8063F1E8_0E *)command;
+    entry._00 = data->battler;
+    u16 kind = data->_04;
+    state->_0C += sizeof(*data);
+    switch (kind) {
+        case 0x1:
+        case 0xC:
+        case 0x2A:
+            command = fn_80170CC4(command + sizeof(*data), &entry, state);
+            entry._04 = 0xE;
+            fn_80170D68(command, &entry, state, FALSE, FALSE);
             break;
-        case 18:
-        case 19:
-        case 20:
-        case 21:
-        case 22:
-        case 23:
-        case 24:
-        case 25:
-        case 26:
-        case 27:
-        case 28:
-        case 29:
-        case 30:
-        case 31:
-        case 32:
-        case 33:
-        case 34:  fn_80170D68(command + 8, &entry, arg1, FALSE, FALSE); break;
-        case 40:
-        case 43:
-        case 48:
-        case 53:
-        case 64:
-        case 102: fn_80170D68(command + 8, &entry, arg1, FALSE, FALSE); break;
-        case 4:
-        case 6:
-        case 7:
-        case 9:
-        case 10:
-        case 11:
-            entry._04 = 14;
-            fn_80170D68(command + 8, &entry, arg1, FALSE, FALSE);
+        case 0x12:
+        case 0x13:
+        case 0x14:
+        case 0x15:
+        case 0x16:
+        case 0x17:
+        case 0x18:
+        case 0x19:
+        case 0x1A:
+        case 0x1B:
+        case 0x1C:
+        case 0x1D:
+        case 0x1E:
+        case 0x1F:
+        case 0x20:
+        case 0x21:
+        case 0x22: fn_80170D68(command + sizeof(*data), &entry, state, FALSE, FALSE); break;
+        case 0x28:
+        case 0x2B:
+        case 0x30:
+        case 0x35:
+        case 0x40:
+        case 0x66: fn_80170D68(command + sizeof(*data), &entry, state, FALSE, FALSE); break;
+        case 0x4:
+        case 0x6:
+        case 0x7:
+        case 0x9:
+        case 0xA:
+        case 0xB:
+            entry._04 = 0xE;
+            fn_80170D68(command + sizeof(*data), &entry, state, FALSE, FALSE);
             break;
-        case 5:
-        case 8: {
-            entry._04 = 14;
+        case 0x5:
+        case 0x8: {
+            entry._04 = 0xE;
             u8 battler = entry._00;
-            ADD_ENTRY();
-            if (status == 5) {
-                entry._04 = 138;
+            if (index == ENTRY_NONE) {
+                index = fn_801709B4(state, &entry, FALSE);
             } else {
-                entry._04 = 139;
+                fn_801709B4(state, &entry, TRUE);
+            }
+            if (count != NULL) {
+                *count += *count + 1;
+            }
+            memset(&entry, 0, sizeof(entry));
+            if (kind == 0x5) {
+                entry._04 = 0x8A;
+            } else {
+                entry._04 = 0x8B;
             }
             entry._00 = battler;
             entry._02 = 2;
-            fn_80170D68(command + 8, &entry, arg1, FALSE, FALSE);
+            fn_80170D68(command + sizeof(*data), &entry, state, FALSE, FALSE);
             break;
         }
-        case 13:
-        case 14:
-        case 15:
-        case 16:
-        case 17:
-            entry._04 = 14;
-            command = fn_80170CC4(command + 8, &entry, arg1);
-            command = fn_80170D68(command, &entry, arg1, FALSE, FALSE);
-            if (*command == 10 && fn_80170B98(((Unk80170D68 *)command)->_4, 594)) {
-                command = fn_80170D68(command, &entry, arg1, TRUE, FALSE);
-                if (fn_80170B98(((Unk80170D68 *)command)->_4, 796)) {
+        case 0xD:
+        case 0xE:
+        case 0xF:
+        case 0x10:
+        case 0x11:
+            entry._04 = 0xE;
+            command = fn_80170CC4(command + sizeof(*data), &entry, state);
+            command = fn_80170D68(command, &entry, state, FALSE, FALSE);
+            if (*command == 0xA && fn_80170B98(((const Unk8063F1E8_07 *)command)->messageId, 0x252)) {
+                command = fn_80170D68(command, &entry, state, TRUE, FALSE);
+                if (fn_80170B98(((const Unk8063F1E8_07 *)command)->messageId, 0x31C)) {
                     u8 battler = entry._00;
-                    ADD_ENTRY();
+                    if (index == ENTRY_NONE) {
+                        index = fn_801709B4(state, &entry, FALSE);
+                    } else {
+                        fn_801709B4(state, &entry, TRUE);
+                    }
+                    if (count != NULL) {
+                        *count += *count + 1;
+                    }
+                    memset(&entry, 0, sizeof(entry));
                     entry._00 = battler;
                     entry._04 = 0;
-                    fn_80170D68(command, &entry, arg1, FALSE, FALSE);
+                    fn_80170D68(command, &entry, state, FALSE, FALSE);
                 }
             }
             break;
-        case 35:
-        case 36:
-        case 37:
-        case 38:
-        case 39:
-        case 41:
-            ADD_ENTRY();
-            entry._04 = fn_80170C38(command + 8);
-            entry._00 = command[9];
+        case 0x23:
+        case 0x24:
+        case 0x25:
+        case 0x26:
+        case 0x27:
+        case 0x29: {
+            if (index == ENTRY_NONE) {
+                index = fn_801709B4(state, &entry, FALSE);
+            } else {
+                fn_801709B4(state, &entry, TRUE);
+            }
+            if (count != NULL) {
+                *count += *count + 1;
+            }
+            memset(&entry, 0, sizeof(entry));
+            const Unk8063F1E8_0E *next = data + 1;
+            entry._04 = fn_80170C38(command + sizeof(*data));
+            entry._00 = next->battler;
             entry._02 = 2;
-            arg1->_0C += 8;
-            fn_80170D68(command + 16, &entry, arg1, FALSE, FALSE);
+            state->_0C += sizeof(*next);
+            fn_80170D68(command + sizeof(*data) + sizeof(*next), &entry, state, FALSE, FALSE);
             break;
-        case 68:
-        case 87:
-            command = fn_80170CC4(command + 8, &entry, arg1);
-            entry._04 = 14;
-            fn_80170D68(command, &entry, arg1, FALSE, FALSE);
+        }
+        case 0x44:
+        case 0x57:
+            command = fn_80170CC4(command + sizeof(*data), &entry, state);
+            entry._04 = 0xE;
+            fn_80170D68(command, &entry, state, FALSE, FALSE);
             break;
-        case 99:
-        case 100:
-            ADD_ENTRY();
-            entry._04 = command[10];
-            entry._00 = command[9];
+        case 0x63:
+        case 0x64: {
+            if (index == ENTRY_NONE) {
+                index = fn_801709B4(state, &entry, FALSE);
+            } else {
+                fn_801709B4(state, &entry, TRUE);
+            }
+            if (count != NULL) {
+                *count += *count + 1;
+            }
+            memset(&entry, 0, sizeof(entry));
+            const Unk8063F1E8_0E *next = data + 1;
+            entry._04 = next->effect;
+            entry._00 = next->battler;
             entry._02 = 2;
-            arg1->_0C += 8;
-            fn_80170D68(command + 16, &entry, arg1, FALSE, FALSE);
+            state->_0C += sizeof(*next);
+            fn_80170D68(command + sizeof(*data) + sizeof(*next), &entry, state, FALSE, FALSE);
             break;
-        case 107: {
+        }
+        case 0x6B: {
             u8 battler = entry._00;
-            ADD_ENTRY();
+            if (index == ENTRY_NONE) {
+                index = fn_801709B4(state, &entry, FALSE);
+            } else {
+                fn_801709B4(state, &entry, TRUE);
+            }
+            if (count != NULL) {
+                *count += *count + 1;
+            }
+            memset(&entry, 0, sizeof(entry));
             entry._04 = 7;
             entry._00 = battler;
             entry._02 = 2;
-            fn_80170D68(command + 8, &entry, arg1, FALSE, FALSE);
+            fn_80170D68(command + sizeof(*data), &entry, state, FALSE, FALSE);
             break;
         }
-        case 45:
-        case 46:
-        case 115:
-            entry._04 = 101;
-            command = fn_80170D14(command + 8, &entry, arg1);
-            if (*command == 10) {
-                fn_80170D68(command, &entry, arg1, FALSE, FALSE);
+        case 0x2D:
+        case 0x2E:
+        case 0x73:
+            entry._04 = 0x65;
+            command = fn_80170D14(command + sizeof(*data), &entry, state);
+            if (*command == 0xA) {
+                fn_80170D68(command, &entry, state, FALSE, FALSE);
             }
             break;
-        case 108:
-            if (command[8] == 17) {
+        case 0x6C:
+            if (command[sizeof(*data)] == 0x11) {
                 entry._04 = 2;
-                command = fn_80170D14(command + 8, &entry, arg1);
-                if (*command == 10) {
-                    fn_80170D68(command, &entry, arg1, FALSE, FALSE);
+                command = fn_80170D14(command + sizeof(*data), &entry, state);
+                if (*command == 0xA) {
+                    fn_80170D68(command, &entry, state, FALSE, FALSE);
                 }
-            } else if (command[8] == 18) {
-                command = fn_80170CC4(command + 8, &entry, arg1);
-                entry._04 = 14;
-                fn_80170D68(command, &entry, arg1, FALSE, FALSE);
+            } else if (command[sizeof(*data)] == 0x12) {
+                command = fn_80170CC4(command + sizeof(*data), &entry, state);
+                entry._04 = 0xE;
+                fn_80170D68(command, &entry, state, FALSE, FALSE);
             }
             break;
-        case 97:
-            entry._04 = 101;
-            fn_80170D14(command + 8, &entry, arg1);
+        case 0x61:
+            entry._04 = 0x65;
+            fn_80170D14(command + sizeof(*data), &entry, state);
             break;
     }
-    if (arg2 == 0xFF) {
-        arg2 = fn_801709B4(arg1, &entry, FALSE);
+    if (index == ENTRY_NONE) {
+        index = fn_801709B4(state, &entry, FALSE);
     } else {
-        fn_801709B4(arg1, &entry, TRUE);
+        fn_801709B4(state, &entry, TRUE);
     }
     if (count != NULL) {
-        *count += 1;
+        (*count)++;
     }
-    return arg2;
+    return index;
 }
 
-// TODO Name: returns the index of the range of lbl_8041F9B0 that has the message, or 0
-s32 fn_80174D88(s32 message) {
-    for (int i = 0;; i++) {
-        int first = lbl_8041F9B0[i * 2];
-        if (first < 0) {
+// TODO Name: the index in lbl_8041F9B0 of the message that messageId is a variant of, 0 when there is none
+s32 fn_80174D88(s32 messageId) {
+    int i = 0;
+    while (TRUE) {
+        s32 firstId = lbl_8041F9B0[i * 2];
+        if (firstId < 0) {
             break;
         }
-        if (message >= first && message < first + lbl_8041F9B0[i * 2 + 1]) {
+        if (messageId >= firstId && messageId < firstId + lbl_8041F9B0[i * 2 + 1]) {
             return i;
         }
+        i++;
     }
     return 0;
 }
 
-// TODO Name: returns the value of lbl_8041FCA0 for the key, or 0
-u32 fn_80174DDC(u32 key) {
-    for (int i = 0;; i++) {
-        if (lbl_8041FCA0[i * 2] == 0 || key < lbl_8041FCA0[i * 2]) {
+// TODO Name: the value that lbl_8041FCA0 gives to an effect, 0 when it has none
+s32 fn_80174DDC(u32 effect) {
+    int i = 0;
+    while (TRUE) {
+        if (lbl_8041FCA0[i * 2] == 0 || effect < lbl_8041FCA0[i * 2]) {
             return 0;
         }
-        if (key == lbl_8041FCA0[i * 2]) {
+        if (effect == lbl_8041FCA0[i * 2]) {
             return lbl_8041FCA0[i * 2 + 1];
         }
+        i++;
     }
 }
 
-// TODO Name: returns the value of lbl_8041FD20 for the key
-u16 fn_80174E30(u32 key) {
-    for (int i = 0;; i++) {
-        if (key == lbl_8041FD20[i * 2]) {
+// TODO Name: the value that lbl_8041FD20 gives to a value of fn_80174E74, which must be in it
+u16 fn_80174E30(u32 arg0) {
+    int i = 0;
+    while (TRUE) {
+        if (arg0 == lbl_8041FD20[i * 2]) {
             return lbl_8041FD20[i * 2 + 1];
         }
+        i++;
     }
 }
 
-// TODO Name
-u32 fn_80174E74(const u8 *command) {
-    u32 result = 0;
+// TODO Name: what a command at the end of a turn is about: the index of its message in lbl_8041F9B0 or the value of its
+// effect in lbl_8041FCA0
+s32 fn_80174E74(u8 *command) {
+    s32 kind = 0;
     switch (*command) {
-        case 18: result = fn_80174D88(((Unk80170D68 *)fn_80170998(command))->_4); break;
-        case 10: result = fn_80174D88(((Unk80170D68 *)command)->_4); break;
-        case 14: result = fn_80174DDC(command[2]); break;
+        case 0x12: kind = fn_80174D88(((const Unk8063F1E8_07 *)fn_80170998(command))->messageId); break;
+        case 0xA:  kind = fn_80174D88(((const Unk8063F1E8_07 *)command)->messageId); break;
+        case 0xE:  kind = fn_80174DDC(((const Unk8063F1E8_0E *)command)->effect); break;
     }
-    return result;
+    return kind;
 }
 
-// TODO Name: reads messages and changes of HP. Returns how many entries it added.
-s32 fn_80174EF0(Unk80035CB0Sub *arg0, Unk80170EE8 *arg1, s32 arg2) {
-    Unk8000EC58 entry;
+// TODO Name: adds the changes of HP that follow a command of the kind arg2 (see fn_80174E74). Returns how many entries
+// it added.
+s32 fn_80174EF0(Unk80035CB0Sub *action, Unk80170EE8 *state, s32 arg2) {
     BOOL done = FALSE;
-    s32 pending = 0;
-    BOOL add = FALSE;
+    // 1 when the entry has its message and 2 when it has its change of HP
+    s32 step = 0;
+    BOOL entryRead = FALSE;
     s32 count = 0;
-    u8 *command = arg1->_00 + arg1->_0C;
+    u8 *command = state->_00 + state->_0C;
+    Unk8000EC58 entry;
     memset(&entry, 0, sizeof(entry));
     entry._02 = 2;
     while (!done) {
-        if (arg1->_08 == arg1->_0C) {
+        if (state->_08 == state->_0C) {
             break;
         }
         switch (*command) {
             case 2:
-            case 23:
-            case 24: done = TRUE; break;
-            case 10:
-                if (pending == 0) {
-                    if (fn_80174D88(((Unk80170D68 *)command)->_4) != 0) {
+            case 0x17:
+            case 0x18: done = TRUE; break;
+            case 0xA:
+                if (step == 0) {
+                    if (fn_80174D88(((const Unk8063F1E8_07 *)command)->messageId) != 0) {
                         done = TRUE;
                     } else {
-                        u8 next = *fn_80170998(command);
-                        if (next == 17 || next == 18) {
-                            pending = 1;
-                            command = fn_80170D68(command, &entry, arg1, FALSE, FALSE);
+                        u8 *next = fn_80170998(command);
+                        if (*next == 0x11 || *next == 0x12) {
+                            step = 1;
+                            command = fn_80170D68(command, &entry, state, FALSE, FALSE);
                         } else {
                             done = TRUE;
                         }
                     }
-                } else if (pending == 2) {
-                    command = fn_80170D68(command, &entry, arg1, FALSE, FALSE);
-                    add = TRUE;
+                } else if (step == 2) {
+                    command = fn_80170D68(command, &entry, state, FALSE, FALSE);
+                    entryRead = TRUE;
                 } else {
-                    command += 8;
-                    arg1->_0C += 8;
+                    command += sizeof(Unk8063F1E8_07);
+                    state->_0C += sizeof(Unk8063F1E8_07);
                 }
                 break;
-            case 17:
-                if (pending == 0) {
-                    entry._04 = 136;
-                    pending = 2;
-                    command = fn_80170D14(command, &entry, arg1);
-                } else if (pending == 1) {
+            case 0x11:
+                if (step == 0) {
+                    entry._04 = 0x88;
+                    step = 2;
+                    command = fn_80170D14(command, &entry, state);
+                } else if (step == 1) {
                     switch (arg2) {
-                        case 11: entry._04 = 150; break;
-                        case 15: entry._04 = 151; break;
-                        default: entry._04 = 136; break;
+                        case 0xB: entry._04 = 0x96; break;
+                        case 0xF: entry._04 = 0x97; break;
+                        default:  entry._04 = 0x88; break;
                     }
-                    command = fn_80170D14(command, &entry, arg1);
-                    add = TRUE;
+                    command = fn_80170D14(command, &entry, state);
+                    entryRead = TRUE;
                 } else {
-                    command += 8;
-                    arg1->_0C += 8;
+                    command += sizeof(Unk8063F1E8_11);
+                    state->_0C += sizeof(Unk8063F1E8_11);
                 }
                 break;
-            case 18:
-                if (pending == 0) {
-                    entry._04 = 14;
-                    pending = 2;
-                    command = fn_80170CC4(command, &entry, arg1);
-                } else if (pending == 1) {
-                    entry._04 = 14;
-                    command = fn_80170CC4(command, &entry, arg1);
-                    add = TRUE;
+            case 0x12:
+                if (step == 0) {
+                    entry._04 = 0xE;
+                    step = 2;
+                    command = fn_80170CC4(command, &entry, state);
+                } else if (step == 1) {
+                    entry._04 = 0xE;
+                    command = fn_80170CC4(command, &entry, state);
+                    entryRead = TRUE;
                 } else {
-                    command += 8;
-                    arg1->_0C += 8;
+                    command += sizeof(Unk8063F1E8_11);
+                    state->_0C += sizeof(Unk8063F1E8_11);
                 }
                 break;
-            case 15:
-                command = fn_80170DB8(command, &entry, arg1);
-                add = TRUE;
+            case 0xF:
+                command = fn_80170DB8(command, &entry, state);
+                entryRead = TRUE;
                 break;
-            case 14: done = TRUE; break;
+            case 0xE: done = TRUE; break;
         }
-        if (add) {
-            fn_801709B4(arg1, &entry, TRUE);
+        if (entryRead) {
+            fn_801709B4(state, &entry, TRUE);
             memset(&entry, 0, sizeof(entry));
-            add = FALSE;
-            pending = 0;
+            entryRead = FALSE;
+            step = 0;
             count++;
         }
     }
     return count;
 }
 
-// TODO Name: reads the end of a turn. Returns the number of entries that it added.
-s32 fn_80175194(Unk80035CB0Sub *arg0, Unk80170EE8 *arg1) {
-    Unk8000EC58 entry;
+// TODO Name: reads the messages and effects at the end of a turn. Returns how many entries it added.
+s32 fn_80175194(Unk80035CB0Sub *action, Unk80170EE8 *state) {
     s32 count = 0;
-    u32 kind;
-    u32 pending = 0;
-    u32 fifteen = 0;
-    BOOL added = FALSE;
-    u8 *command = arg1->_00 + arg1->_0C;
+    u8 *command = state->_00 + state->_0C;
+    s32 kind;
+    // The kind of the last command (see fn_80174E74) when changes of HP can follow it
+    s32 hpKind = 0;
+    // The same when a command 0xF follows it
+    s32 abilityKind = 0;
+    BOOL entryAdded = FALSE;
     while (TRUE) {
-        if (arg1->_08 == arg1->_0C) {
-            arg1->_14 |= 0x10000;
+        if (state->_08 == state->_0C) {
+            state->_14 |= 0x10000;
             return count;
         }
-        if (*command == 24) {
+        if (*command == 0x18) {
             if (count != 0) {
-                arg1->_14 |= 0x10000;
+                state->_14 |= 0x10000;
                 return count;
             }
-            arg1->_22 = command[1];
-            arg1->_10 |= 0x80;
-            arg1->_0C += 4;
-            s32 previous = arg1->_1E;
-            arg0->_24 = fn_80175D54(arg0, arg1, arg0->_24);
-            command = arg1->_00 + arg1->_0C;
-            count += arg1->_1E - previous;
-            if (arg1->_08 == arg1->_0C) {
-                arg1->_14 |= 0x10000;
+            state->_22 = ((const Unk8063F1E8 *)command)->battler;
+            state->_10 |= 0x80;
+            u8 firstEntry = state->_1E;
+            state->_0C += sizeof(Unk8063F1E8);
+            action->_24 = fn_80175D54(action, state, action->_24);
+            command = state->_00 + state->_0C;
+            count += state->_1E - firstEntry;
+            if (state->_08 == state->_0C) {
+                state->_14 |= 0x10000;
                 return count;
             }
-            if (*command == 24) {
-                arg1->_14 |= 0x10000;
+            if (*command == 0x18) {
+                state->_14 |= 0x10000;
                 return count;
             }
         }
-        if (*command == 2 || *command == 23) {
+        if (*command == 2 || *command == 0x17) {
             return count;
         }
+
         kind = fn_80174E74(command);
+        Unk8000EC58 entry;
         memset(&entry, 0, sizeof(entry));
         entry._02 = 2;
         switch (kind) {
-            case 0:
-                if (((Unk80170D68 *)command)->_4 == 305) {
-                    entry._04 = 138;
+            case 0x0:
+                if (((const Unk8063F1E8_07 *)command)->messageId == 0x131) {
+                    entry._04 = 0x8A;
                 } else {
                     entry._04 = 0;
                 }
-                command = fn_80170D68(command, &entry, arg1, FALSE, TRUE);
+                command = fn_80170D68(command, &entry, state, FALSE, TRUE);
                 break;
-            case 1:
-            case 2:
-            case 3: {
+            case 0x1:
+            case 0x2:
+            case 0x3: {
+                // The index of the BattleMessage is in the u16 before the text of this message
+                const u16 *text = fn_8016F628(((const Unk8063F1E8_07 *)command)->textOffset - 2);
                 u32 messageCount;
-                const u16 *index = fn_8016F628(((Unk80170D68 *)command)->_2 - 2);
-                BattleMessage *messages = fn_8016F40C(&messageCount);
-                switch (messages[*index].params[0]) {
-                    case 115: entry._04 = 110; break;
-                    case 113: entry._04 = 111; break;
-                    case 54:  entry._04 = 112; break;
-                    default:  entry._04 = 110; break;
+                const BattleMessage *message = &fn_8016F40C(&messageCount)[*text];
+                switch (message->params[0]) {
+                    case 0x73: entry._04 = 0x6E; break;
+                    case 0x71: entry._04 = 0x6F; break;
+                    case 0x36: entry._04 = 0x70; break;
+                    default:   entry._04 = 0x6E; break;
                 }
-                command = fn_80170D68(command, &entry, arg1, FALSE, TRUE);
+                command = fn_80170D68(command, &entry, state, FALSE, TRUE);
                 break;
             }
-            case 4:
-            case 5:
-            case 6:
+            case 0x4:
+            case 0x5:
+            case 0x6:
                 entry._04 = fn_80174E30(kind);
-                command = fn_80170D68(command, &entry, arg1, FALSE, TRUE);
+                command = fn_80170D68(command, &entry, state, FALSE, TRUE);
                 break;
-            case 7: {
-                BOOL done = FALSE;
-                while (!done) {
+            case 0x7: {
+                BOOL entryRead = FALSE;
+                while (!entryRead) {
                     switch (*command) {
-                        case 10:
+                        case 0xA: {
+                            const Unk8063F1E8_07 *data = (const Unk8063F1E8_07 *)command;
                             if (entry._06 == 0) {
-                                entry._06 = ((Unk80170D68 *)command)->_2;
-                                entry._0c[0] = ((Unk80170D68 *)command)->_4;
-                                entry._00 = command[1];
+                                entry._06 = data->textOffset;
+                                entry._0c[0] = data->messageId;
+                                entry._00 = data->battler;
                             } else if (entry._08 == 0) {
-                                entry._08 = ((Unk80170D68 *)command)->_2;
-                                entry._0c[1] = ((Unk80170D68 *)command)->_4;
-                                done = TRUE;
+                                entry._08 = data->textOffset;
+                                entry._0c[1] = data->messageId;
+                                entryRead = TRUE;
                             }
-                            command += 8;
-                            arg1->_0C += 8;
+                            command += sizeof(*data);
+                            state->_0C += sizeof(*data);
                             break;
-                        case 14:
-                            entry._04 = 14;
-                            command += 8;
-                            arg1->_0C += 8;
+                        }
+                        case 0xE:
+                            entry._04 = 0xE;
+                            command += sizeof(Unk8063F1E8_0E);
+                            state->_0C += sizeof(Unk8063F1E8_0E);
                             break;
-                        case 18: command = fn_80170CC4(command, &entry, arg1); break;
+                        case 0x12: command = fn_80170CC4(command, &entry, state); break;
                     }
                 }
                 break;
             }
-            case 8:
-            case 10:
-            case 12:
-            case 14:
-            case 17:
-            case 18:
+            case 0x8:
+            case 0xA:
+            case 0xC:
+            case 0xE:
+            case 0x11:
+            case 0x12:
                 entry._04 = fn_80174E30(kind);
-                command = fn_80170D68(command, &entry, arg1, FALSE, FALSE);
-                entry._00 = 0xFF;
+                command = fn_80170D68(command, &entry, state, FALSE, FALSE);
+                entry._00 = BATTLER_NONE;
                 break;
-            case 9:
-                command = fn_80170D68(command, &entry, arg1, FALSE, FALSE);
-                entry._04 = 19;
-                entry._00 = 0xFF;
-                command += 8;
-                arg1->_0C += 8;
+            case 0x9:
+                command = fn_80170D68(command, &entry, state, FALSE, FALSE);
+                entry._04 = 0x13;
+                entry._00 = BATTLER_NONE;
+                command += sizeof(Unk8063F1E8_0E);
+                state->_0C += sizeof(Unk8063F1E8_0E);
                 break;
-            case 11:
-                command = fn_80170D68(command, &entry, arg1, FALSE, FALSE);
-                entry._04 = 21;
-                entry._00 = 0xFF;
-                command += 8;
-                arg1->_0C += 8;
-                pending = kind;
+            case 0xB:
+                command = fn_80170D68(command, &entry, state, FALSE, FALSE);
+                entry._04 = 0x15;
+                entry._00 = BATTLER_NONE;
+                command += sizeof(Unk8063F1E8_0E);
+                state->_0C += sizeof(Unk8063F1E8_0E);
+                hpKind = kind;
                 break;
-            case 13:
-                command = fn_80170D68(command, &entry, arg1, FALSE, FALSE);
-                entry._04 = 22;
-                entry._00 = 0xFF;
-                command += 8;
-                arg1->_0C += 8;
-                pending = kind;
+            case 0xD:
+                command = fn_80170D68(command, &entry, state, FALSE, FALSE);
+                entry._04 = 0x16;
+                entry._00 = BATTLER_NONE;
+                command += sizeof(Unk8063F1E8_0E);
+                state->_0C += sizeof(Unk8063F1E8_0E);
+                hpKind = kind;
                 break;
-            case 15:
-                command = fn_80170D68(command, &entry, arg1, FALSE, FALSE);
-                entry._04 = 20;
-                entry._00 = 0xFF;
-                command += 8;
-                arg1->_0C += 8;
-                pending = kind;
+            case 0xF:
+                command = fn_80170D68(command, &entry, state, FALSE, FALSE);
+                entry._04 = 0x14;
+                entry._00 = BATTLER_NONE;
+                command += sizeof(Unk8063F1E8_0E);
+                state->_0C += sizeof(Unk8063F1E8_0E);
+                hpKind = kind;
                 break;
-            case 19:
-                entry._04 = 40;
-                arg1->_0C += 8;
-                command = fn_80170D68(command + 8, &entry, arg1, FALSE, FALSE);
-                command = fn_80170CC4(command, &entry, arg1);
+            case 0x13:
+                entry._04 = 0x28;
+                state->_0C += sizeof(Unk8063F1E8_0E);
+                command = fn_80170D68(command + sizeof(Unk8063F1E8_0E), &entry, state, FALSE, FALSE);
+                command = fn_80170CC4(command, &entry, state);
                 break;
-            case 20:
-                command = fn_80170D68(command, &entry, arg1, FALSE, FALSE);
-                entry._04 = 123;
-                arg1->_0C += 8;
-                command = fn_80170CC4(command + 8, &entry, arg1);
+            case 0x14:
+                command = fn_80170D68(command, &entry, state, FALSE, FALSE);
+                entry._04 = 0x7B;
+                state->_0C += sizeof(Unk8063F1E8_0E);
+                command = fn_80170CC4(command + sizeof(Unk8063F1E8_0E), &entry, state);
                 break;
-            case 21:
-                command = fn_80170CC4(command, &entry, arg1);
-                entry._04 = 14;
-                command = fn_80170D68(command, &entry, arg1, FALSE, FALSE);
+            case 0x15:
+                command = fn_80170CC4(command, &entry, state);
+                entry._04 = 0xE;
+                command = fn_80170D68(command, &entry, state, FALSE, FALSE);
                 break;
-            case 22:
-                arg0->_24 = fn_801747A8(arg0, arg1, arg0->_24, &count);
-                added = TRUE;
-                command = arg1->_00 + arg1->_0C;
-                if (*command == 15) {
-                    fifteen = kind;
+            case 0x16:
+                action->_24 = fn_801747A8(action, state, action->_24, &count);
+                entryAdded = TRUE;
+                command = state->_00 + state->_0C;
+                if (*command == 0xF) {
+                    abilityKind = kind;
                 }
                 break;
-            case 23: {
-                entry._04 = 32;
-                entry._00 = command[1];
-                u8 battler = command[3];
-                arg1->_0C += 8;
-                command = fn_80170D14(command + 8, &entry, arg1);
-                arg0->_24 = fn_80170AC0(arg1, &entry, arg0->_24);
+            case 0x17: {
+                const Unk8063F1E8_0E *data = (const Unk8063F1E8_0E *)command;
+                entry._04 = 0x20;
+                entry._00 = data->battler;
+                s32 battler = data->_03;
+                state->_0C += sizeof(*data);
+                command = fn_80170D14(command + sizeof(*data), &entry, state);
+                action->_24 = fn_80170AC0(state, &entry, action->_24);
                 count++;
                 memset(&entry, 0, sizeof(entry));
                 switch (*command) {
-                    case 18:
-                        entry._04 = 14;
-                        command = fn_80170CC4(command, &entry, arg1);
-                        command = fn_80170D68(command, &entry, arg1, FALSE, FALSE);
+                    case 0x12:
+                        entry._04 = 0xE;
+                        command = fn_80170CC4(command, &entry, state);
+                        command = fn_80170D68(command, &entry, state, FALSE, FALSE);
                         break;
-                    case 17:
-                        command = fn_80170D14(command, &entry, arg1);
-                        command = fn_80170D68(command, &entry, arg1, FALSE, FALSE);
+                    case 0x11:
+                        command = fn_80170D14(command, &entry, state);
+                        command = fn_80170D68(command, &entry, state, FALSE, FALSE);
                         break;
-                    case 10:
+                    case 0xA:
                         entry._04 = 0;
                         entry._00 = battler;
-                        command = fn_80170D68(command, &entry, arg1, FALSE, FALSE);
+                        command = fn_80170D68(command, &entry, state, FALSE, FALSE);
                         break;
                 }
-                if (*command == 15) {
-                    fifteen = kind;
+                if (*command == 0xF) {
+                    abilityKind = kind;
                 }
                 break;
             }
-            case 24:
-            case 25:
-                command = fn_80170D68(command, &entry, arg1, FALSE, FALSE);
-                entry._04 = command[2];
-                arg1->_0C += 8;
-                command = fn_80170D14(command + 8, &entry, arg1);
-                if (*command == 15) {
-                    fifteen = kind;
+            case 0x18:
+            case 0x19:
+                command = fn_80170D68(command, &entry, state, FALSE, FALSE);
+                entry._04 = ((const Unk8063F1E8_0E *)command)->effect;
+                state->_0C += sizeof(Unk8063F1E8_0E);
+                command = fn_80170D14(command + sizeof(Unk8063F1E8_0E), &entry, state);
+                if (*command == 0xF) {
+                    abilityKind = kind;
                 }
                 break;
-            case 26:
-            case 27:
-            case 30:
-                entry._04 = command[2];
-                arg1->_0C += 8;
-                command = fn_80170D68(command + 8, &entry, arg1, FALSE, FALSE);
-                command = fn_80170D14(command, &entry, arg1);
-                if (*command == 15) {
-                    fifteen = kind;
+            case 0x1A:
+            case 0x1B:
+            case 0x1E:
+                entry._04 = ((const Unk8063F1E8_0E *)command)->effect;
+                state->_0C += sizeof(Unk8063F1E8_0E);
+                command = fn_80170D68(command + sizeof(Unk8063F1E8_0E), &entry, state, FALSE, FALSE);
+                command = fn_80170D14(command, &entry, state);
+                if (*command == 0xF) {
+                    abilityKind = kind;
                 }
                 break;
-            case 28:
-                command = fn_80170D68(command, &entry, arg1, FALSE, FALSE);
-                command = fn_80170D14(command, &entry, arg1);
-                entry._04 = 136;
-                if (*command == 15) {
-                    fifteen = kind;
+            case 0x1C:
+                command = fn_80170D68(command, &entry, state, FALSE, FALSE);
+                command = fn_80170D14(command, &entry, state);
+                entry._04 = 0x88;
+                if (*command == 0xF) {
+                    abilityKind = kind;
                 }
                 break;
-            case 29:
-                command = fn_80170D68(command, &entry, arg1, FALSE, TRUE);
-                entry._04 = 124;
+            case 0x1D:
+                command = fn_80170D68(command, &entry, state, FALSE, TRUE);
+                entry._04 = 0x7C;
                 break;
-            case 31:
-            case 32:
-                command = fn_80170D68(command, &entry, arg1, FALSE, TRUE);
+            case 0x1F:
+            case 0x20:
+                command = fn_80170D68(command, &entry, state, FALSE, TRUE);
                 entry._04 = fn_80174E30(kind);
                 break;
-            case 33:
+            case 0x21:
                 entry._04 = 6;
-                entry._00 = command[1];
-                arg1->_0C += 8;
-                command = fn_80170D68(command + 8, &entry, arg1, FALSE, FALSE);
+                entry._00 = ((const Unk8063F1E8_0E *)command)->battler;
+                state->_0C += sizeof(Unk8063F1E8_0E);
+                command = fn_80170D68(command + sizeof(Unk8063F1E8_0E), &entry, state, FALSE, FALSE);
                 break;
-            case 34:
-            case 35:
-            case 36:
-            case 37:
-            case 38:
-            case 39:
+            case 0x22:
+            case 0x23:
+            case 0x24:
+            case 0x25:
+            case 0x26:
+            case 0x27:
                 entry._04 = fn_80174E30(kind);
-                command = fn_80170D68(command, &entry, arg1, FALSE, TRUE);
+                command = fn_80170D68(command, &entry, state, FALSE, TRUE);
                 break;
-            case 40:
+            case 0x28:
                 entry._04 = 1;
-                entry._00 = command[1];
-                arg1->_0C += 8;
-                command = fn_80170D68(command + 8, &entry, arg1, FALSE, FALSE);
+                entry._00 = ((const Unk8063F1E8_0E *)command)->battler;
+                state->_0C += sizeof(Unk8063F1E8_0E);
+                command = fn_80170D68(command + sizeof(Unk8063F1E8_0E), &entry, state, FALSE, FALSE);
                 break;
-            case 41:
-                command = fn_80170D68(command, &entry, arg1, FALSE, FALSE);
-                if (*command == 11) {
-                    entry._00 = command[1];
+            case 0x29:
+                command = fn_80170D68(command, &entry, state, FALSE, FALSE);
+                if (*command == 0xB) {
+                    entry._00 = ((const Unk8063F1E8 *)command)->battler;
                     entry._04 = 0;
-                    arg1->_0C += 4;
-                    command = fn_80170D68(command + 4, &entry, arg1, TRUE, FALSE);
+                    state->_0C += sizeof(Unk8063F1E8);
+                    command = fn_80170D68(command + sizeof(Unk8063F1E8), &entry, state, TRUE, FALSE);
                 } else {
-                    entry._00 = command[2];
-                    if (((Unk80170C38 *)command)->_4 == 248) {
-                        entry._04 = 133;
+                    const Unk8063F1E8_10 *data = (const Unk8063F1E8_10 *)command;
+                    entry._00 = data->defender;
+                    if (data->move == MOVE_FUTURE_SIGHT) {
+                        entry._04 = 0x85;
                     } else {
-                        entry._04 = 140;
+                        entry._04 = 0x8C;
                     }
-                    command += 8;
-                    arg1->_0C += 8;
+                    command += sizeof(*data);
+                    state->_0C += sizeof(*data);
                     switch (*command) {
-                        case 17:
-                            command = fn_80170D14(command, &entry, arg1);
-                            if (*command == 15) {
-                                fifteen = kind;
+                        case 0x11:
+                            command = fn_80170D14(command, &entry, state);
+                            if (*command == 0xF) {
+                                abilityKind = kind;
                             }
                             break;
-                        case 10:
-                            command = fn_80170D68(command, &entry, arg1, TRUE, FALSE);
-                            if (*command == 14 && command[2] == 26) {
-                                arg0->_24 = fn_80170AC0(arg1, &entry, arg0->_24);
+                        case 0xA:
+                            command = fn_80170D68(command, &entry, state, TRUE, FALSE);
+                            if (*command == 0xE && ((const Unk8063F1E8_0E *)command)->effect == 0x1A) {
+                                action->_24 = fn_80170AC0(state, &entry, action->_24);
                                 count++;
                                 memset(&entry, 0, sizeof(entry));
-                                entry._04 = 26;
-                                entry._00 = command[1];
+                                entry._04 = 0x1A;
+                                entry._00 = ((const Unk8063F1E8_0E *)command)->battler;
                                 entry._02 = 2;
-                                arg1->_0C += 16;
-                                command = fn_80170D68(command + 16, &entry, arg1, FALSE, FALSE);
+                                // Skips the command after this one too
+                                state->_0C += 2 * sizeof(Unk8063F1E8_0E);
+                                command =
+                                    fn_80170D68(command + 2 * sizeof(Unk8063F1E8_0E), &entry, state, FALSE, FALSE);
                             }
                             break;
                     }
                 }
                 break;
-            case 42:
-                command = fn_80170D68(command, &entry, arg1, FALSE, TRUE);
-                if (*command == 17) {
-                    entry._04 = 135;
-                    command = fn_80170D14(command, &entry, arg1);
-                    if (*command == 15) {
-                        fifteen = kind;
+            case 0x2A:
+                command = fn_80170D68(command, &entry, state, FALSE, TRUE);
+                if (*command == 0x11) {
+                    entry._04 = 0x87;
+                    command = fn_80170D14(command, &entry, state);
+                    if (*command == 0xF) {
+                        abilityKind = kind;
                     }
                 } else {
-                    entry._04 = 134;
+                    entry._04 = 0x86;
                 }
                 break;
-            case 16:
-                command = fn_80170D68(command, &entry, arg1, FALSE, FALSE);
-                entry._04 = 18;
-                entry._00 = 0xFF;
-                command += 8;
-                arg1->_0C += 8;
+            case 0x10:
+                command = fn_80170D68(command, &entry, state, FALSE, FALSE);
+                entry._04 = 0x12;
+                entry._00 = BATTLER_NONE;
+                command += sizeof(Unk8063F1E8_0E);
+                state->_0C += sizeof(Unk8063F1E8_0E);
                 break;
-            case 43:
-                entry._04 = 137;
-                command = fn_80170D68(command, &entry, arg1, FALSE, TRUE);
+            case 0x2B:
+                entry._04 = 0x89;
+                command = fn_80170D68(command, &entry, state, FALSE, TRUE);
                 break;
-            case 44:
-                entry._04 = 104;
-                entry._00 = command[1];
-                arg1->_0C += 8;
-                command = fn_80170D68(command + 8, &entry, arg1, FALSE, FALSE);
+            case 0x2C:
+                entry._04 = 0x68;
+                entry._00 = ((const Unk8063F1E8_0E *)command)->battler;
+                state->_0C += sizeof(Unk8063F1E8_0E);
+                command = fn_80170D68(command + sizeof(Unk8063F1E8_0E), &entry, state, FALSE, FALSE);
                 break;
         }
-        if (added) {
-            added = FALSE;
+
+        if (entryAdded) {
+            entryAdded = FALSE;
         } else {
-            arg0->_24 = fn_80170AC0(arg1, &entry, arg0->_24);
+            action->_24 = fn_80170AC0(state, &entry, action->_24);
             count++;
         }
-        if (pending != 0) {
-            count += fn_80174EF0(arg0, arg1, pending);
-            pending = 0;
-            command = arg1->_00 + arg1->_0C;
+        if (hpKind != 0) {
+            count += fn_80174EF0(action, state, hpKind);
+            hpKind = 0;
+            command = state->_00 + state->_0C;
         }
-        while (fifteen != 0) {
-            command = fn_80170DB8(command, &entry, arg1);
-            fn_801709B4(arg1, &entry, TRUE);
+        while (abilityKind != 0) {
+            command = fn_80170DB8(command, &entry, state);
+            fn_801709B4(state, &entry, TRUE);
             count++;
             memset(&entry, 0, sizeof(entry));
-            if (arg1->_08 == arg1->_0C) {
-                fifteen = 0;
+            if (state->_08 == state->_0C) {
+                abilityKind = 0;
                 break;
             }
-            if (*command != 15) {
-                fifteen = 0;
+            if (*command != 0xF) {
+                abilityKind = 0;
                 break;
             }
         }
     }
 }
 
-// TODO Name: reads the commands after a Pokemon was sent out. Returns the start of the list of entries.
-u8 fn_80175D54(Unk80035CB0Sub *arg0, Unk80170EE8 *arg1, u8 arg2) {
-    Unk8000EC58 entry;
+// TODO Name: reads the commands that follow the arrival of a Pokemon into the list that starts at index. Returns the
+// index of the first entry of the list.
+u8 fn_80175D54(Unk80035CB0Sub *action, Unk80170EE8 *state, u8 index) {
     BOOL done = FALSE;
-    BOOL add = FALSE;
-    s32 message;
+    BOOL entryRead = FALSE;
+    Unk8000EC58 entry;
     memset(&entry, 0, sizeof(entry));
-    if (arg1->_0C == arg1->_08) {
-        return arg2;
+    if (state->_0C == state->_08) {
+        return index;
     }
-    u8 *command = arg1->_00 + arg1->_0C;
+    u8 *command = state->_00 + state->_0C;
     while (!done) {
         switch (*command) {
-            case 10:
-                message = ((Unk80170D68 *)command)->_4;
-                if (fn_80170B98(message, 1065)) {
+            case 0xA: {
+                s32 messageId = ((const Unk8063F1E8_07 *)command)->messageId;
+                if (fn_80170B98(messageId, 0x429)) {
                     entry._02 = 2;
-                    entry._04 = 146;
-                    entry._00 = arg1->_22;
-                    command = fn_80170D68(command, &entry, arg1, FALSE, FALSE);
-                    add = TRUE;
-                } else if (fn_80170B98(message, 603) || fn_80170B98(message, 650)) {
+                    entry._04 = 0x92;
+                    entry._00 = state->_22;
+                    command = fn_80170D68(command, &entry, state, FALSE, FALSE);
+                    entryRead = TRUE;
+                } else if (fn_80170B98(messageId, 0x25B) || fn_80170B98(messageId, 0x28A)) {
                     entry._02 = 2;
                     entry._04 = 0;
-                    command = fn_80170D68(command, &entry, arg1, FALSE, TRUE);
-                    add = TRUE;
+                    command = fn_80170D68(command, &entry, state, FALSE, TRUE);
+                    entryRead = TRUE;
                 } else {
                     done = TRUE;
                 }
                 break;
-            case 17:
-                command = fn_80170D14(command, &entry, arg1);
-                message = ((Unk80170D68 *)command)->_4;
-                if (fn_80170B98(message, 429)) {
-                    entry._04 = 144;
-                } else if (fn_80170B98(message, 1079)) {
-                    entry._04 = 147;
+            }
+            case 0x11: {
+                u8 *next = fn_80170D14(command, &entry, state);
+                s32 messageId = ((const Unk8063F1E8_07 *)next)->messageId;
+                if (fn_80170B98(messageId, 0x1AD)) {
+                    entry._04 = 0x90;
+                } else if (fn_80170B98(messageId, 0x437)) {
+                    entry._04 = 0x93;
                 }
-                command = fn_80170D68(command, &entry, arg1, FALSE, FALSE);
-                add = TRUE;
-                if (*command == 15) {
-                    arg2 = fn_80170AC0(arg1, &entry, arg2);
+                command = fn_80170D68(next, &entry, state, FALSE, FALSE);
+                entryRead = TRUE;
+                if (*command == 0xF) {
+                    index = fn_80170AC0(state, &entry, index);
                     memset(&entry, 0, sizeof(entry));
-                    command = fn_80170DB8(command, &entry, arg1);
+                    command = fn_80170DB8(command, &entry, state);
                 }
                 break;
-            case 14:
-                if (command[2] == 2) {
-                    entry._04 = 145;
-                    entry._00 = command[1];
+            }
+            case 0xE: {
+                const Unk8063F1E8_0E *data = (const Unk8063F1E8_0E *)command;
+                if (data->effect == 2) {
+                    entry._04 = 0x91;
+                    entry._00 = data->battler;
                     entry._02 = 2;
-                    arg1->_0C += 8;
-                    command = fn_80170D68(command + 8, &entry, arg1, FALSE, FALSE);
-                    add = TRUE;
+                    state->_0C += sizeof(*data);
+                    command = fn_80170D68(command + sizeof(*data), &entry, state, FALSE, FALSE);
+                    entryRead = TRUE;
                 } else {
                     done = TRUE;
                 }
                 break;
-            case 15:
+            }
+            case 0xF:
                 memset(&entry, 0, sizeof(entry));
-                command = fn_80170DB8(command, &entry, arg1);
-                arg2 = fn_80170AC0(arg1, &entry, arg2);
+                command = fn_80170DB8(command, &entry, state);
+                index = fn_80170AC0(state, &entry, index);
                 break;
             default: done = TRUE; break;
         }
-        if (add) {
-            arg2 = fn_80170AC0(arg1, &entry, arg2);
+        if (entryRead) {
+            index = fn_80170AC0(state, &entry, index);
             memset(&entry, 0, sizeof(entry));
-            add = FALSE;
+            entryRead = FALSE;
         }
-        if (arg1->_08 == arg1->_0C) {
+        if (state->_08 == state->_0C) {
             done = TRUE;
         }
     }
-    return arg2;
+    return index;
 }
 
-// TODO Name: reads a use of Pursuit against a Pokemon that is switched out
-BOOL fn_80176050(Unk80035CB0Sub *arg0, Unk80170EE8 *arg1) {
-    u8 *command = arg1->_00 + arg1->_0C;
-    arg0->_02 = MOVE_PURSUIT;
-    arg0->_04 |= 0x1;
-    arg1->_18 = MOVE_PURSUIT;
-    arg1->_14 |= 0x4;
-    arg1->_1C = command[1];
-    arg0->_05 = command[1];
+// TODO Name: reads the commands of a Pursuit on a Pokemon that leaves the field. Returns whether a command 7 comes
+// after it. The command that ends the action is replaced with a command 6 during the reading.
+BOOL fn_80176050(Unk80035CB0Sub *action, Unk80170EE8 *state) {
+    u8 *command = state->_00 + state->_0C;
+    action->_02 = MOVE_PURSUIT;
+    action->_04 |= 0x1;
+    state->_18 = MOVE_PURSUIT;
+    state->_14 |= 0x4;
+    state->_1C = ((const Unk8063F1E8_07 *)command)->battler;
+    action->_05 = ((const Unk8063F1E8_07 *)command)->battler;
+    command += sizeof(Unk8063F1E8_07);
 
-    s32 faint = fn_80170B48(command + 8, arg1, 7);
-    s32 turnEnd = fn_80170B48(command + 8, arg1, 4);
-    s32 sendOut = fn_80170B48(command + 8, arg1, 24);
-    s32 last = 0;
-    if (turnEnd != 0) {
-        if (faint != 0 && faint > turnEnd) {
-            faint = 0;
+    s32 leave = fn_80170B48(command, state, 7);
+    s32 end = fn_80170B48(command, state, 4);
+    s32 arrive = fn_80170B48(command, state, 0x18);
+    s32 type = 0;
+    if (end != 0) {
+        if (leave != 0 && leave > end) {
+            leave = 0;
         }
-        if (sendOut != 0 && sendOut > turnEnd) {
-            sendOut = 0;
+        if (arrive != 0 && arrive > end) {
+            arrive = 0;
         }
-        if (faint != 0) {
-            last = 7;
-        } else if (sendOut != 0) {
-            last = 24;
+        if (leave != 0) {
+            type = 7;
+        } else if (arrive != 0) {
+            type = 0x18;
         }
     } else {
-        if (sendOut != 0) {
-            last = 24;
+        if (arrive != 0) {
+            type = 0x18;
         }
-        if (faint != 0) {
-            last = 7;
+        if (leave != 0) {
+            type = 7;
         }
     }
-    u8 *end; // The command that ends the move for fn_80171A98
-    if (last != 0) {
-        end = fn_80170B0C(command + 8, arg1, last, FALSE);
-        *end = 6;
+    u8 *last;
+    if (type != 0) {
+        last = fn_80170B0C(command, state, type, FALSE);
+        *last = 6;
     } else {
-        end = arg1->_00 + arg1->_08;
-        *end = 6;
+        last = state->_00 + state->_08;
+        *last = 6;
     }
-    fn_80171A98(arg0, arg1);
-    if (!(arg1->_14 & 0x400) && (arg1->_14 & 0x200)) {
-        arg0->_02 = 0x1002;
-        arg0->_06 = 2;
+    fn_80171A98(action, state);
+    if (!(state->_14 & 0x400) && (state->_14 & 0x200)) {
+        action->_02 = 0x1002;
+        action->_06 = 2;
     }
-    if (end != NULL) {
-        *end = last;
+    if (last != NULL) {
+        *last = type;
     }
-    arg1->_10 |= 0x2;
-    if (last == 7) {
+    state->_10 |= 0x2;
+    if (type == 7) {
         return TRUE;
     }
-    arg0->_04 |= 0x4;
+    action->_04 |= 0x4;
     return FALSE;
 }
 
-// TODO Name: reads the hits of Beat Up
-void fn_8017620C(Unk80035CB0Sub *arg0, Unk80170EE8 *arg1) {
-    Unk8002267C *target = &arg0->_2c[0];
-    u8 *command = arg1->_00 + arg1->_0C;
+// TODO Name: reads the commands of a Beat Up
+void fn_8017620C(Unk80035CB0Sub *action, Unk80170EE8 *state) {
+    u8 *command = state->_00 + state->_0C;
+    Unk8002267C *target = &action->_2c[0];
     while (TRUE) {
         Unk8000EC58 entry;
         memset(&entry, 0, sizeof(entry));
-        command = fn_80170D68(command, &entry, arg1, FALSE, FALSE);
-        u16 battler = ((Unk80170D68 *)command)->_2;
-        arg1->_0C += 8;
-        switch (command[8]) {
-            case 17:
-                command = fn_80170D14(command + 8, &entry, arg1);
-                entry._04 = 136;
-                if (*command == 10 && ((Unk80170D68 *)command)->_4 == 774) {
+        command = fn_80170D68(command, &entry, state, FALSE, FALSE);
+        s32 battler = ((const Unk8063F1E8_0C *)command)->target;
+        state->_0C += sizeof(Unk8063F1E8_0C);
+        switch (command[sizeof(Unk8063F1E8_0C)]) {
+            case 0x11:
+                command = fn_80170D14(command + sizeof(Unk8063F1E8_0C), &entry, state);
+                entry._04 = 0x88;
+                if (*command == 0xA && ((const Unk8063F1E8_07 *)command)->messageId == 0x306) {
                     entry._03 = 2;
-                    arg1->_0C += 8;
+                    state->_0C += sizeof(Unk8063F1E8_07);
                 }
-                target->_0B = fn_80170AC0(arg1, &entry, target->_0B);
+                target->_0B = fn_80170AC0(state, &entry, target->_0B);
                 break;
-            case 10: {
-                BOOL critical = FALSE;
-                entry._04 = 136;
+            case 0xA: {
+                const Unk8063F1E8_07 *next = (const Unk8063F1E8_07 *)(command + sizeof(Unk8063F1E8_0C)) + 1;
+                BOOL nextRead = FALSE;
+                entry._04 = 0x88;
                 entry._00 = battler;
-                if (command[16] == 10 && ((Unk80170D68 *)(command + 16))->_4 == 774) {
+                if (next->command == 0xA && next->messageId == 0x306) {
                     entry._03 = 2;
-                    critical = TRUE;
+                    nextRead = TRUE;
                 }
-                target->_0B = fn_80170AC0(arg1, &entry, target->_0B);
+                target->_0B = fn_80170AC0(state, &entry, target->_0B);
                 memset(&entry, 0, sizeof(entry));
                 entry._02 = 2;
                 entry._04 = 0;
                 entry._00 = battler;
-                fn_80170D68(command + 8, &entry, arg1, FALSE, FALSE);
-                target->_0B = fn_80170AC0(arg1, &entry, target->_0B);
-                if (critical) {
-                    arg1->_0C += 8;
+                fn_80170D68(command + sizeof(Unk8063F1E8_0C), &entry, state, FALSE, FALSE);
+                target->_0B = fn_80170AC0(state, &entry, target->_0B);
+                if (nextRead) {
+                    state->_0C += sizeof(*next);
                 }
                 break;
             }
         }
         target->_08++;
-        arg1->_14 |= 0x800;
-        if (fn_801727B0(target, arg0, arg1)) {
+        state->_14 |= 0x800;
+        if (fn_801727B0(target, action, state) != 0) {
             break;
         }
-        command = arg1->_00 + arg1->_0C;
+        command = state->_00 + state->_0C;
     }
-}
-
-// Whether it is the id of an archive
-static inline bool isFsysId(const u32 &fsysId) {
-    return fsysId != 0;
 }
 
 Unk801763E4::Unk801763E4() {
@@ -2681,18 +2789,18 @@ Unk801763E4::Unk801763E4() {
 }
 
 Unk801763E4::~Unk801763E4() {
-    Unk8063EAF0 *effects = fn_8004D80C();
-    if (effects != NULL) {
-        effects->fn_8004D96C();
+    Unk8063EAF0 *manager = fn_8004D80C();
+    if (manager != NULL) {
+        manager->fn_8004D96C();
     }
-    if (_00 && isFsysId(_04)) {
+    if (_00 && hasFsys()) {
         GSfsys::fn_80249890(_04);
         GScache::freeFsysCacheEntries(_04);
     }
     _08 = 0;
 }
 
-// TODO Name: loads the archive
+// TODO Name: loads an archive for the functions of the script
 BOOL Unk801763E4::fn_801764BC(u32 fsysId) {
     GSfsys::loadFsys(fsysId);
     _04 = fsysId;
@@ -2700,7 +2808,7 @@ BOOL Unk801763E4::fn_801764BC(u32 fsysId) {
     return TRUE;
 }
 
-// TODO Name: loads the archive of the move of the battle, if it has one
+// TODO Name: loads the archive of the move of the current action. Returns whether there is one.
 BOOL Unk801763E4::fn_80176508() {
     Unk80035CB0 *battle = fn_80035D9C();
     if (battle == NULL) {
@@ -2708,13 +2816,13 @@ BOOL Unk801763E4::fn_80176508() {
     }
     s32 move = fn_80035EA8(battle);
     if (fn_80035EF0(battle) == 0) {
-        u32 fsysId = 0;
+        s32 fsysId = 0;
         if (move == 0x1000) {
-            fsysId = 7701;
+            fsysId = 0x1E15;
         } else if (move == 0x1001) {
-            fsysId = 7700;
+            fsysId = 0x1E14;
         } else if (move > 0 && move <= MOVE_SHADOW_FORCE) {
-            fsysId = move + 7200;
+            fsysId = move + 0x1C20;
         }
         if (fsysId != 0) {
             GSfsys::loadFsys(fsysId);
@@ -2726,19 +2834,10 @@ BOOL Unk801763E4::fn_80176508() {
     return FALSE;
 }
 
-// Waits until the script function has ended
-static inline void waitForScript(Unk80024914 *scripts, int index, const s32 &thread) {
-    GSscript::Tiga *tiga = fn_800250E8(scripts, index);
-    do {
-        GSthreadManager::sInstance->sleepCurrentThread();
-    } while (tiga->fn_8022A900(thread));
-}
-
-// TODO Name: starts the function that shows the action of the battle
+// TODO Name: runs the script functions that show the current action
 void Unk801763E4::fn_801765D0(BOOL wait) {
-    GSscript::Tiga *tiga;
-    Unk80024914 *scripts = lbl_8063E9B0;
-    if (scripts == NULL) {
+    Unk80024914 *floor = lbl_8063E9B0;
+    if (floor == NULL) {
         return;
     }
     Unk80035CB0 *battle = fn_80035D9C();
@@ -2746,43 +2845,45 @@ void Unk801763E4::fn_801765D0(BOOL wait) {
         return;
     }
     s32 move = fn_80035EA8(battle);
-    s32 arg = fn_80035EF0(battle);
+    GSscript::Tiga *script;
+    u32 result = fn_80035EF0(battle);
     if (fn_80035F98(battle)) {
-        _08 = fn_800252EC(scripts, 0, "fightcommon", 12, arg, 0, 0);
+        _08 = fn_800252EC(floor, 0, "fightcommon", 0xC, result, 0, 0);
         if (_08 != 0) {
-            tiga = fn_800250E8(scripts, 0);
+            script = fn_800250E8(floor, 0);
             do {
                 GSthreadManager::sInstance->sleepCurrentThread();
-            } while (tiga->fn_8022A900(_08));
+            } while (script->fn_8022A900(_08));
         }
     }
     if (move == 0x1002) {
-        _08 = fn_800252EC(scripts, 0, "fightcommon", 1, arg, 0, 0);
+        _08 = fn_800252EC(floor, 0, "fightcommon", 1, result, 0, 0);
         if (wait) {
-            tiga = fn_800250E8(scripts, 0);
+            script = fn_800250E8(floor, 0);
             do {
                 GSthreadManager::sInstance->sleepCurrentThread();
-            } while (tiga->fn_8022A900(_08));
+            } while (script->fn_8022A900(_08));
         }
     } else if (_00) {
-        _08 = fn_800252EC(scripts, 2, "battleMain", 2, _0C[0], _0C[1], _0C[2]);
+        _08 = fn_800252EC(floor, 2, "battleMain", 2, _0C[0], _0C[1], _0C[2]);
         if (wait) {
-            tiga = fn_800250E8(scripts, 2);
+            script = fn_800250E8(floor, 2);
             do {
                 GSthreadManager::sInstance->sleepCurrentThread();
-            } while (tiga->fn_8022A900(_08));
+            } while (script->fn_8022A900(_08));
         }
     }
 }
 
-void Unk801763E4::fn_80176770(u32 floorId, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    _08 = fn_801767CC("battleMain", floorId, arg1, arg2, arg3, arg4);
+// TODO Name: runs the function "battleMain" of the script
+void Unk801763E4::fn_80176770(u32 arg0, u32 arg1, u32 arg2, u32 arg3, BOOL wait) {
+    _08 = fn_801767CC("battleMain", arg0, arg1, arg2, arg3, wait);
 }
 
-// TODO Name: starts a function of the script, and waits for it when arg5 is not 0
-s32 Unk801763E4::fn_801767CC(const char *name, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
-    Unk80024914 *scripts = lbl_8063E9B0;
-    if (scripts == NULL) {
+// TODO Name: runs a function of the script. Returns the id of its thread, 0 when it does not run anymore.
+s32 Unk801763E4::fn_801767CC(const char *name, u32 arg1, u32 arg2, u32 arg3, u32 arg4, BOOL wait) {
+    Unk80024914 *floor = lbl_8063E9B0;
+    if (floor == NULL) {
         return 0;
     }
     if (fn_80035D9C() == NULL) {
@@ -2791,69 +2892,80 @@ s32 Unk801763E4::fn_801767CC(const char *name, s32 arg1, s32 arg2, s32 arg3, s32
     if (!_00) {
         return 0;
     }
-    s32 thread = fn_800252EC(scripts, 2, name, arg1, arg2, arg3, arg4);
-    if (arg5) {
-        waitForScript(scripts, 2, thread);
+    s32 thread = fn_800252EC(floor, 2, name, arg1, arg2, arg3, arg4);
+    if (wait) {
+        GSscript::Tiga *script = fn_800250E8(floor, 2);
+        do {
+            GSthreadManager::sInstance->sleepCurrentThread();
+        } while (script->fn_8022A900(thread));
         return 0;
     }
     return thread;
 }
 
+// TODO Name: waits for the end of the last script thread
 void Unk801763E4::fn_801768AC() {
-    Unk80024914 *scripts = lbl_8063E9B0;
-    if (scripts != NULL && _08 != 0) {
-        waitForScript(scripts, 2, _08);
+    Unk80024914 *floor = lbl_8063E9B0;
+    if (floor != NULL && _08 != 0) {
+        GSscript::Tiga *script = fn_800250E8(floor, 2);
+        do {
+            GSthreadManager::sInstance->sleepCurrentThread();
+        } while (script->fn_8022A900(_08));
     }
 }
 
-// TODO Name: starts the function arg0 of the common script
+// TODO Name: runs the function "fightcommon" of the script. Returns the id of its thread.
 s32 Unk80176B1C::fn_80176920(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    Unk80024914 *scripts = lbl_8063E9B0;
-    if (scripts == NULL) {
+    Unk80024914 *floor = lbl_8063E9B0;
+    if (floor == NULL) {
         return 0;
     }
-    fn_800250E8(scripts, 0);
-    return fn_800252EC(scripts, 0, "fightcommon", arg0, arg1, arg2, arg3);
+    fn_800250E8(floor, 0);
+    return fn_800252EC(floor, 0, "fightcommon", arg0, arg1, arg2, arg3);
 }
 
-// TODO Name: waits for a function that fn_80176920 started
+// TODO Name: waits for the end of a script thread
 void Unk80176B1C::fn_801769A0(s32 thread) {
-    if (thread != 0 && lbl_8063E9B0 != NULL) {
-        GSscript::Tiga *tiga = fn_800250E8(lbl_8063E9B0, 0);
-        while (tiga->fn_8022A900(thread)) {
-            GSthreadManager::sInstance->sleepCurrentThread();
-        }
-    }
-}
-
-// TODO Name: starts the function that moves the camera, unless it runs already with the same values
-void Unk80176B1C::fn_80176A10(s32 arg0, s32 arg1) {
-    Unk80024914 *scripts = lbl_8063E9B0;
-    if (scripts == NULL) {
+    if (thread == 0) {
         return;
     }
-    GSscript::Tiga *tiga = fn_800250E8(scripts, 0);
-    if (arg0 == 16) {
-        Unk8063EAF0 *effects = fn_8004D80C();
-        if (effects != NULL) {
-            Unk8004E9F0 *fade = &effects->_34c0;
-            if (fade != NULL) {
+    if (lbl_8063E9B0 == NULL) {
+        return;
+    }
+    GSscript::Tiga *script = fn_800250E8(lbl_8063E9B0, 0);
+    while (script->fn_8022A900(thread)) {
+        GSthreadManager::sInstance->sleepCurrentThread();
+    }
+}
+
+// TODO Name: runs the function "battleCamera" of the script, unless it already runs with these arguments
+void Unk80176B1C::fn_80176A10(s32 arg0, s32 arg1) {
+    Unk80024914 *floor = lbl_8063E9B0;
+    if (floor == NULL) {
+        return;
+    }
+    GSscript::Tiga *script = fn_800250E8(floor, 0);
+    if (arg0 == 0x10) {
+        Unk8063EAF0 *manager = fn_8004D80C();
+        if (manager != NULL) {
+            Unk8004E9F0 *effect = &manager->_34c0;
+            if (effect != NULL) {
                 GXColor color;
                 color.r = 0;
                 color.g = 0;
                 color.b = 0;
                 color.a = 0;
-                fade->fn_8004EBA0(&color);
+                effect->fn_8004EBA0(&color);
             }
         }
     }
-    if (_0 != 0 && tiga->fn_8022A900(_0)) {
+    if (_0 != 0 && script->fn_8022A900(_0)) {
         if (_5 == (u8)arg0 && _6 == (u8)arg1) {
             return;
         }
-        tiga->fn_8022A8A8(_0);
+        script->fn_8022A8A8(_0);
     }
-    _0 = fn_800252EC(scripts, 0, "battleCamera", arg0, arg1, 0, 0);
+    _0 = fn_800252EC(floor, 0, "battleCamera", arg0, arg1, 0, 0);
     _5 = arg0;
     _6 = arg1;
 }
@@ -2863,33 +2975,38 @@ void Unk80176B1C::fn_80176B14(u8 arg0) {
     _4 = arg0;
 }
 
-Unk80176B1C::Unk80176B1C() : _0(0), _4(0), _5(0), _6(0) {}
+Unk80176B1C::Unk80176B1C() {
+    _0 = 0;
+    _4 = 0;
+    _5 = 0;
+    _6 = 0;
+}
 
 Unk80176B1C::~Unk80176B1C() {
     if (lbl_8063E9B0 != NULL) {
-        GSscript::Tiga *tiga = fn_800250E8(lbl_8063E9B0, 0);
-        if (_0 != 0 && tiga->fn_8022A900(_0)) {
-            tiga->fn_8022A8A8(_0);
+        GSscript::Tiga *script = fn_800250E8(lbl_8063E9B0, 0);
+        if (_0 != 0 && script->fn_8022A900(_0)) {
+            script->fn_8022A8A8(_0);
         }
     }
 }
 
-// TODO Name: stops all functions of the common script
+// TODO Name: stops all the threads of the script
 void Unk80176B1C::fn_80176BC8() {
     if (lbl_8063E9B0 != NULL) {
-        GSscript::Tiga *tiga = fn_800250E8(lbl_8063E9B0, 0);
-        if (tiga != NULL) {
-            tiga->fn_8022A940();
+        GSscript::Tiga *script = fn_800250E8(lbl_8063E9B0, 0);
+        if (script != NULL) {
+            script->fn_8022A940();
         }
     }
 }
 
-// TODO Name: stops the function that moves the camera
+// TODO Name: stops the thread that fn_80176A10 started
 void Unk80176B1C::fn_80176C04() {
     if (_0 != 0 && lbl_8063E9B0 != NULL) {
-        GSscript::Tiga *tiga = fn_800250E8(lbl_8063E9B0, 0);
-        if (_0 != 0 && tiga->fn_8022A900(_0)) {
-            tiga->fn_8022A8A8(_0);
+        GSscript::Tiga *script = fn_800250E8(lbl_8063E9B0, 0);
+        if (_0 != 0 && script->fn_8022A900(_0)) {
+            script->fn_8022A8A8(_0);
         }
         _0 = 0;
     }
@@ -2897,7 +3014,7 @@ void Unk80176B1C::fn_80176C04() {
 
 // TODO Name
 s32 Unk80176B1C::fn_80176C84(s32 arg0, s32 arg1, BOOL wait) {
-    s32 thread = fn_80176920(11, arg0, arg1, 0);
+    s32 thread = fn_80176920(0xB, arg0, arg1, 0);
     if (!wait) {
         return thread;
     }
@@ -2907,7 +3024,7 @@ s32 Unk80176B1C::fn_80176C84(s32 arg0, s32 arg1, BOOL wait) {
 
 // TODO Name
 s32 Unk80176B1C::fn_80176CEC(s32 arg0, s32 arg1, s32 arg2, BOOL wait) {
-    s32 thread = fn_80176920(15, arg0, arg1, arg2);
+    s32 thread = fn_80176920(0xF, arg0, arg1, arg2);
     if (!wait) {
         return thread;
     }
@@ -2917,7 +3034,7 @@ s32 Unk80176B1C::fn_80176CEC(s32 arg0, s32 arg1, s32 arg2, BOOL wait) {
 
 // TODO Name
 s32 Unk80176B1C::fn_80176D58(s32 arg0, s32 arg1, s32 arg2, BOOL wait) {
-    s32 thread = fn_80176920(5, arg0, arg1, arg2);
+    s32 thread = fn_80176920(0x5, arg0, arg1, arg2);
     if (!wait) {
         return thread;
     }
@@ -2927,7 +3044,7 @@ s32 Unk80176B1C::fn_80176D58(s32 arg0, s32 arg1, s32 arg2, BOOL wait) {
 
 // TODO Name
 s32 Unk80176B1C::fn_80176DC4(s32 arg0, BOOL wait) {
-    s32 thread = fn_80176920(17, arg0, 0, 0);
+    s32 thread = fn_80176920(0x11, arg0, 0, 0);
     if (!wait) {
         return thread;
     }
@@ -2937,7 +3054,7 @@ s32 Unk80176B1C::fn_80176DC4(s32 arg0, BOOL wait) {
 
 // TODO Name
 s32 Unk80176B1C::fn_80176E2C(s32 arg0, BOOL wait) {
-    s32 thread = fn_80176920(16, arg0, 0, 0);
+    s32 thread = fn_80176920(0x10, arg0, 0, 0);
     if (!wait) {
         return thread;
     }

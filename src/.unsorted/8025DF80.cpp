@@ -3,13 +3,11 @@
 #include ".unsorted/8025E348.hpp"
 #include "gs/GSmem.hpp"
 
-#include <stddef.h>
-
 #include "common.hpp"
 
-/* 0x8063F998 */ Unk8025DF80 *lbl_8063F998;
+/* 0x8063F998 */ static Unk8025DF80 *lbl_8063F998;
 
-// TODO Name: creates the instance
+// TODO Name: creates the instance; 80162B70 calls it with a heap
 void Unk8025DF80::fn_8025DF80(MEMHeapHandle heap) {
     if (lbl_8063F998 == NULL) {
         fn_8025E40C(heap);
@@ -34,16 +32,16 @@ Unk8025DF80 *Unk8025DF80::fn_8025DFD0() {
     return lbl_8063F998;
 }
 
-// TODO Name: creates the objects at the first call
+// TODO Name: only called by fn_8025DF80, which ignores the result
 s32 Unk8025DF80::fn_8025DFD8() {
-    static BOOL initialized;
-    if (!initialized) {
+    /* 0x8063F99C */ static BOOL lbl_8063F99C = FALSE;
+    if (!lbl_8063F99C) {
         _14 = new Unk8025CEF8;
         _08 = new gsapi::WiFiMP;
         _0C = new gsapi::WiFiMPDL;
         _10 = new gsapi::WiFiNetwork;
-        _00 = GSmem::allocAligned(0x8000, 32);
-        initialized = TRUE;
+        _00 = GSmem::allocAligned(0x8000, 0x20);
+        lbl_8063F99C = TRUE;
     }
     _14->fn_8025CF0C(_00, 0x8000);
     _04 = 0;
@@ -55,7 +53,7 @@ s32 Unk8025DF80::fn_8025E0A8() {
     return _04;
 }
 
-// TODO Name: stops the active object
+// TODO Name: disconnects the active object; called by fn_80162F20
 s32 Unk8025DF80::fn_8025E0B0() {
     gsapi::WiFi *active = fn_8025E2B8();
     if (active != NULL) {
@@ -64,7 +62,7 @@ s32 Unk8025DF80::fn_8025E0B0() {
     return -1;
 }
 
-// TODO Name
+// TODO Name: connects the WiFiMP object; 80162B70 treats a nonzero result as a failure
 s32 Unk8025DF80::fn_8025E0F0() {
     if (_04 != 0) {
         return -1;
@@ -73,7 +71,7 @@ s32 Unk8025DF80::fn_8025E0F0() {
     return _08->fn_8026441C();
 }
 
-// TODO Name
+// TODO Name: connects the WiFiMPDL object; called by 80162B70
 s32 Unk8025DF80::fn_8025E124() {
     if (_04 != 0) {
         return -1;
@@ -82,7 +80,7 @@ s32 Unk8025DF80::fn_8025E124() {
     return _0C->fn_8026441C();
 }
 
-// TODO Name
+// TODO Name: connects the WiFiNetwork object; called by fn_80162EDC
 s32 Unk8025DF80::fn_8025E158() {
     if (_04 != 0) {
         return -1;
@@ -91,12 +89,12 @@ s32 Unk8025DF80::fn_8025E158() {
     return _10->fn_8026441C();
 }
 
-// TODO Name: called every frame
+// TODO Name: per-frame update, called by the main loop of 80162B70
 void Unk8025DF80::fn_8025E18C() {
     gsapi::WiFi *active = fn_8025E2B8();
     if (active != NULL) {
         active->fn_80266CE0();
-        if (active->fn_802644D4() == 0 && active->fn_802644DC() == 0) {
+        if (active->fn_802644D4() == 0 && !active->fn_802644DC()) {
             _14->fn_8025CF50();
             _04 = 0;
         } else {
@@ -115,7 +113,7 @@ void Unk8025DF80::fn_8025E18C() {
     }
 }
 
-// TODO Name: the active object
+// TODO Name: active object, or NULL
 gsapi::WiFi *Unk8025DF80::fn_8025E2B8() {
     switch (_04) {
         case 0: break;

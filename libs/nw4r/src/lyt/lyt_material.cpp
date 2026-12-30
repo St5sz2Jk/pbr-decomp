@@ -201,55 +201,55 @@ void InitTexSRT(TexSRT* pTexSrt, u32 num) {
 }
 
 /******************************************************************************
- * Texture coordinate generators
- ******************************************************************************/
-inline void InitTexCoordGen(TexCoordGen* pTexCoordGen, u32 begin, u32 end) {
-    for (u32 i = begin; i < end; i++) {
-        new (&pTexCoordGen[i]) TexCoordGen();
-    }
-}
-
-/******************************************************************************
  * GX memory offsets
  ******************************************************************************/
 u32 CalcOffsetTexSRTAry(const detail::BitGXNums& rNums) {
-    return rNums.texMap * sizeof(TexMap);
+    return rNums.texMap * ROUNDUP(sizeof(TexMap), 4);
 }
 
 u32 CalcOffsetTexCoordGenAry(const detail::BitGXNums& rNums) {
-    return rNums.texSRT * sizeof(TexSRT) + CalcOffsetTexSRTAry(rNums);
+    return rNums.texSRT * ROUNDUP(sizeof(TexSRT), 4) +
+           CalcOffsetTexSRTAry(rNums);
 }
 
 u32 CalcOffsetChanCtrlAry(const detail::BitGXNums& rNums) {
-    return rNums.texCoordGen * sizeof(TexCoordGen) + CalcOffsetTexCoordGenAry(rNums);
+    return rNums.texCoordGen * ROUNDUP(sizeof(TexCoordGen), 4) +
+           CalcOffsetTexCoordGenAry(rNums);
 }
 
 u32 CalcOffsetMatColAry(const detail::BitGXNums& rNums) {
-    return rNums.chanCtrl * sizeof(ChanCtrl) + CalcOffsetChanCtrlAry(rNums);
+    return rNums.chanCtrl * ROUNDUP(sizeof(ChanCtrl), 4) +
+           CalcOffsetChanCtrlAry(rNums);
 }
 
 u32 CalcOffsetTevSwapAry(const detail::BitGXNums& rNums) {
-    return rNums.matCol * sizeof(ut::Color) + CalcOffsetMatColAry(rNums);
+    return rNums.matCol * ROUNDUP(sizeof(ut::Color), 4) +
+           CalcOffsetMatColAry(rNums);
 }
 
 u32 CalcOffsetGetAlphaCompare(const detail::BitGXNums& rNums) {
-    return rNums.tevSwap * (GX_MAX_TEVSWAP * sizeof(TevSwapMode)) + CalcOffsetTevSwapAry(rNums);
+    return rNums.tevSwap * ROUNDUP(sizeof(TevSwapMode), 4) +
+           CalcOffsetTevSwapAry(rNums);
 }
 
 u32 CalcOffsetBlendMode(const detail::BitGXNums& rNums) {
-    return rNums.alpComp * sizeof(AlphaCompare) + CalcOffsetGetAlphaCompare(rNums);
+    return rNums.alpComp * ROUNDUP(sizeof(AlphaCompare), 4) +
+           CalcOffsetGetAlphaCompare(rNums);
 }
 
 u32 CalcOffsetIndirectStageAry(const detail::BitGXNums& rNums) {
-    return rNums.blendMode * sizeof(BlendMode) + CalcOffsetBlendMode(rNums);
+    return rNums.blendMode * ROUNDUP(sizeof(BlendMode), 4) +
+           CalcOffsetBlendMode(rNums);
 }
 
 u32 CalcOffsetIndTexSRTAry(const detail::BitGXNums& rNums) {
-    return rNums.indStage * sizeof(IndirectStage) + CalcOffsetIndirectStageAry(rNums);
+    return rNums.indStage * ROUNDUP(sizeof(IndirectStage), 4) +
+           CalcOffsetIndirectStageAry(rNums);
 }
 
 u32 CalcOffsetTevStageAry(const detail::BitGXNums& rNums) {
-    return rNums.indSRT * sizeof(TexSRT) + CalcOffsetIndTexSRTAry(rNums);
+    return rNums.indSRT * ROUNDUP(sizeof(TexSRT), 4) +
+           CalcOffsetIndTexSRTAry(rNums);
 }
 
 } // namespace
@@ -339,13 +339,8 @@ Material::Material(const res::Material* pRes, const ResBlockSet& rBlockSet) {
             pTexSrt[i].scale = pResTexSrt[i].scale;
         }
 
-        // Same as SetTexCoordGenNum
-        TexCoordGen* const pTexCoordGen = GetTexCoordGenAry();
-        if (texCoordGenNum > 0) {
-            InitTexCoordGen(pTexCoordGen, mGXMemNum.texCoordGen,
-                            texCoordGenNum);
-            mGXMemNum.texCoordGen = texCoordGenNum;
-        }
+        TexCoordGen* pTexCoordGen = GetTexCoordGenAry();
+        SetTexCoordGenNum(texCoordGenNum);
         for (int i = 0; i < mGXMemNum.texCoordGen; i++) {
             pTexCoordGen[i] = pResTexCoordGen[i];
         }
@@ -687,7 +682,9 @@ void Material::SetTexCoordGenNum(u8 num) {
     if (num > 0) {
         TexCoordGen* const pTexCoordGen = GetTexCoordGenAry();
 
-        InitTexCoordGen(pTexCoordGen, mGXMemNum.texCoordGen, num);
+        for (u32 i = mGXMemNum.texCoordGen; i < num; i++) {
+            new (&pTexCoordGen[i]) TexCoordGen();
+        }
 
         mGXMemNum.texCoordGen = num;
     }

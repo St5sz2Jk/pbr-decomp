@@ -416,7 +416,7 @@ void AnimTransformBasic::Bind(Material* pMaterial) {
 
         if (rContent.type == res::AnimationContent::ANIMTYPE_MATERIAL &&
             std::strncmp(pMaterial->GetName(), rContent.name,
-                         NW4R_LYT_MATERIAL_NAME_LEN) == 0) {
+                    NW4R_LYT_MATERIAL_NAME_LEN) == 0) {
 
             mAnimLinkAry[i].SetAnimTransform(this, i);
             pMaterial->AddAnimationLink(&mAnimLinkAry[i]);

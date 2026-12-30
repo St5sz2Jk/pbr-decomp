@@ -199,9 +199,10 @@ Pane* Pane::FindPaneByName(const char* pName, bool recursive) {
 }
 
 Material* Pane::FindMaterialByName(const char* pName, bool recursive) {
-    Material* pMaterial = mpMaterial;
-    if (pMaterial != NULL && std::strcmp(pMaterial->GetName(), pName) == 0) {
-        return pMaterial;
+    if (mpMaterial != NULL &&
+        std::strcmp(mpMaterial->GetName(), pName) == 0) {
+
+        return mpMaterial;
     }
 
     if (recursive) {
