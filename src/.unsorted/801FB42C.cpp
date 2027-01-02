@@ -227,7 +227,7 @@ drawBlurCoords(f32 x, f32 y, const GSvec2 &inner, const GSvec2 &outer, const GSv
 
 // Draws the screen blurred along the lines from a center.
 void GSfilterModule::fn_801FBEEC(const GSvec2 *center, u8 size, f32 strength, bool depth) {
-    const f32 weights[2] = {0.352064f, 0.241971f};
+    const f32 weights[2] = {0.35206535f, 0.24197073f};
     f32 step = 0.1f * u8tof32(size);
     GSvec2 inner = lbl_8063F5B8;
     GSvec2 outer = lbl_8063F5B8;
@@ -256,7 +256,7 @@ void GSfilterModule::fn_801FBEEC(const GSvec2 *center, u8 size, f32 strength, bo
 
 // Draws the screen blurred in all directions.
 void GSfilterModule::fn_801FC264(u8 size, f32 strength, bool depth) {
-    f32 weight = 0.241971f;
+    f32 weight = 0.24197073f;
     f32 step = 0.1f * u8tof32(size);
     f32 x = (1.f / 640.f) * step;
     f32 y = (1.f / 480.f) * step;
