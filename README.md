@@ -25,7 +25,7 @@ This repository contains no game assets or assembly. You need your own copy of t
 [![Overview](https://decomp.dev/pbr-ret/pbr-decomp.svg?mode=overview)][progress site]
 
 <!-- progress:start -->
-**99.96%** of the code matches the original (13,983 of 13,985 functions). **98.84%** is in finished units linked into the build.
+**99.98%** of the code matches the original (13,984 of 13,985 functions). **98.84%** is in finished units linked into the build.
 
 | Area | Size | Matched | |
 |---|---:|---:|---|
@@ -36,7 +36,7 @@ This repository contains no game assets or assembly. You need your own copy of t
 | Save data and Wi-Fi data | 68 KiB | 100.0 % | `████████████████████` |
 | Battle loop and camera | 375 KiB | 100.0 % | `████████████████████` |
 | Runtime, C library and MetroTRK | 79 KiB | 100.0 % | `████████████████████` |
-| gs engine | 470 KiB | 99.6 % | `████████████████████` |
+| gs engine | 470 KiB | 99.8 % | `████████████████████` |
 | Game sound | 46 KiB | 100.0 % | `████████████████████` |
 | Game networking | 51 KiB | 100.0 % | `████████████████████` |
 | Revolution SDK | 627 KiB | 100.0 % | `████████████████████` |
@@ -44,7 +44,7 @@ This repository contains no game assets or assembly. You need your own copy of t
 | Battle engine (ported from the DS games) | 204 KiB | 100.0 % | `████████████████████` |
 | Pokémon data | 78 KiB | 100.0 % | `████████████████████` |
 
-_Updated 2026-12-25 from the objdiff report of a local build._
+_Updated 2027-01-02 from the objdiff report of a local build._
 <!-- progress:end -->
 
 Many matched functions still use placeholder names and types. A unit is marked `Matching` only once it meets the definition of done in [CONTRIBUTING.md](CONTRIBUTING.md).

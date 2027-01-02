@@ -225,16 +225,15 @@ drawBlurCoords(f32 x, f32 y, const GSvec2 &inner, const GSvec2 &outer, const GSv
     GXTexCoord2f32(coord.x, coord.y);
 }
 
-// TODO: the order of some instructions before the loop differs.
 // Draws the screen blurred along the lines from a center.
 void GSfilterModule::fn_801FBEEC(const GSvec2 *center, u8 size, f32 strength, bool depth) {
     const f32 weights[2] = {0.352064f, 0.241971f};
     f32 step = 0.1f * u8tof32(size);
     GSvec2 inner = lbl_8063F5B8;
     GSvec2 outer = lbl_8063F5B8;
-    GSvec2 middle;
-    middle.x = 0.5f + 0.5f * center->x;
-    middle.y = 0.5f - 0.5f * center->y;
+    GSvec2 middle(0.5f, 0.5f);
+    middle.x += 0.5f * center->x;
+    middle.y -= 0.5f * center->y;
     GSvec2 coord;
     GSrender::sInstance->fn_8023352C(8);
     for (int i = 0; i < 2; i++) {
